@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniConnect Help Desk - Home</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1E90FF 0%, #FFFFFF 50%, #003087 100%);
+            color: #003087;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: #003087;
+            color: #FFFFFF;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            animation: fadeIn 2s ease-in-out;
+        }
+        header p {
+            margin: 5px 0;
+            font-size: 1.2em;
+        }
+        .content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .welcome-card {
+            background: #FFFFFF;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 48, 135, 0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            animation: slideUp 1.5s ease-out;
+        }
+        .welcome-card h2 {
+            color: #1E90FF;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        .welcome-card p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #003087;
+        }
+        .team-list {
+            margin-top: 20px;
+        }
+        .team-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        .team-list li {
+            font-size: 1em;
+            margin: 10px 0;
+            color: #1E90FF;
+            transition: color 0.3s ease;
+        }
+        .team-list li:hover {
+            color: #FFFFFF;
+        }
+        footer {
+            background: #003087;
+            color: #FFFFFF;
+            text-align: center;
+            padding: 10px;
+            margin-top: auto;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>UniConnect Help Desk</h1>
+    <p>Developed by SE2030 Group 2025-Y2-S1-MLB-B6G2-10</p>
+    <p>Team Members:</p>
+    <p>Palihawadana T. S., Kavindi P. P., Ratnayake D. D. S. N., Amarapathi A. M. P. D, Perera M. U. E, Uddeepana K. B. T</p>
+</header>
+
+<div class="content">
+    <div class="welcome-card">
+        <h2>Welcome to UniConnect!</h2>
+        <p>Your one-stop solution for academic, technical, and administrative support. Streamline your queries with our easy-to-use ticket system, book sessions with lecturers, and provide feedback to enhance your experience.</p>
+        <div class="team-list">
+            <ul>
+                <li>Palihawadana T. S. (IT24101603)</li>
+                <li>Kavindi P. P. (IT24101611)</li>
+                <li>Ratnayake D. D. S. N. (IT24101577)</li>
+                <li>Amarapathi A. M. P. D (IT24103045)</li>
+                <li>Perera M. U. E (IT24101266)</li>
+                <li>Uddeepana K. B. T (IT24102488)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2025 UniConnect Help Desk | Sri Lanka Institute of Information Technology</p>
+</footer>
+</body>
+</html>
