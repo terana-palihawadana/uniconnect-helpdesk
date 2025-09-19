@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Dashboard - UniConnect Help Desk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container">
+        <a class="navbar-brand" href="/academic/home">
+            <i class="fas fa-chalkboard-teacher"></i> UniConnect Help Desk
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/tickets/my-tickets"><i class="fas fa-ticket"></i> My Tickets</a>
+            <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-success"><i class="fas fa-chalkboard-teacher"></i> Academic Staff Dashboard</h2>
+            <p class="lead">Welcome to the Academic Help Desk Portal</p>
+
+            <div class="alert alert-info">
+                <h5>Academic Features Coming Soon!</h5>
+                <p>This dashboard will include features for academic staff to manage their support requests.</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-ticket-alt fa-3x text-success mb-3"></i>
+                            <h5>My Support Tickets</h5>
+                            <a href="/tickets/my-tickets" class="btn btn-success">View My Tickets</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

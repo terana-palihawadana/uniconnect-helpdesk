@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - UniConnect Help Desk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        .stats-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: none;
+        }
+        .stats-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            opacity: 0.5;
+            margin-bottom: 1rem;
+        }
+        .recent-ticket-item {
+            transition: background-color 0.2s ease;
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+            padding: 0.75rem;
+        }
+        .recent-ticket-item:hover {
+            background-color: #f8f9fa;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/student/dashboard">
+            <i class="fas fa-graduation-cap me-1"></i> UniConnect Help Desk
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/tickets/submit">
+                    <i class="fas fa-plus me-1"></i> Submit Ticket
+                </a>
+                <a class="nav-link" href="/tickets/my-tickets">
+                    <i class="fas fa-ticket me-1"></i> My Tickets
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-user-graduate text-primary me-2"></i>
+                        Student Dashboard
+                    </h2>
+                    <p class="text-muted mb-0">
+                        Welcome back,
+                        <!-- ✅ FIXED: Proper null-safe username display -->
+                        <span class="fw-semibold"
+                              th:text="${username != null ? username : (#authentication != null ? #authentication.name : 'Student')}">
+                                Student
+                            </span>
+                    </p>
+                </div>
+                <div class="text-end">
+                        <span class="badge bg-success fs-6"
+                              th:text="${username != null ? username : (#authentication != null ? #authentication.name : 'Student')}">
+                            Username
+                        </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Info (Remove after testing) -->
+    <div th:if="${error}" class="alert alert-warning" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Debug:</strong> <span th:text="${error}">Error message</span>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4 g-4">
+        <div class="col-md-6">
+            <div class="card text-center h-100">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <i class="fas fa-ticket-alt fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Submit New Ticket</h5>
+                    <p class="card-text flex-grow-1">Report a new issue or request assistance for academic, IT, or administrative support</p>
+                    <a href="/tickets/submit" class="btn btn-primary mt-2">
+                        <i class="fas fa-plus me-1"></i> Submit Ticket
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-center h-100">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <i class="fas fa-list fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">View My Tickets</h5>
+                    <p class="card-text flex-grow-1">Check the status of your existing tickets and track your support requests</p>
+                    <a href="/tickets/my-tickets" class="btn btn-success mt-2">
+                        <i class="fas fa-list me-1"></i> View Tickets
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4 g-3">
+        <div class="col-sm-6 col-md-3">
+            <div class="card stats-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-1 text-white-50">Total Tickets</h6>
+                            <!-- ✅ FIXED: Safe number display -->
+                            <h3 class="card-title mb-0" th:text="${totalTickets != null ? totalTickets : 0}">0</h3>
+                        </div>
+                        <i class="fas fa-ticket-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card stats-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-1 text-white-50">Open Tickets</h6>
+                            <!-- ✅ FIXED: Safe number display -->
+                            <h3 class="card-title mb-0" th:text="${openTickets != null ? openTickets : 0}">0</h3>
+                        </div>
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card stats-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-1 text-white-50">In Progress</h6>
+                            <!-- ✅ FIXED: Safe number display -->
+                            <h3 class="card-title mb-0" th:text="${inProgressTickets != null ? inProgressTickets : 0}">0</h3>
+                        </div>
+                        <i class="fas fa-spinner fa-spin fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card stats-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-1 text-white-50">Resolved</h6>
+                            <!-- ✅ FIXED: Safe number display -->
+                            <h3 class="card-title mb-0" th:text="${resolvedTickets != null ? resolvedTickets : 0}">0</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tickets Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history text-primary me-2"></i>
+                        Recent Activity
+                    </h5>
+                    <a href="/tickets/my-tickets" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-list me-1"></i> View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Empty State -->
+                    <div th:if="${recentTickets == null or #lists.isEmpty(recentTickets)}" class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h4 class="mt-3 mb-2">No Recent Activity</h4>
+                        <p class="lead">You haven't submitted any tickets yet.</p>
+                        <p class="mb-3">Get started by submitting your first support request!</p>
+                        <a href="/tickets/submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i> Submit First Ticket
+                        </a>
+                    </div>
+
+                    <!-- Recent Tickets List -->
+                    <div th:if="${recentTickets != null and !#lists.isEmpty(recentTickets)}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Ticket ID</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="ticket : ${recentTickets}" class="recent-ticket-item">
+                                    <td>
+                                        <span class="badge bg-secondary" th:text="${ticket.ticketId}">TKT-001</span>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="fw-semibold" th:text="${ticket.title}">Ticket Title</div>
+                                            <small class="text-muted" th:text="${ticket.category}">Category</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                                <span class="badge status-badge"
+                                                      th:classappend="${ticket.status == 'OPEN'} ? 'bg-warning' :
+                                                                     ${ticket.status == 'IN_PROGRESS'} ? 'bg-info' :
+                                                                     ${ticket.status == 'RESOLVED'} ? 'bg-success' :
+                                                                     ${ticket.status == 'CLOSED'} ? 'bg-secondary' : 'bg-secondary'"
+                                                      th:text="${ticket.status}">Status</span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted"
+                                               th:text="${#temporals.format(ticket.createdAt, 'MMM dd')}">Jan 15</small>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/tickets/view/{id}(id=${ticket.id})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Show more link -->
+                        <div class="text-center mt-3">
+                            <a href="/tickets/my-tickets" class="btn btn-outline-primary">
+                                <i class="fas fa-list me-1"></i> View All Tickets
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Info (Remove after testing) -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Debug Information</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <small class="text-muted">Total Tickets:</small><br>
+                            <span class="fw-semibold" th:text="${totalTickets != null ? totalTickets : 0}">0</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Open Tickets:</small><br>
+                            <span class="fw-semibold" th:text="${openTickets != null ? openTickets : 0}">0</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Recent Tickets:</small><br>
+                            <span class="fw-semibold" th:text="${recentTickets != null ? #lists.size(recentTickets) : 0}">0</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Username:</small><br>
+                            <span class="fw-semibold"
+                                  th:text="${username != null ? username : (#authentication != null ? #authentication.name : 'Unknown')}">
+                                    User
+                                </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add hover effects to stats cards
+        const statsCards = document.querySelectorAll('.stats-card');
+        statsCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Animate counters (if you have numbers to animate)
+        function animateCounter(element, target) {
+            if (!element) return;
+            let current = 0;
+            const increment = target / 100;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current);
+            }, 20);
+        }
+
+        // Animate stats on scroll (optional)
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const targetElement = entry.target.querySelector('.card-title');
+                    if (targetElement) {
+                        const targetValue = parseInt(targetElement.textContent);
+                        if (!isNaN(targetValue) && targetValue > 0) {
+                            animateCounter(targetElement, targetValue);
+                        }
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        const statsContainers = document.querySelectorAll('.stats-card');
+        statsContainers.forEach(container => observer.observe(container));
+    });
+</script>
+</body>
+</html>

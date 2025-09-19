@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Ticket - UniConnect Help Desk</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .edit-form {
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            border: 1px solid #dee2e6;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .form-control, .form-select, textarea {
+            border-radius: 0.375rem;
+            border: 1px solid #ced4da;
+            padding: 0.75rem;
+            font-size: 1rem;
+        }
+        .form-control:focus, .form-select:focus, textarea:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .btn-group-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        .file-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        .current-attachment {
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-top: 0.75rem;
+        }
+        .current-attachment a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .current-attachment a:hover {
+            text-decoration: underline;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 0.375rem;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 0.375rem;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-edit text-primary me-2"></i>
+                Edit Ticket
+            </h1>
+            <p class="text-muted mb-0">
+                <span class="badge bg-primary" th:text="${ticket.ticketId}">TKT-001</span>
+                <span class="ms-2" th:text="${ticket.title}">Ticket Title</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/tickets/view/{id}(id=${ticket.id})}" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-eye me-1"></i>View Ticket
+            </a>
+            <a th:href="@{/tickets/my-tickets}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-list me-1"></i>My Tickets
+            </a>
+        </div>
+    </div>
+
+    <!-- Error Messages -->
+    <div th:if="${param.error}" class="alert alert-error" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span th:text="${param.error}">Error message</span>
+    </div>
+    <div th:if="${success}" class="alert alert-success" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${success}">Success message</span>
+    </div>
+    <div th:if="${error}" class="alert alert-error" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span th:text="${error}">Error message</span>
+    </div>
+
+    <!-- Error Handling for Missing Ticket -->
+    <div th:if="${#lists.isEmpty(ticket)}" class="alert alert-warning" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <h5>Ticket Not Found</h5>
+        <p>The ticket you are trying to edit could not be found. It may have been deleted or you don't have permission to access it.</p>
+        <div class="d-flex gap-2">
+            <a th:href="@{/tickets/my-tickets}" class="btn btn-primary">Back to My Tickets</a>
+            <a th:href="@{/student/dashboard}" class="btn btn-outline-secondary">Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div th:if="${ticket}" class="edit-form">
+        <!-- ✅ FIXED: Proper Thymeleaf URL syntax for form action -->
+        <form th:action="@{/tickets/edit/{id}(id=${ticket.id})}" method="post" enctype="multipart/form-data">
+            <!-- Hidden CSRF Token -->
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+            <div class="row g-3">
+                <!-- Title Field -->
+                <div class="col-md-12 form-group">
+                    <label for="title" class="form-label">
+                        <i class="fas fa-heading text-primary me-1"></i>
+                        Title <span class="text-danger">*</span>
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           id="title"
+                           name="title"
+                           th:value="${ticket.title}"
+                           placeholder="Enter a descriptive title for your ticket"
+                           required
+                           maxlength="255">
+                    <div class="form-text">Maximum 255 characters</div>
+                </div>
+
+                <!-- Category and Priority Row -->
+                <div class="col-md-6 form-group">
+                    <label for="category" class="form-label">
+                        <i class="fas fa-tags text-primary me-1"></i>
+                        Category <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select" id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="ACADEMIC"
+                                th:selected="${ticket.category?.name() == 'ACADEMIC'}"
+                                th:text="'Academic'">Academic</option>
+                        <option value="IT_SERVICES"
+                                th:selected="${ticket.category?.name() == 'IT_SERVICES'}"
+                                th:text="'IT Services'">IT Services</option>
+                        <option value="ADMINISTRATION"
+                                th:selected="${ticket.category?.name() == 'ADMINISTRATION'}"
+                                th:text="'Administration'">Administration</option>
+                    </select>
+                    <div class="form-text">Choose the most appropriate category for your request</div>
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label for="priority" class="form-label">
+                        <i class="fas fa-exclamation-triangle text-primary me-1"></i>
+                        Priority
+                    </label>
+                    <select class="form-select" id="priority" name="priority">
+                        <option value="LOW"
+                                th:selected="${ticket.priority?.name() == 'LOW'}"
+                                th:text="'Low'">Low</option>
+                        <option value="MEDIUM"
+                                th:selected="${ticket.priority?.name() == 'MEDIUM'}"
+                                th:text="'Medium'">Medium</option>
+                        <option value="HIGH"
+                                th:selected="${ticket.priority?.name() == 'HIGH'}"
+                                th:text="'High'">High</option>
+                    </select>
+                    <div class="form-text">Select the urgency level of your request</div>
+                </div>
+
+                <!-- Description Field -->
+                <div class="col-md-12 form-group">
+                    <label for="description" class="form-label">
+                        <i class="fas fa-align-left text-primary me-1"></i>
+                        Description <span class="text-danger">*</span>
+                    </label>
+                    <textarea class="form-control"
+                              id="description"
+                              name="description"
+                              rows="6"
+                              placeholder="Please provide detailed information about your issue or request. Include any relevant details, error messages, or steps to reproduce the problem."
+                              required
+                              maxlength="1000"
+                              th:text="${ticket.description}">
+                    </textarea>
+                    <div class="form-text">Maximum 1000 characters. Be as detailed as possible to help us resolve your issue faster.</div>
+                </div>
+
+                <!-- Attachment Field -->
+                <div class="col-md-12 form-group">
+                    <label for="attachment" class="form-label">
+                        <i class="fas fa-paperclip text-primary me-1"></i>
+                        New Attachment (Optional)
+                    </label>
+                    <input type="file"
+                           class="form-control"
+                           id="attachment"
+                           name="attachment"
+                           accept="image/*,.pdf,.doc,.docx">
+                    <div class="file-info">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Max file size: 5MB | Allowed types: Images (JPG, PNG, GIF), PDF, Word documents (DOC, DOCX)
+                    </div>
+
+                    <!-- Current Attachment -->
+                    <div th:if="${ticket.attachmentPath}" class="current-attachment">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-file-alt text-muted me-3" style="font-size: 1.5rem;"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <i class="fas fa-check-circle text-success me-1"></i>
+                                    Current Attachment: <span th:text="${ticket.attachmentPath}">document.pdf</span>
+                                </h6>
+                                <p class="text-muted mb-2 small">
+                                    <i class="fas fa-eye me-1"></i>
+                                    <a th:href="@{/uploads/{filename}(filename=${ticket.attachmentPath})}"
+                                       target="_blank"
+                                       class="text-decoration-none">
+                                        <i class="fas fa-external-link-alt me-1"></i>View Current File
+                                    </a>
+                                </p>
+                                <div class="alert alert-info small mb-0">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Uploading a new file will replace the current attachment
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group-actions">
+                <!-- ✅ FIXED: Proper Thymeleaf URL syntax for form submit -->
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>
+                    Update Ticket
+                </button>
+
+                <!-- ✅ FIXED: Proper Thymeleaf URL syntax for cancel -->
+                <a th:href="@{/tickets/view/{id}(id=${ticket.id})}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i>
+                    Cancel
+                </a>
+
+                <a th:href="@{/tickets/my-tickets}" class="btn btn-outline-secondary">
+                    <i class="fas fa-list me-2"></i>
+                    Back to My Tickets
+                </a>
+
+                <a th:href="@{/student/dashboard}" class="btn btn-outline-primary">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-focus on title field
+        const titleField = document.getElementById('title');
+        if (titleField) {
+            titleField.focus();
+        }
+
+        // Character counter for description
+        const descriptionField = document.getElementById('description');
+        const maxLength = 1000;
+        if (descriptionField) {
+            const charCounter = document.createElement('div');
+            charCounter.className = 'form-text small text-muted';
+            charCounter.id = 'char-counter';
+            descriptionField.parentNode.appendChild(charCounter);
+
+            function updateCounter() {
+                const remaining = maxLength - descriptionField.value.length;
+                charCounter.textContent = `${remaining} characters remaining`;
+                if (remaining < 50) {
+                    charCounter.className = 'form-text small text-warning';
+                } else {
+                    charCounter.className = 'form-text small text-muted';
+                }
+            }
+
+            descriptionField.addEventListener('input', updateCounter);
+            updateCounter();
+        }
+
+        // File input validation
+        const fileInput = document.getElementById('attachment');
+        if (fileInput) {
+            fileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    // Check file size (5MB = 5 * 1024 * 1024 bytes)
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('File size must be less than 5MB');
+                        this.value = '';
+                        return;
+                    }
+
+                    // Check file type
+                    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf',
+                        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                    if (!allowedTypes.includes(file.type)) {
+                        alert('Only images, PDF, and Word documents are allowed');
+                        this.value = '';
+                        return;
+                    }
+
+                    // Show filename
+                    const fileNameDisplay = document.createElement('div');
+                    fileNameDisplay.className = 'form-text small text-success mt-1';
+                    fileNameDisplay.innerHTML = `<i class="fas fa-check-circle me-1"></i>Selected: ${file.name}`;
+
+                    // Remove previous file name display
+                    const existingDisplay = this.parentNode.querySelector('.text-success');
+                    if (existingDisplay) {
+                        existingDisplay.remove();
+                    }
+
+                    this.parentNode.appendChild(fileNameDisplay);
+                }
+            });
+        }
+
+        // Form submission confirmation
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const title = document.getElementById('title').value.trim();
+                const description = document.getElementById('description').value.trim();
+
+                if (!title || !description) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields (Title and Description)');
+                    return false;
+                }
+
+                if (!confirm('Are you sure you want to update this ticket?')) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

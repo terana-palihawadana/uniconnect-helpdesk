@@ -6,13 +6,51 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AuthController {
 
+    // Main role selection page
     @GetMapping("/login")
-    public String login() {
-        return "login"; // Returns login.html
+    public String roleSelection() {
+        return "login";
     }
 
+    // Student login page
+    @GetMapping("/student/login")
+    public String studentLogin() {
+        return "student-login";
+    }
+
+    // Academic login page
+    @GetMapping("/academic/login")
+    public String academicLogin() {
+        return "academic-login";
+    }
+
+    // Admin login page
+    @GetMapping("/admin/login")
+    public String adminLogin() {
+        return "admin-login";
+    }
+
+    // Admin dashboard
+    @GetMapping("/admin/home")
+    public String adminHome() {
+        return "admin-dashboard"; // ✅ Maps to your admin dashboard template
+    }
+
+    // Academic dashboard
+    @GetMapping("/academic/home")
+    public String academicHome() {
+        return "academic-dashboard";
+    }
+
+    // Student dashboard redirect (handled by StudentDashboardController)
+    @GetMapping("/student/home")
+    public String studentHomeRedirect() {
+        return "redirect:/student/dashboard";
+    }
+
+    // Legacy home redirect
     @GetMapping("/home")
     public String home() {
-        return "home"; // Create home.html later
+        return "redirect:/student/dashboard";
     }
 }

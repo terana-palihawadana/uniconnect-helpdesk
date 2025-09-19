@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-warning">
+    <div class="container">
+        <a class="navbar-brand" href="/admin/home">Admin Portal</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/admin/home">Dashboard</a>
+            <a class="nav-link active">Manage Users</a>
+            <a class="nav-link" href="/logout">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-users me-2 text-primary"></i> Manage Users</h2>
+        <form method="get" action="/admin/users/search" class="d-flex">
+            <input type="text" name="keyword" class="form-control me-2" placeholder="Search users..." />
+            <button type="submit" class="btn btn-outline-primary">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${success}" class="alert alert-success mb-3">
+        <span th:text="${success}">Success message</span>
+    </div>
+    <div th:if="${error}" class="alert alert-danger mb-3">
+        <span th:text="${error}">Error message</span>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.id}">1</td>
+                    <td><strong th:text="${user.username}">username</strong></td>
+                    <td th:text="${user.email}">email@example.com</td>
+                    <td>
+                        <span th:if="${user.role == 'STUDENT'}" class="badge bg-primary">Student</span>
+                        <span th:if="${user.role == 'ACADEMIC'}" class="badge bg-success">Academic</span>
+                        <span th:if="${user.role == 'ADMIN'}" class="badge bg-warning text-dark">Admin</span>
+                    </td>
+                    <td>
+                        <!-- Role Change -->
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                Role
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li th:if="${user.role != 'STUDENT'}">
+                                    <form method="post" th:action="@{/admin/users/update-role/{id}(id=${user.id})}">
+                                        <input type="hidden" name="newRole" value="STUDENT" />
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <button type="submit" class="dropdown-item">Student</button>
+                                    </form>
+                                </li>
+                                <li th:if="${user.role != 'ACADEMIC'}">
+                                    <form method="post" th:action="@{/admin/users/update-role/{id}(id=${user.id})}">
+                                        <input type="hidden" name="newRole" value="ACADEMIC" />
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <button type="submit" class="dropdown-item">Academic</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Delete -->
+                        <form method="post" th:action="@{/admin/users/delete/{id}(id=${user.id})}"
+                              style="display: inline;"
+                              onsubmit="return confirm('Delete this user?')">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <!-- Empty State -->
+                <tr th:if="${users == null or #lists.isEmpty(users)}">
+                    <td colspan="5" class="text-center py-4">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h4>No Users Found</h4>
+                        <p class="text-muted">No users in the system or no results match your search.</p>
+                        <a href="/admin/users" class="btn btn-primary">Show All Users</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Create User Form -->
+    <div class="card mt-4">
+        <div class="card-header bg-success text-white">
+            <h6 class="mb-0"><i class="fas fa-user-plus me-2"></i> Create New User</h6>
+        </div>
+        <div class="card-body">
+            <form method="post" th:action="@{/admin/users/create}" class="row g-3">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <div class="col-md-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" name="role" required>
+                        <option value="">Select Role</option>
+                        <option value="STUDENT">Student</option>
+                        <option value="ACADEMIC">Academic</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

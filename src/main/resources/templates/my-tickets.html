@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Tickets - UniConnect Help Desk</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>My Tickets</h1>
+        <a href="/tickets/submit" class="btn">Submit New Ticket</a>
+    </header>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div th:if="${tickets != null and tickets.empty}">
+        <div class="no-tickets">
+            <h2>You haven't submitted any tickets yet.</h2>
+            <p>Click the button above to submit your first ticket!</p>
+        </div>
+    </div>
+
+    <div th:if="${tickets != null and !tickets.empty}">
+        <table>
+            <thead>
+            <tr>
+                <th>Ticket ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Date Submitted</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ticket : ${tickets}">
+                <td th:text="${ticket.ticketId}"></td>
+                <td th:text="${ticket.title}"></td>
+                <td th:text="${ticket.category}"></td>
+                <td th:text="${ticket.priority}"></td>
+                <td>
+                            <span th:classappend="'status-' + ${ticket.status.toString().toLowerCase()}"
+                                  th:text="${ticket.status}">
+                            </span>
+                </td>
+                <td th:text="${#temporals.format(ticket.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td>
+                    <a th:href="@{/tickets/view/} + ${ticket.id}" class="btn">View</a>
+                    <a th:href="@{/tickets/edit/} + ${ticket.id}" class="btn">Edit</a>
+                    <a th:href="@{/tickets/delete/} + ${ticket.id}" class="btn" style="background: #dc3545;">Delete</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="/home" class="btn">Back to Home</a>
+    </div>
+</div>
+</body>
+</html>

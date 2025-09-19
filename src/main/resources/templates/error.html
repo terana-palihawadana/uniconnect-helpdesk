@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Error - UniConnect Help Desk</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Oops! Something went wrong</h1>
+  </header>
+
+  <div class="alert alert-error">
+    <h2>Error <span th:text="${status}">Status</span></h2>
+    <p th:text="${error}">Error message</p>
+    <p th:text="${message}">Additional message</p>
+  </div>
+
+  <div>
+    <a href="/home" class="btn">Back to Home</a>
+    <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+  </div>
+</div>
+</body>
+</html>
