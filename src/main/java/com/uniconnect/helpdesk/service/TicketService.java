@@ -1,7 +1,9 @@
 package com.uniconnect.helpdesk.service;
 
+import com.uniconnect.helpdesk.entity.PersonalNote; // NEW IMPORT
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.PersonalNoteRepository; // NEW IMPORT
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,9 @@ public class TicketService {
 
     @Autowired
     private TicketRepository ticketRepository;
+
+    @Autowired
+    private PersonalNoteRepository personalNoteRepository; // NEW
 
     // Define upload directory
     private static final String UPLOAD_DIR = "uploads/";
@@ -71,7 +76,6 @@ public class TicketService {
                     System.err.println("Failed to delete old file: " + e.getMessage());
                 }
             }
-
             String fileName = handleFileUpload(file);
             existingTicket.setAttachmentPath(fileName);
         }
@@ -80,7 +84,7 @@ public class TicketService {
     }
 
     public List<Ticket> getUserTickets(User user) {
-        return ticketRepository.findUserTicketsOrderByDate(user);
+        return ticketRepository.findBySubmittedBy(user);
     }
 
     public Ticket getTicketById(Long id, User user) {
@@ -160,4 +164,31 @@ public class TicketService {
         }
     }
 
+    // NEW: Add personal note
+    public PersonalNote addPersonalNote(String noteText, Ticket ticket, User user) {
+        if (noteText == null || noteText.trim().isEmpty()) {
+            throw new RuntimeException("Note text is required");
+        }
+        if (noteText.length() > 500) {
+            throw new RuntimeException("Note must be under 500 characters");
+        }
+
+        // Verify user owns the ticket
+        if (!ticket.getSubmittedBy().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized to add note to this ticket");
+        }
+
+        PersonalNote note = new PersonalNote();
+        note.setNoteText(noteText.trim());
+        note.setCreatedAt(LocalDateTime.now());
+        note.setTicket(ticket);
+        note.setUser(user);
+
+        return personalNoteRepository.save(note);
+    }
+
+    // NEW: Get personal notes for a ticket (filtered by user)
+    public List<PersonalNote> getPersonalNotesForTicket(Ticket ticket, User user) {
+        return personalNoteRepository.findByTicketAndUser(ticket, user);
+    }
 }

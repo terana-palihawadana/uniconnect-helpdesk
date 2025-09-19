@@ -2,7 +2,9 @@ package com.uniconnect.helpdesk.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+
 import java.time.LocalDateTime;
+import java.util.List; // NEW IMPORT
 
 @Entity
 @Table(name = "tickets")
@@ -44,6 +46,9 @@ public class Ticket {
     @JoinColumn(name = "user_id", nullable = false)
     private User submittedBy;
 
+    @Transient
+    private List<PersonalNote> personalNotes;
+
     // Enums for category, priority and status
     public enum TicketCategory {
         ACADEMIC, IT_SERVICES, ADMINISTRATION
@@ -57,7 +62,15 @@ public class Ticket {
         OPEN, IN_PROGRESS, RESOLVED, CLOSED
     }
 
-    // In your Ticket entity class, make sure you have these setters:
+    public List<PersonalNote> getPersonalNotes() {
+        return personalNotes;
+    }
+
+    public void setPersonalNotes(List<PersonalNote> personalNotes) {
+        this.personalNotes = personalNotes;
+    }
+
+    // Explicit setters for JPA
     public void setTitle(String title) {
         this.title = title;
     }

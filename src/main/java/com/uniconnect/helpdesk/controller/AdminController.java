@@ -18,9 +18,8 @@ import java.util.stream.Collectors;
 public class AdminController {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder; // ✅ Field for constructor injection
+    private final PasswordEncoder passwordEncoder;
 
-    // ✅ FIXED: Constructor injection instead of field injection
     @Autowired
     public AdminController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -31,17 +30,14 @@ public class AdminController {
     @GetMapping("/users")
     public String manageUsers(Model model, Authentication authentication) {
         try {
-            // Check if user is admin
             if (authentication == null || !authentication.getAuthorities().stream()
                     .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
                 model.addAttribute("error", "Access denied. Administrator privileges required.");
                 return "redirect:/login";
             }
 
-            // Get all users
             List<User> users = userRepository.findAll();
 
-            // Debug output
             System.out.println("=== Loading users for admin: " + authentication.getName() + " ===");
             System.out.println("Total users found: " + users.size());
             for (User user : users) {
@@ -77,15 +73,12 @@ public class AdminController {
 
             List<User> users;
             if (keyword != null && !keyword.trim().isEmpty()) {
-                String searchTerm = keyword.trim().toLowerCase();
-                // Simple search without streams
-                List<User> allUsers = userRepository.findAll();
-                users = allUsers.stream()
-                        .filter(u -> u.getUsername().toLowerCase().contains(searchTerm) ||
-                                u.getEmail().toLowerCase().contains(searchTerm) ||
-                                u.getRole().toLowerCase().contains(searchTerm))
+                final String searchKeyword = keyword.trim().toLowerCase(); // Create a final variable
+                users = userRepository.findAll().stream()
+                        .filter(user -> user.getUsername().toLowerCase().contains(searchKeyword)
+                                || user.getEmail().toLowerCase().contains(searchKeyword)
+                                || user.getRole().toLowerCase().contains(searchKeyword))
                         .collect(Collectors.toList());
-                model.addAttribute("searchKeyword", keyword);
             } else {
                 users = userRepository.findAll();
             }
@@ -94,112 +87,21 @@ public class AdminController {
             model.addAttribute("currentUser", authentication.getName());
             model.addAttribute("totalUsers", users.size());
             model.addAttribute("currentUserId", getCurrentUserId(authentication));
-
             return "admin-users";
-
         } catch (Exception e) {
             System.err.println("Error in searchUsers: " + e.getMessage());
             e.printStackTrace();
-            model.addAttribute("error", "Search failed: " + e.getMessage());
+            model.addAttribute("error", "Failed to search users: " + e.getMessage());
             return "admin-users";
         }
-    }
-
-    // Delete user
-    @PostMapping("/users/delete/{id}")
-    public String deleteUser(@PathVariable Long id,
-                             Authentication authentication,
-                             RedirectAttributes redirectAttributes) {
-        try {
-            if (authentication == null) {
-                redirectAttributes.addFlashAttribute("error", "Authentication required");
-                return "redirect:/login";
-            }
-
-            // Prevent self-deletion
-            Long currentUserId = getCurrentUserId(authentication);
-            if (currentUserId != null && currentUserId.equals(id)) {
-                redirectAttributes.addFlashAttribute("error", "You cannot delete your own account!");
-                return "redirect:/admin/users";
-            }
-
-            User user = userRepository.findById(id).orElse(null);
-            if (user == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found!");
-                return "redirect:/admin/users";
-            }
-
-            // Delete user
-            userRepository.delete(user);
-            redirectAttributes.addFlashAttribute("success", "User '" + user.getUsername() + "' deleted successfully!");
-
-            System.out.println("Admin " + authentication.getName() + " deleted user ID: " + id);
-
-        } catch (Exception e) {
-            System.err.println("Error deleting user: " + e.getMessage());
-            e.printStackTrace();
-            redirectAttributes.addFlashAttribute("error", "Failed to delete user: " + e.getMessage());
-        }
-
-        return "redirect:/admin/users";
-    }
-
-    // Update user role
-    @PostMapping("/users/update-role/{id}")
-    public String updateUserRole(@PathVariable Long id,
-                                 @RequestParam String newRole,
-                                 Authentication authentication,
-                                 RedirectAttributes redirectAttributes) {
-        try {
-            if (authentication == null) {
-                redirectAttributes.addFlashAttribute("error", "Authentication required");
-                return "redirect:/login";
-            }
-
-            User user = userRepository.findById(id).orElse(null);
-            if (user == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found!");
-                return "redirect:/admin/users";
-            }
-
-            // Prevent self-modification
-            Long currentUserId = getCurrentUserId(authentication);
-            if (currentUserId != null && currentUserId.equals(id)) {
-                redirectAttributes.addFlashAttribute("error", "You cannot change your own role!");
-                return "redirect:/admin/users";
-            }
-
-            // Validate role
-            if (!("STUDENT".equals(newRole) || "ACADEMIC".equals(newRole) || "ADMIN".equals(newRole))) {
-                redirectAttributes.addFlashAttribute("error", "Invalid role selected!");
-                return "redirect:/admin/users";
-            }
-
-            // Update role
-            user.setRole(newRole);
-            userRepository.save(user);
-
-            redirectAttributes.addFlashAttribute("success",
-                    "User '" + user.getUsername() + "' role updated to '" + newRole + "'!");
-
-            System.out.println("Admin " + authentication.getName() +
-                    " updated role of user " + user.getUsername() + " to " + newRole);
-
-        } catch (Exception e) {
-            System.err.println("Error updating role: " + e.getMessage());
-            e.printStackTrace();
-            redirectAttributes.addFlashAttribute("error", "Failed to update role: " + e.getMessage());
-        }
-
-        return "redirect:/admin/users";
     }
 
     // Create new user
     @PostMapping("/users/create")
     public String createUser(@RequestParam String username,
                              @RequestParam String email,
+                             @RequestParam String password,
                              @RequestParam String role,
-                             @RequestParam(required = false) String password,
                              Authentication authentication,
                              RedirectAttributes redirectAttributes) {
         try {
@@ -216,6 +118,16 @@ public class AdminController {
 
             if (email == null || email.trim().isEmpty()) {
                 redirectAttributes.addFlashAttribute("error", "Email is required");
+                return "redirect:/admin/users";
+            }
+
+            if (password == null || password.trim().isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "Password is required");
+                return "redirect:/admin/users";
+            }
+
+            if (password.length() < 6) {
+                redirectAttributes.addFlashAttribute("error", "Password must be at least 6 characters long");
                 return "redirect:/admin/users";
             }
 
@@ -238,22 +150,12 @@ public class AdminController {
                 return "redirect:/admin/users";
             }
 
-            // Generate password if not provided
-            String finalPassword;
-            if (password == null || password.trim().isEmpty()) {
-                finalPassword = "Temp" + System.currentTimeMillis() % 10000;
-                redirectAttributes.addFlashAttribute("info",
-                        "Temporary password generated: " + finalPassword);
-            } else {
-                finalPassword = password;
-            }
-
             // Create and save user
             User newUser = new User();
             newUser.setUsername(username);
             newUser.setEmail(email);
             newUser.setRole(role);
-            newUser.setPassword(passwordEncoder.encode(finalPassword)); // ✅ Uses injected passwordEncoder
+            newUser.setPassword(passwordEncoder.encode(password));
 
             userRepository.save(newUser);
 

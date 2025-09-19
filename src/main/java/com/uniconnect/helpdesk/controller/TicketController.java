@@ -1,5 +1,6 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.entity.PersonalNote; // NEW IMPORT
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketRepository;
@@ -7,20 +8,18 @@ import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.TicketService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.InitBinder;
- // ✅ MISSING IMPORT
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
- // For LocalDateTime handling
+
 import java.io.IOException;
-import java.time.LocalDateTime; // ✅ MISSING IMPORT
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -82,17 +81,9 @@ public class TicketController {
                 return "redirect:/login";
             }
 
-            // Set createdAt and status if not set
-            if (ticket.getCreatedAt() == null) {
-                ticket.setCreatedAt(LocalDateTime.now()); // ✅ Now works with import
-            }
-            if (ticket.getStatus() == null) {
-                ticket.setStatus(Ticket.TicketStatus.OPEN);
-            }
+            ticketService.createTicket(ticket, user, file);
 
-            Ticket savedTicket = ticketService.createTicket(ticket, user, file);
-            redirectAttributes.addFlashAttribute("success",
-                    "Ticket submitted successfully! Your ticket ID: " + savedTicket.getTicketId());
+            redirectAttributes.addFlashAttribute("success", "Ticket submitted successfully!");
             return "redirect:/tickets/my-tickets";
         } catch (IOException e) {
             redirectAttributes.addFlashAttribute("error", "File upload failed: " + e.getMessage());
@@ -104,7 +95,7 @@ public class TicketController {
     }
 
     @GetMapping("/my-tickets")
-    public String viewMyTickets(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String myTickets(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         try {
             if (userDetails == null) {
                 return "redirect:/login";
@@ -115,21 +106,19 @@ public class TicketController {
                 return "redirect:/login";
             }
 
-            // Use repository method directly
-            List<Ticket> tickets = ticketRepository.findUserTicketsOrderByDate(user);
+            List<Ticket> tickets = ticketService.getUserTickets(user);
             model.addAttribute("tickets", tickets);
-
             return "my-tickets";
         } catch (Exception e) {
-            model.addAttribute("error", "Unable to load tickets: " + e.getMessage());
+            model.addAttribute("error", "Failed to load tickets: " + e.getMessage());
             return "my-tickets";
         }
     }
 
     @GetMapping("/edit/{id}")
-    public String showEditForm(@PathVariable Long id,
-                               @AuthenticationPrincipal UserDetails userDetails,
-                               Model model) {
+    public String editTicket(@PathVariable Long id,
+                             @AuthenticationPrincipal UserDetails userDetails,
+                             Model model) {
         try {
             if (userDetails == null) {
                 return "redirect:/login";
@@ -144,16 +133,14 @@ public class TicketController {
             model.addAttribute("ticket", ticket);
             return "ticket-edit";
         } catch (Exception e) {
-            return "redirect:/tickets/my-tickets?error=Unable to load ticket for editing: " + e.getMessage();
+            model.addAttribute("error", "Failed to load ticket: " + e.getMessage());
+            return "ticket-edit";
         }
     }
 
     @PostMapping("/edit/{id}")
     public String updateTicket(@PathVariable Long id,
-                               @RequestParam String title,
-                               @RequestParam String description,
-                               @RequestParam String category,
-                               @RequestParam String priority,
+                               @ModelAttribute Ticket ticket,
                                @RequestParam(value = "attachment", required = false) MultipartFile file,
                                @AuthenticationPrincipal UserDetails userDetails,
                                RedirectAttributes redirectAttributes) {
@@ -169,21 +156,10 @@ public class TicketController {
                 return "redirect:/login";
             }
 
-            // Create updated ticket object
-            Ticket updatedTicket = new Ticket();
-            updatedTicket.setTitle(title);
-            updatedTicket.setDescription(description);
-            updatedTicket.setCategory(Ticket.TicketCategory.valueOf(category.toUpperCase()));
-            updatedTicket.setPriority(Ticket.TicketPriority.valueOf(priority.toUpperCase()));
-            updatedTicket.setUpdatedAt(LocalDateTime.now()); // ✅ Now works with import
-
-            Ticket savedTicket = ticketService.updateTicket(id, updatedTicket, file, user);
+            ticketService.updateTicket(id, ticket, file, user);
 
             redirectAttributes.addFlashAttribute("success", "Ticket updated successfully!");
-            return "redirect:/tickets/view/" + savedTicket.getId();
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", "Invalid category or priority selected");
-            return "redirect:/tickets/edit/" + id;
+            return "redirect:/tickets/my-tickets";
         } catch (IOException e) {
             redirectAttributes.addFlashAttribute("error", "File upload failed: " + e.getMessage());
             return "redirect:/tickets/edit/" + id;
@@ -260,6 +236,65 @@ public class TicketController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Ticket deletion failed: " + e.getMessage());
             return "redirect:/tickets/my-tickets";
+        }
+    }
+
+    // NEW: Ticket Tracking Page
+    @GetMapping("/tracking")
+    public String ticketTracking(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+        try {
+            if (userDetails == null || !hasRole("STUDENT")) {
+                model.addAttribute("error", "Access denied. Student role required.");
+                return "redirect:/login";
+            }
+
+            User user = userRepository.findByUsername(userDetails.getUsername());
+            if (user == null) {
+                return "redirect:/login";
+            }
+
+            List<Ticket> tickets = ticketService.getUserTickets(user);
+
+            // For each ticket, load personal notes
+            for (Ticket ticket : tickets) {
+                List<PersonalNote> notes = ticketService.getPersonalNotesForTicket(ticket, user);
+                ticket.setPersonalNotes(notes); // Assuming you add a List<PersonalNote> field to Ticket entity with @Transient if needed
+            }
+
+            model.addAttribute("tickets", tickets);
+            return "ticket-tracking";
+        } catch (Exception e) {
+            model.addAttribute("error", "Failed to load ticket tracking: " + e.getMessage());
+            return "ticket-tracking";
+        }
+    }
+
+    // NEW: Add Personal Note
+    @PostMapping("/add-note/{ticketId}")
+    public String addPersonalNote(@PathVariable Long ticketId,
+                                  @RequestParam String noteText,
+                                  @AuthenticationPrincipal UserDetails userDetails,
+                                  RedirectAttributes redirectAttributes) {
+        try {
+            if (userDetails == null) {
+                redirectAttributes.addFlashAttribute("error", "Authentication required");
+                return "redirect:/login";
+            }
+
+            User user = userRepository.findByUsername(userDetails.getUsername());
+            if (user == null) {
+                redirectAttributes.addFlashAttribute("error", "User not found");
+                return "redirect:/login";
+            }
+
+            Ticket ticket = ticketService.getTicketById(ticketId, user);
+            ticketService.addPersonalNote(noteText, ticket, user);
+
+            redirectAttributes.addFlashAttribute("success", "Personal note added successfully!");
+            return "redirect:/tickets/tracking";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Failed to add note: " + e.getMessage());
+            return "redirect:/tickets/tracking";
         }
     }
 
