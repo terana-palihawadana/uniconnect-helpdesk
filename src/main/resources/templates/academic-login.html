@@ -16,14 +16,15 @@
             <div class="text-center mb-4">
                 <i class="fas fa-chalkboard-teacher fa-3x text-success mb-3"></i>
                 <h2 class="text-success">Academic Portal</h2>
-                <p class="text-muted">Faculty Support System</p>
+                <p class="text-muted">Welcome to UniConnect Help Desk</p>
             </div>
 
             <!-- Error Message -->
             <div th:if="${param.error}" class="alert alert-danger">
                 <i class="fas fa-exclamation-triangle"></i> Invalid Staff ID or password.
             </div>
-            <!-- Replace the success message section in academic-login.html -->
+
+            <!-- Success Message -->
             <div th:if="${param.registered}" class="alert alert-success">
                 <i class="fas fa-check-circle"></i> Registration successful!
                 <strong>Welcome, Faculty Member!</strong> Please login with your new academic account.
@@ -32,26 +33,30 @@
             <!-- Login Form -->
             <div class="card shadow">
                 <div class="card-body p-4">
-                    <h5 class="card-title text-center mb-4">
-                        <i class="fas fa-sign-in-alt text-success"></i> Academic Staff Login
+                    <h5 class="card-title text-center mb-4 text-success">
+                        <i class="fas fa-sign-in-alt"></i> Academic Staff Login
                     </h5>
                     <form th:action="@{/login}" method="post">
                         <input type="hidden" name="role" value="ACADEMIC">
+
                         <div class="mb-3">
-                            <label for="academic-username" class="form-label">
-                                <i class="fas fa-id-badge text-success"></i> Staff ID
+                            <label for="academic-username" class="form-label text-success">
+                                <i class="fas fa-id-badge"></i> Staff ID
                             </label>
                             <input type="text" class="form-control" id="academic-username"
                                    name="username" placeholder="Enter your staff ID" required>
                         </div>
+
                         <div class="mb-3">
-                            <label for="academic-password" class="form-label">
-                                <i class="fas fa-lock text-success"></i> Password
+                            <label for="academic-password" class="form-label text-success">
+                                <i class="fas fa-lock"></i> Password
                             </label>
                             <input type="password" class="form-control" id="academic-password"
                                    name="password" placeholder="Enter your password" required>
                         </div>
-                        <button type="submit" class="btn btn-success w-100">
+
+                        <!-- ✅ Only the button changed to green -->
+                        <button type="submit" class="btn w-100" style="background-color: #198754; color: #fff;">
                             <i class="fas fa-sign-in-alt"></i> Login as Academic Staff
                         </button>
                     </form>

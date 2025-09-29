@@ -3,15 +3,12 @@ package com.uniconnect.helpdesk.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
-
-
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -30,33 +27,33 @@ public class SecurityConfig {
                         // Role-based access
                         .requestMatchers("/student/**").hasRole("STUDENT")
                         .requestMatchers("/academic/**").hasRole("ACADEMIC")
-                        .requestMatchers("/admin/**").hasRole("ADMIN") // ✅ Covers all admin endpoints
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                        // Ticket access
+                        // Tickets & Replies (must be logged in)
                         .requestMatchers("/tickets/**").authenticated()
+                        .requestMatchers("/replies/**").hasAnyRole("STUDENT", "ACADEMIC", "ADMIN")
 
                         .anyRequest().authenticated()
                 )
-        // ... rest of configuration
-
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/student/dashboard", true)
                         .failureUrl("/login?error")
                         .successHandler((request, response, authentication) -> {
-                            // Role-based redirect after login
                             if (authentication != null) {
-                                boolean isAdmin = authentication.getAuthorities().stream()
-                                        .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+                                String role = authentication.getAuthorities().iterator().next().getAuthority();
 
-                                if (isAdmin) {
+                                if ("ROLE_ADMIN".equals(role)) {
                                     response.sendRedirect("/admin/home");
-                                } else {
+                                } else if ("ROLE_ACADEMIC".equals(role)) {
+                                    response.sendRedirect("/academic/home");
+                                } else if ("ROLE_STUDENT".equals(role)) {
                                     response.sendRedirect("/student/dashboard");
+                                } else {
+                                    response.sendRedirect("/login?error=unauthorized");
                                 }
                             } else {
-                                response.sendRedirect("/student/dashboard");
+                                response.sendRedirect("/login?error=unauthorized");
                             }
                         })
                         .permitAll()
@@ -65,11 +62,10 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login")
                         .permitAll()
                 )
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/h2-console/**")
-                )
+                // ✅ Allow delete (and other POSTs) under /replies/** without CSRF blocking
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/replies/**"))
                 .headers(headers -> headers
-                        .frameOptions().sameOrigin()
+                        .frameOptions(frame -> frame.sameOrigin()) // ✅ for H2 console
                 );
 
         return http.build();
