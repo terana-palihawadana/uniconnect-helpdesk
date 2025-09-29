@@ -1,11 +1,9 @@
 package com.uniconnect.helpdesk.controller;
 
-import com.uniconnect.helpdesk.entity.PersonalNote; // NEW IMPORT
-import com.uniconnect.helpdesk.entity.Ticket;
-import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.entity.*;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
-import com.uniconnect.helpdesk.service.TicketService;
+import com.uniconnect.helpdesk.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,40 +18,38 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Controller
 @RequestMapping("/tickets")
 public class TicketController {
 
-    @Autowired
-    private TicketService ticketService;
+    @Autowired private TicketService ticketService;
+    @Autowired private UserRepository userRepository;
+    @Autowired private TicketRepository ticketRepository;
+    @Autowired private ReplyService replyService;
+    @Autowired private SystemNoteService systemNoteService;
+    @Autowired private TicketHistoryService ticketHistoryService;
+    @Autowired private InternalNoteService internalNoteService;
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private TicketRepository ticketRepository;
-
+    // ===== Utility methods =====
     private boolean hasRole(String role) {
-        try {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication == null || !authentication.isAuthenticated()) {
-                return false;
-            }
-            return authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_" + role));
-        } catch (Exception e) {
-            return false;
-        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() &&
+                auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
+    private boolean canAccess(Ticket ticket, User user) {
+        return ticket.getSubmittedBy().getId().equals(user.getId()) ||
+                (ticket.getAssignedTo() != null && ticket.getAssignedTo().getId().equals(user.getId()));
+    }
+
+    // ==================== Ticket Submission ====================
     @GetMapping("/submit")
     public String showTicketForm(Model model) {
-        // Only allow students and academic staff to submit tickets
-        if (!hasRole("STUDENT") && !hasRole("ACADEMIC")) {
-            return "redirect:/student/home"; // or appropriate dashboard
-        }
-
+        if (!hasRole("STUDENT") && !hasRole("ACADEMIC")) return "redirect:/login";
         model.addAttribute("ticket", new Ticket());
         return "ticket-form";
     }
@@ -63,79 +59,66 @@ public class TicketController {
                                @RequestParam(value = "attachment", required = false) MultipartFile file,
                                @AuthenticationPrincipal UserDetails userDetails,
                                RedirectAttributes redirectAttributes) {
+        if (userDetails == null) return "redirect:/login";
         try {
-            // Check if user has permission to submit tickets
-            if (!hasRole("STUDENT") && !hasRole("ACADEMIC")) {
-                redirectAttributes.addFlashAttribute("error", "You do not have permission to submit tickets");
-                return "redirect:/student/home"; // or admin/academic dashboard
-            }
-
-            if (userDetails == null) {
-                redirectAttributes.addFlashAttribute("error", "Authentication required");
-                return "redirect:/login";
-            }
-
             User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found");
-                return "redirect:/login";
-            }
-
-            ticketService.createTicket(ticket, user, file);
-
+            Ticket savedTicket = ticketService.createTicket(ticket, user, file);
+            ticketHistoryService.logHistory(savedTicket, "Ticket Created", user.getUsername(), "New ticket submitted");
             redirectAttributes.addFlashAttribute("success", "Ticket submitted successfully!");
             return "redirect:/tickets/my-tickets";
         } catch (IOException e) {
             redirectAttributes.addFlashAttribute("error", "File upload failed: " + e.getMessage());
-            return "redirect:/tickets/submit";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Ticket submission failed: " + e.getMessage());
-            return "redirect:/tickets/submit";
         }
+        return "redirect:/tickets/submit";
     }
 
+    // ==================== My Tickets ====================
     @GetMapping("/my-tickets")
     public String myTickets(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+        if (userDetails == null) return "redirect:/login";
+        User user = userRepository.findByUsername(userDetails.getUsername());
+        model.addAttribute("tickets", ticketService.getUserTickets(user));
+        return "my-tickets";
+    }
+
+    // ==================== View Ticket Details (Students) ====================
+    @GetMapping("/details/{id}")
+    public String viewTicketDetails(@PathVariable Long id,
+                                    @AuthenticationPrincipal UserDetails userDetails,
+                                    Model model,
+                                    RedirectAttributes redirectAttributes) {
+        if (userDetails == null || !hasRole("STUDENT")) return "redirect:/login";
+
         try {
-            if (userDetails == null) {
-                return "redirect:/login";
+            User currentUser = userRepository.findByUsername(userDetails.getUsername());
+            Ticket ticket = ticketRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+
+            // Only ticket owner can see
+            if (!ticket.getSubmittedBy().getId().equals(currentUser.getId())) {
+                redirectAttributes.addFlashAttribute("error", "You cannot view another student's ticket.");
+                return "redirect:/tickets/my-tickets";
             }
 
-            User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                return "redirect:/login";
-            }
-
-            List<Ticket> tickets = ticketService.getUserTickets(user);
-            model.addAttribute("tickets", tickets);
-            return "my-tickets";
+            model.addAttribute("ticket", ticket);
+            return "ticket-details"; // ✅ Student details page
         } catch (Exception e) {
-            model.addAttribute("error", "Failed to load tickets: " + e.getMessage());
-            return "my-tickets";
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/tickets/my-tickets";
         }
     }
 
+    // ==================== Edit Ticket ====================
     @GetMapping("/edit/{id}")
     public String editTicket(@PathVariable Long id,
                              @AuthenticationPrincipal UserDetails userDetails,
                              Model model) {
-        try {
-            if (userDetails == null) {
-                return "redirect:/login";
-            }
-
-            User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                return "redirect:/login";
-            }
-
-            Ticket ticket = ticketService.getTicketById(id, user);
-            model.addAttribute("ticket", ticket);
-            return "ticket-edit";
-        } catch (Exception e) {
-            model.addAttribute("error", "Failed to load ticket: " + e.getMessage());
-            return "ticket-edit";
-        }
+        if (userDetails == null) return "redirect:/login";
+        User user = userRepository.findByUsername(userDetails.getUsername());
+        model.addAttribute("ticket", ticketService.getTicketById(id, user));
+        return "ticket-edit";
     }
 
     @PostMapping("/edit/{id}")
@@ -145,72 +128,92 @@ public class TicketController {
                                @AuthenticationPrincipal UserDetails userDetails,
                                RedirectAttributes redirectAttributes) {
         try {
-            if (userDetails == null) {
-                redirectAttributes.addFlashAttribute("error", "Authentication required");
-                return "redirect:/login";
-            }
-
             User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found");
-                return "redirect:/login";
-            }
-
-            ticketService.updateTicket(id, ticket, file, user);
-
+            Ticket updated = ticketService.updateTicket(id, ticket, file, user);
+            ticketHistoryService.logHistory(updated, "Ticket Updated", user.getUsername(), "Ticket details modified");
             redirectAttributes.addFlashAttribute("success", "Ticket updated successfully!");
             return "redirect:/tickets/my-tickets";
-        } catch (IOException e) {
-            redirectAttributes.addFlashAttribute("error", "File upload failed: " + e.getMessage());
-            return "redirect:/tickets/edit/" + id;
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Ticket update failed: " + e.getMessage());
             return "redirect:/tickets/edit/" + id;
         }
     }
 
+    // ==================== View Ticket Conversation ====================
     @GetMapping("/view/{id}")
     public String viewTicket(@PathVariable Long id,
                              @AuthenticationPrincipal UserDetails userDetails,
-                             Model model) {
-        try {
-            if (userDetails == null) {
-                return "redirect:/login";
-            }
+                             Model model,
+                             RedirectAttributes redirectAttributes) {
+        if (userDetails == null) return "redirect:/login";
 
-            User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                return "redirect:/login";
-            }
+        User currentUser = userRepository.findByUsername(userDetails.getUsername());
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
 
-            Ticket ticket = ticketService.getTicketById(id, user);
-            model.addAttribute("ticket", ticket);
-            return "ticket-details";
-        } catch (Exception e) {
-            return "redirect:/tickets/my-tickets?error=" + e.getMessage();
+        if (!canAccess(ticket, currentUser)) {
+            redirectAttributes.addFlashAttribute("error", "Access denied to this ticket.");
+            return "redirect:/tickets/my-tickets";
         }
+
+        List<Object> timeline = new ArrayList<>();
+        timeline.add(ticket);
+        timeline.addAll(replyService.getRepliesForTicket(ticket));
+        timeline.addAll(systemNoteService.getNotesForTicket(ticket));
+
+        timeline.sort(Comparator.comparing(item -> {
+            if (item instanceof Ticket t) return t.getCreatedAt();
+            if (item instanceof Reply r) return r.getCreatedAt();
+            if (item instanceof SystemNote s) return s.getCreatedAt();
+            return LocalDateTime.MIN;
+        }));
+
+        ticket.setPersonalNotes(ticketService.getPersonalNotesForTicket(ticket, currentUser));
+
+        model.addAttribute("ticket", ticket);
+        model.addAttribute("timeline", timeline);
+        model.addAttribute("newReply", new Reply());
+
+        return "ticket-replies";
     }
 
+    // ==================== Internal Notes (Staff only) ====================
+    @GetMapping("/internal-notes/{id}")
+    public String viewInternalNotes(@PathVariable Long id,
+                                    @AuthenticationPrincipal UserDetails userDetails,
+                                    Model model,
+                                    RedirectAttributes redirectAttributes) {
+        if (userDetails == null) return "redirect:/login";
+
+        User currentUser = userRepository.findByUsername(userDetails.getUsername());
+        if (!currentUser.hasRole("STAFF")) {
+            redirectAttributes.addFlashAttribute("error", "Access denied.");
+            return "redirect:/tickets/my-tickets";
+        }
+
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+
+        if (ticket.getAssignedTo() == null || !ticket.getAssignedTo().getId().equals(currentUser.getId())) {
+            redirectAttributes.addFlashAttribute("error", "You are not assigned to this ticket.");
+            return "redirect:/tickets/my-tickets";
+        }
+
+        List<InternalNote> notes = internalNoteService.getNotesForTicket(ticket);
+        model.addAttribute("ticket", ticket);
+        model.addAttribute("notes", notes);
+
+        return "ticket-internal-notes";
+    }
+
+    // ==================== Delete Ticket ====================
     @GetMapping("/delete/{id}")
     public String showDeleteConfirmation(@PathVariable Long id,
                                          @AuthenticationPrincipal UserDetails userDetails,
                                          Model model) {
-        try {
-            if (userDetails == null) {
-                return "redirect:/login";
-            }
-
-            User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                return "redirect:/login";
-            }
-
-            Ticket ticket = ticketService.getTicketById(id, user);
-            model.addAttribute("ticket", ticket);
-            return "ticket-delete-confirm";
-        } catch (Exception e) {
-            return "redirect:/tickets/my-tickets?error=" + e.getMessage();
-        }
+        User user = userRepository.findByUsername(userDetails.getUsername());
+        model.addAttribute("ticket", ticketService.getTicketById(id, user));
+        return "ticket-delete-confirm";
     }
 
     @PostMapping("/delete/{id}")
@@ -218,18 +221,10 @@ public class TicketController {
                                @AuthenticationPrincipal UserDetails userDetails,
                                RedirectAttributes redirectAttributes) {
         try {
-            if (userDetails == null) {
-                redirectAttributes.addFlashAttribute("error", "Authentication required");
-                return "redirect:/login";
-            }
-
             User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found");
-                return "redirect:/login";
-            }
-
+            Ticket ticket = ticketService.getTicketById(id, user);
             ticketService.deleteTicket(id, user);
+            ticketHistoryService.logHistory(ticket, "Ticket Deleted", user.getUsername(), "Ticket was deleted");
 
             redirectAttributes.addFlashAttribute("success", "Ticket deleted successfully!");
             return "redirect:/tickets/my-tickets";
@@ -239,68 +234,50 @@ public class TicketController {
         }
     }
 
-    // NEW: Ticket Tracking Page
+    // ==================== Ticket Tracking (Students) ====================
     @GetMapping("/tracking")
     public String ticketTracking(@AuthenticationPrincipal UserDetails userDetails, Model model) {
-        try {
-            if (userDetails == null || !hasRole("STUDENT")) {
-                model.addAttribute("error", "Access denied. Student role required.");
-                return "redirect:/login";
-            }
+        if (userDetails == null || !hasRole("STUDENT")) return "redirect:/login";
 
-            User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                return "redirect:/login";
-            }
+        User user = userRepository.findByUsername(userDetails.getUsername());
+        List<Ticket> tickets = ticketService.getUserTickets(user);
+        tickets.forEach(t -> t.setPersonalNotes(ticketService.getPersonalNotesForTicket(t, user)));
 
-            List<Ticket> tickets = ticketService.getUserTickets(user);
-
-            // For each ticket, load personal notes
-            for (Ticket ticket : tickets) {
-                List<PersonalNote> notes = ticketService.getPersonalNotesForTicket(ticket, user);
-                ticket.setPersonalNotes(notes); // Assuming you add a List<PersonalNote> field to Ticket entity with @Transient if needed
-            }
-
-            model.addAttribute("tickets", tickets);
-            return "ticket-tracking";
-        } catch (Exception e) {
-            model.addAttribute("error", "Failed to load ticket tracking: " + e.getMessage());
-            return "ticket-tracking";
-        }
+        model.addAttribute("tickets", tickets);
+        return "ticket-tracking";
     }
 
-    // NEW: Add Personal Note
+    // ==================== Personal Notes ====================
     @PostMapping("/add-note/{ticketId}")
     public String addPersonalNote(@PathVariable Long ticketId,
                                   @RequestParam String noteText,
                                   @AuthenticationPrincipal UserDetails userDetails,
                                   RedirectAttributes redirectAttributes) {
         try {
-            if (userDetails == null) {
-                redirectAttributes.addFlashAttribute("error", "Authentication required");
-                return "redirect:/login";
-            }
-
             User user = userRepository.findByUsername(userDetails.getUsername());
-            if (user == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found");
-                return "redirect:/login";
-            }
-
             Ticket ticket = ticketService.getTicketById(ticketId, user);
             ticketService.addPersonalNote(noteText, ticket, user);
-
             redirectAttributes.addFlashAttribute("success", "Personal note added successfully!");
-            return "redirect:/tickets/tracking";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Failed to add note: " + e.getMessage());
-            return "redirect:/tickets/tracking";
         }
+        return "redirect:/tickets/tracking";
     }
 
+    // ==================== Ticket History ====================
+    @GetMapping("/history/{id}")
+    public String viewTicketHistory(@PathVariable Long id, Model model) {
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
 
+        model.addAttribute("ticket", ticket);
+        model.addAttribute("history", ticketHistoryService.getHistoryForTicket(ticket));
+        return "ticket-history";
+    }
+
+    // ==================== Test CSS ====================
     @GetMapping("/test-css")
     public String testCss() {
-        return "test-css"; // Return template name instead of raw HTML
+        return "test-css";
     }
 }

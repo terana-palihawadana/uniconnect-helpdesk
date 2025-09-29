@@ -3,17 +3,107 @@
 <head>
     <title>My Tickets - UniConnect Help Desk</title>
     <link rel="stylesheet" href="/css/style.css">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th, table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        td.actions {
+            white-space: nowrap;
+        }
+
+        td.actions .btn {
+            display: inline-block;
+            margin-right: 5px;
+            padding: 6px 12px;
+            font-size: 0.9em;
+            border-radius: 4px;
+            text-decoration: none;
+            vertical-align: middle;
+        }
+
+        .btn-view {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #a71d2a;
+        }
+
+        /* New Conversation button */
+        .btn-conversation {
+            background: #198754; /* green */
+            color: white;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        header {
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header .btn {
+            margin-top: 10px;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
     <header>
         <h1>My Tickets</h1>
-        <a href="/tickets/submit" class="btn">Submit New Ticket</a>
+        <a href="/tickets/submit" class="btn btn-view">Submit New Ticket</a>
     </header>
 
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
+    <!-- If no tickets -->
     <div th:if="${tickets != null and tickets.empty}">
         <div class="no-tickets">
             <h2>You haven't submitted any tickets yet.</h2>
@@ -21,6 +111,7 @@
         </div>
     </div>
 
+    <!-- If tickets exist -->
     <div th:if="${tickets != null and !tickets.empty}">
         <table>
             <thead>
@@ -41,15 +132,20 @@
                 <td th:text="${ticket.category}"></td>
                 <td th:text="${ticket.priority}"></td>
                 <td>
-                            <span th:classappend="'status-' + ${ticket.status.toString().toLowerCase()}"
-                                  th:text="${ticket.status}">
-                            </span>
+                    <span th:classappend="'status-' + ${ticket.status.toString().toLowerCase()}"
+                          th:text="${ticket.status}"></span>
                 </td>
                 <td th:text="${#temporals.format(ticket.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
-                <td>
-                    <a th:href="@{/tickets/view/} + ${ticket.id}" class="btn">View</a>
-                    <a th:href="@{/tickets/edit/} + ${ticket.id}" class="btn">Edit</a>
-                    <a th:href="@{/tickets/delete/} + ${ticket.id}" class="btn" style="background: #dc3545;">Delete</a>
+                <td class="actions">
+                    <a th:href="@{/tickets/details/{id}(id=${ticket.id})}" class="btn btn-view">View</a>
+                    <a th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-edit">Edit</a>
+                    <a th:href="@{/tickets/delete/{id}(id=${ticket.id})}" class="btn btn-delete">Delete</a>
+
+                    <!-- ✅ Conversation Button (Student View) -->
+                    <a th:href="@{/student/replies/ticket/{id}(id=${ticket.id})}"
+                       class="btn btn-conversation">
+                        <i class="fas fa-comments"></i> Conversation
+                    </a>
                 </td>
             </tr>
             </tbody>
@@ -57,7 +153,7 @@
     </div>
 
     <div style="margin-top: 20px;">
-        <a href="/home" class="btn">Back to Home</a>
+        <a href="/home" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
 </body>

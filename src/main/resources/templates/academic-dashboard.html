@@ -1,49 +1,205 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Academic Dashboard - UniConnect Help Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        td, th {
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .text-truncate {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
 </head>
-<body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-success">
+<body class="bg-light">
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
     <div class="container">
-        <a class="navbar-brand" href="/academic/home">
-            <i class="fas fa-chalkboard-teacher"></i> UniConnect Help Desk
+        <a class="navbar-brand fw-bold" th:href="@{/academic/dashboard}">
+            <i class="fas fa-chalkboard-teacher"></i> Academic Dashboard
         </a>
         <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="/tickets/my-tickets"><i class="fas fa-ticket"></i> My Tickets</a>
-            <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a class="nav-link active" th:href="@{/academic/dashboard}">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a class="nav-link" th:href="@{/academic/my-assigned-tickets}">
+                <i class="fas fa-tasks"></i> My Tickets
+            </a>
+            <a class="nav-link" th:href="@{/academic/sessions}">
+                <i class="fas fa-calendar-alt"></i> Session Management
+            </a>
+            <a class="nav-link" th:href="@{/logout}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
         </div>
     </div>
 </nav>
 
 <div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <h2 class="text-success"><i class="fas fa-chalkboard-teacher"></i> Academic Staff Dashboard</h2>
-            <p class="lead">Welcome to the Academic Help Desk Portal</p>
 
-            <div class="alert alert-info">
-                <h5>Academic Features Coming Soon!</h5>
-                <p>This dashboard will include features for academic staff to manage their support requests.</p>
+    <!-- Stats Section -->
+    <div class="row mb-4 text-center">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Tickets</h6>
+                    <h2 class="text-success fw-bold" th:text="${totalTickets}">0</h2>
+                </div>
             </div>
-
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-body text-center">
-                            <i class="fas fa-ticket-alt fa-3x text-success mb-3"></i>
-                            <h5>My Support Tickets</h5>
-                            <a href="/tickets/my-tickets" class="btn btn-success">View My Tickets</a>
-                        </div>
-                    </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Open</h6>
+                    <h2 class="text-danger fw-bold" th:text="${openTickets}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">In Progress</h6>
+                    <h2 class="text-warning fw-bold" th:text="${inProgressTickets}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Resolved</h6>
+                    <h2 class="text-primary fw-bold" th:text="${resolvedTickets}">0</h2>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Filter Section -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-success text-white d-flex align-items-center">
+            <i class="fas fa-filter me-2"></i>
+            <h5 class="mb-0">Filter Tickets</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" th:action="@{/academic/dashboard}" class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="">All Status</option>
+                        <option value="OPEN">Open</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="RESOLVED">Resolved</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted">Category</label>
+                    <select class="form-select" name="category">
+                        <option value="">All Categories</option>
+                        <option value="ACADEMIC">Academic</option>
+                        <option value="ADMINISTRATION">Administration</option>
+                        <option value="IT_SERVICES">IT Services</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted">Priority</label>
+                    <select class="form-select" name="priority">
+                        <option value="">All Priorities</option>
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="fas fa-search"></i> Apply Filter
+                    </button>
+                    <a th:href="@{/academic/dashboard}" class="btn btn-outline-secondary ms-2">
+                        <i class="fas fa-undo"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> All Tickets</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover align-middle"
+                   th:if="${tickets != null and !tickets.isEmpty()}">
+                <thead class="table-success">
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Submitted By</th>
+                    <th>Assigned To</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ticket : ${tickets}">
+                    <td class="text-truncate" style="max-width: 150px;" th:title="${ticket.ticketId}"
+                        th:text="${ticket.ticketId}"></td>
+                    <td class="text-truncate" style="max-width: 200px;" th:title="${ticket.title}"
+                        th:text="${ticket.title}"></td>
+                    <td th:text="${ticket.category}"></td>
+                    <td th:text="${ticket.status}"></td>
+                    <td th:text="${ticket.priority}"></td>
+                    <td class="text-truncate" style="max-width: 120px;" th:title="${ticket.submittedBy.username}"
+                        th:text="${ticket.submittedBy.username}"></td>
+                    <td class="text-truncate" style="max-width: 120px;"
+                        th:title="${ticket.assignedTo != null ? ticket.assignedTo.username : 'Unassigned'}"
+                        th:text="${ticket.assignedTo != null ? ticket.assignedTo.username : 'Unassigned'}"></td>
+                    <td class="text-center">
+
+                        <!-- Assign -->
+                        <form th:if="${ticket.assignedTo == null}"
+                              th:action="@{'/academic/tickets/assign/' + ${ticket.id}}"
+                              method="post" style="display:inline-block;">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-user-plus"></i> Assign
+                            </button>
+                        </form>
+
+                        <!-- Conversation -->
+                        <a th:href="@{'/replies/ticket/' + ${ticket.id}}"
+                           class="btn btn-sm btn-warning">
+                            <i class="fas fa-envelope-open"></i> Conversation
+                        </a>
+
+                        <!-- History -->
+                        <a th:href="@{'/tickets/history/' + ${ticket.id}}"
+                           class="btn btn-sm btn-info">
+                            <i class="fas fa-history"></i> History
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${tickets == null or tickets.isEmpty()}" class="text-muted">No tickets found</p>
+        </div>
+    </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
