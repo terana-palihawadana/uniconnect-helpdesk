@@ -4,18 +4,20 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.List; // NEW IMPORT
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "tickets")
 @Data
 public class Ticket {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String ticketId; // Custom formatted ID
+    private String ticketId;
 
     @Column(nullable = false)
     private String title;
@@ -35,59 +37,48 @@ public class Ticket {
     @Column(nullable = false)
     private TicketStatus status = TicketStatus.OPEN;
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
 
-    private String attachmentPath;
+    private String attachmentPath; // leave as-is per your request
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User submittedBy;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_to_id")
+    private User assignedTo;
+
+    // Replies
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("createdAt ASC")
+    private List<Reply> replies = new ArrayList<>();
+
+    // Ticket history
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("createdAt ASC")
+    private List<TicketHistory> history = new ArrayList<>();
+
+    // Personal notes (per-user, transient)
     @Transient
-    private List<PersonalNote> personalNotes;
+    private List<PersonalNote> personalNotes = new ArrayList<>();
 
-    // Enums for category, priority and status
-    public enum TicketCategory {
-        ACADEMIC, IT_SERVICES, ADMINISTRATION
+    // Lifecycle hooks
+    @PrePersist
+    public void onCreate() {
+        this.createdAt = LocalDateTime.now();
     }
 
-    public enum TicketPriority {
-        LOW, MEDIUM, HIGH
+    @PreUpdate
+    public void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 
-    public enum TicketStatus {
-        OPEN, IN_PROGRESS, RESOLVED, CLOSED
-    }
-
-    public List<PersonalNote> getPersonalNotes() {
-        return personalNotes;
-    }
-
-    public void setPersonalNotes(List<PersonalNote> personalNotes) {
-        this.personalNotes = personalNotes;
-    }
-
-    // Explicit setters for JPA
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setCategory(TicketCategory category) {
-        this.category = category;
-    }
-
-    public void setPriority(TicketPriority priority) {
-        this.priority = priority;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    // Enums
+    public enum TicketCategory { ACADEMIC, IT_SERVICES, ADMINISTRATION }
+    public enum TicketPriority { LOW, MEDIUM, HIGH }
+    public enum TicketStatus { OPEN, IN_PROGRESS, RESOLVED, CLOSED }
 }
