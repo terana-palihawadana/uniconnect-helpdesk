@@ -62,7 +62,7 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login")
                         .permitAll()
                 )
-                // ✅ Allow delete (and other POSTs) under /replies/** without CSRF blocking
+                // Allow delete (and other POSTs) under /replies/** without CSRF blocking
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/replies/**"))
                 .headers(headers -> headers
                         .frameOptions(frame -> frame.sameOrigin()) // ✅ for H2 console

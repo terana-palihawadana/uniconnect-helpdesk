@@ -25,7 +25,7 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
-    // ===== Helpers =====
+    // Helpers
 
     /**
      * Checks if the user has a specific role.

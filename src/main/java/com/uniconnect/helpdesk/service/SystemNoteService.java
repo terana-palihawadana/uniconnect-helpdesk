@@ -20,7 +20,7 @@ public class SystemNoteService {
         this.systemNoteRepository = systemNoteRepository;
     }
 
-    // ==================== CREATE SYSTEM NOTE ====================
+    // create system note
     @Transactional
     public SystemNote createSystemNote(Ticket ticket,
                                        Reply reply,
@@ -38,28 +38,28 @@ public class SystemNoteService {
         return systemNoteRepository.save(note);
     }
 
-    // ==================== SAVE / UPDATE EXISTING NOTE ====================
+    // save/update existing note
     @Transactional
     public SystemNote save(SystemNote note) {
         return systemNoteRepository.save(note);
     }
 
-    // ==================== GET ALL NOTES FOR A TICKET ====================
+    // get all notes for a ticket
     public List<SystemNote> getNotesForTicket(Ticket ticket) {
         return systemNoteRepository.findByTicketOrderByCreatedAtAsc(ticket);
     }
 
-    // ==================== GET ALL NOTES FOR A REPLY ====================
+    // get all notes for a reply
     public List<SystemNote> getNotesForReply(Ticket ticket, Long replyId) {
         return systemNoteRepository.findByTicketAndReply_IdOrderByCreatedAtAsc(ticket, replyId);
     }
 
-    // ==================== GET NOTES BY TYPE ====================
+    // get notes by type
     public List<SystemNote> getNotesByType(Ticket ticket, SystemNote.NoteType type) {
         return systemNoteRepository.findByTicketAndTypeOrderByCreatedAtAsc(ticket, type);
     }
 
-    // ==================== GET SINGLE NOTE BY ID ====================
+    // get single note by ID
     public SystemNote getNoteById(Long id) {
         return systemNoteRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("System note not found with id: " + id));

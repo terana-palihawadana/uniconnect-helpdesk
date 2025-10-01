@@ -66,6 +66,9 @@ public class Ticket {
     @Transient
     private List<PersonalNote> personalNotes = new ArrayList<>();
 
+    @Transient
+    private Feedback feedback;
+
     // Lifecycle hooks
     @PrePersist
     public void onCreate() {
@@ -81,4 +84,13 @@ public class Ticket {
     public enum TicketCategory { ACADEMIC, IT_SERVICES, ADMINISTRATION }
     public enum TicketPriority { LOW, MEDIUM, HIGH }
     public enum TicketStatus { OPEN, IN_PROGRESS, RESOLVED, CLOSED }
+
+    // Getter and setter for feedback
+    public Feedback getFeedback() {
+        return feedback;
+    }
+
+    public void setFeedback(Feedback feedback) {
+        this.feedback = feedback;
+    }
 }

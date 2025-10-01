@@ -29,7 +29,7 @@ public class InternalNoteController {
     @Autowired
     private UserRepository userRepository;
 
-    // ==================== View Notes for Ticket ====================
+    // View Notes for Ticket
     @GetMapping("/ticket/{ticketId}")
     public String getNotes(@PathVariable Long ticketId,
                            @RequestParam(value = "edit", required = false) Long editNoteId,
@@ -57,7 +57,7 @@ public class InternalNoteController {
         return "internal-notes";
     }
 
-    // ==================== Add Note ====================
+    // Add Note
     @PostMapping("/ticket/{ticketId}/add")
     public String addNote(@PathVariable Long ticketId,
                           @RequestParam String content,
@@ -81,7 +81,7 @@ public class InternalNoteController {
         return "redirect:/internal-notes/ticket/" + ticketId;
     }
 
-    // ==================== Edit Note ====================
+    // Edit Note
     @PostMapping("/edit/{id}")
     public String editNote(@PathVariable Long id,
                            @RequestParam String content,
@@ -106,7 +106,7 @@ public class InternalNoteController {
         }
     }
 
-    // ==================== Delete Note ====================
+    // Delete Note
     @PostMapping("/delete/{id}")
     public String deleteNote(@PathVariable Long id,
                              @AuthenticationPrincipal UserDetails userDetails,

@@ -16,12 +16,12 @@ public class InternalNote {
     @Column(nullable = false, length = 2000)
     private String content;
 
-    // ✅ Always belongs to a ticket
+    //  Always belongs to a ticket
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id", nullable = false)
     private Ticket ticket;
 
-    // ✅ Belongs to a staff user
+    //  Belongs to a staff user
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -34,7 +34,7 @@ public class InternalNote {
     @Column(nullable = false)
     private boolean edited = false;
 
-    // ===== Lifecycle Hooks =====
+    // Automatically set timestamps and flags during entity lifecycle
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -46,7 +46,7 @@ public class InternalNote {
         this.edited = true;
     }
 
-    // ===== Helpers =====
+    //  Helpers
     public boolean canEdit(User currentUser) {
         if (currentUser == null) return false;
         return this.user != null &&

@@ -16,14 +16,14 @@ public class Reply {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // ===== Core fields =====
+    // Core fields
     @Column(nullable = false, length = 255)
-    private String subject;   // Email-style subject line
+    private String subject;
 
-    @Column(nullable = false, length = 2000)
+    @Column(nullable = false, length = 10000)
     private String content;   // Reply body content
 
-    // ===== Relationships =====
+    // Relationships
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id", nullable = false)
     private Ticket ticket;
@@ -35,7 +35,7 @@ public class Reply {
     @OneToMany(mappedBy = "reply", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Attachment> attachments = new ArrayList<>();
 
-    // ===== Metadata =====
+    // Metadata
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -47,7 +47,7 @@ public class Reply {
     @Column(nullable = false)
     private boolean viewed = false;
 
-    // ===== Lifecycle Hooks =====
+    //  Lifecycle Hooks
     @PrePersist
     public void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -68,7 +68,7 @@ public class Reply {
         this.edited = true;
     }
 
-    // ===== Permission Helpers =====
+    //  Permission Helpers
     public boolean canEdit(User currentUser) {
         if (currentUser == null || user == null || ticket == null) return false;
 
@@ -89,7 +89,7 @@ public class Reply {
                 ticket.getAssignedTo().getId().equals(currentUser.getId());
         boolean isAdmin = currentUser.hasRole("ADMIN");
 
-        // ✅ Only staff (assigned) or admin can delete
+        // Only staff (assigned) or admin can delete
         return isAssignedStaff || isAdmin;
     }
 }

@@ -10,6 +10,6 @@ import java.util.List;
 @Repository
 public interface TicketHistoryRepository extends JpaRepository<TicketHistory, Long> {
 
-    // ✅ Fetch all history entries for a ticket, ordered by createdAt ascending
+    //  Fetch all history entries for a ticket, ordered by createdAt ascending
     List<TicketHistory> findByTicketOrderByCreatedAtAsc(Ticket ticket);
 }

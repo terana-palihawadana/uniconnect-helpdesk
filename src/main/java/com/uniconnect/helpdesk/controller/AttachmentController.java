@@ -27,7 +27,7 @@ public class AttachmentController {
 
     private static final String UPLOAD_DIR = "uploads/";
 
-    // ==================== View Inline (for browser preview) ====================
+    // View Inline (for browser preview)
     @GetMapping("/reply/{id}")
     public ResponseEntity<Resource> viewReplyAttachment(@PathVariable Long id) {
         Attachment attachment = attachmentRepository.findById(id)
@@ -59,7 +59,7 @@ public class AttachmentController {
         }
     }
 
-    // ==================== Download (forced download) ====================
+    // Download attachment as a file
     @GetMapping("/download/{id}")
     public ResponseEntity<Resource> downloadAttachment(@PathVariable Long id) {
         Attachment attachment = attachmentRepository.findById(id)
@@ -83,7 +83,7 @@ public class AttachmentController {
         }
     }
 
-    // ==================== Delete (staff only) ====================
+    // Delete (staff only)
     @PreAuthorize("hasRole('STAFF')")
     @PostMapping("/delete/{id}")
     public String deleteAttachment(@PathVariable Long id) {
@@ -91,13 +91,9 @@ public class AttachmentController {
                 .orElseThrow(() -> new IllegalArgumentException("Attachment not found with id: " + id));
 
         try {
-            // Delete file from disk
-            Path filePath = Paths.get(attachment.getFilePath());
-            Files.deleteIfExists(filePath);
-
             // Delete DB record
             attachmentRepository.delete(attachment);
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw new RuntimeException("Failed to delete file: " + attachment.getFileName(), e);
         }
 

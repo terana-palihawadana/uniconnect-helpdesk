@@ -26,7 +26,7 @@ public class TicketHistory {
     @Column(length = 1000)
     private String details;  // Extra details
 
-    // ✅ Use actual column in DB
+    //  Use actual column in DB
     @Column(name = "timestamp", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -35,7 +35,7 @@ public class UserService implements UserDetailsService {
 
         logger.info("User found: {} with role: {}", user.getUsername(), user.getRole());
 
-        // ✅ FIXED: Add ROLE_ prefix to the authority
+        //  FIXED: Add ROLE_ prefix to the authority
         GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + user.getRole().toUpperCase());
         Collection<GrantedAuthority> authorities = Collections.singletonList(authority);
 

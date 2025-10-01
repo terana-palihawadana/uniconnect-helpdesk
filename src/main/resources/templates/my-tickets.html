@@ -141,7 +141,7 @@
                     <a th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-edit">Edit</a>
                     <a th:href="@{/tickets/delete/{id}(id=${ticket.id})}" class="btn btn-delete">Delete</a>
 
-                    <!-- ✅ Conversation Button (Student View) -->
+                    <!--  Conversation Button (Student View) -->
                     <a th:href="@{/student/replies/ticket/{id}(id=${ticket.id})}"
                        class="btn btn-conversation">
                         <i class="fas fa-comments"></i> Conversation
@@ -153,7 +153,7 @@
     </div>
 
     <div style="margin-top: 20px;">
-        <a href="/home" class="btn btn-secondary">Back to Home</a>
+        <a href="/student/home" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
 </body>

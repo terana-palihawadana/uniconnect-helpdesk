@@ -34,7 +34,7 @@ public class StudentDashboardController {
     public String studentDashboard(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         logger.info("Accessing student dashboard for user: {}", userDetails != null ? userDetails.getUsername() : "NULL");
 
-        // ✅ FIXED: Comprehensive null checks and error handling
+        // Comprehensive null checks and error handling
         try {
             // Check if user is authenticated
             if (userDetails == null) {
@@ -56,23 +56,19 @@ public class StudentDashboardController {
 
             logger.info("Found user: {} with ID: {}", user.getUsername(), user.getId());
 
-            // ✅ FIXED: Get tickets with proper error handling
+            // Get tickets with proper error handling
             List<Ticket> userTickets = ticketRepository.findBySubmittedBy(user);
             logger.info("Found {} tickets for user {}", userTickets.size(), username);
 
             // Calculate statistics
             long totalTickets = userTickets != null ? userTickets.size() : 0;
             long openTickets = 0;
-            long inProgressTickets = 0;
             long resolvedTickets = 0;
             long closedTickets = 0;
 
             if (userTickets != null && !userTickets.isEmpty()) {
                 openTickets = userTickets.stream()
-                        .filter(t -> t.getStatus() != null && t.getStatus() == Ticket.TicketStatus.OPEN)
-                        .count();
-                inProgressTickets = userTickets.stream()
-                        .filter(t -> t.getStatus() != null && t.getStatus() == Ticket.TicketStatus.IN_PROGRESS)
+                        .filter(t -> t.getStatus() != null && (t.getStatus() == Ticket.TicketStatus.OPEN || t.getStatus() == Ticket.TicketStatus.IN_PROGRESS))
                         .count();
                 resolvedTickets = userTickets.stream()
                         .filter(t -> t.getStatus() != null && t.getStatus() == Ticket.TicketStatus.RESOLVED)
@@ -100,7 +96,6 @@ public class StudentDashboardController {
             // Add attributes to model
             model.addAttribute("totalTickets", totalTickets);
             model.addAttribute("openTickets", openTickets);
-            model.addAttribute("inProgressTickets", inProgressTickets);
             model.addAttribute("resolvedTickets", resolvedTickets);
             model.addAttribute("closedTickets", closedTickets);
             model.addAttribute("recentTickets", recentTickets);
@@ -115,7 +110,6 @@ public class StudentDashboardController {
             model.addAttribute("error", "Failed to load dashboard. Please try again.");
             model.addAttribute("totalTickets", 0);
             model.addAttribute("openTickets", 0);
-            model.addAttribute("inProgressTickets", 0);
             model.addAttribute("resolvedTickets", 0);
             model.addAttribute("recentTickets", List.of());
             return "student-dashboard";

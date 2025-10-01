@@ -13,25 +13,25 @@ public class SystemNote {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // ✅ Always belongs to a ticket
+    // Always belongs to a ticket
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id", nullable = false)
     private Ticket ticket;
 
-    // ✅ Optional: belongs to a specific reply (for edit/delete logs)
+    // Optional: belongs to a specific reply (for edit/delete logs)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reply_id")
     private Reply reply;
 
-    // ✅ Who triggered the system note (staff/admin)
+    // Who triggered the system note (staff/admin)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "triggered_by")
     private User triggeredBy;
 
     @Column(nullable = false, length = 1000)
-    private String content;  // e.g. "Reply #123 deleted by John"
+    private String content;
 
-    // ✅ Classify system note type
+    // Classify system note type
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private NoteType type;

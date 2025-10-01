@@ -40,7 +40,7 @@ public class ReplyController {
         this.systemNoteService = systemNoteService;
     }
 
-    // ==================== STAFF VIEW THREAD ====================
+    // Staff View Thread
     @GetMapping("/replies/ticket/{ticketId}")
     public String viewTicketThread(@PathVariable Long ticketId,
                                    Model model,
@@ -62,7 +62,7 @@ public class ReplyController {
         }
     }
 
-    // ==================== STUDENT VIEW THREAD ====================
+    // Student View Thread
     @GetMapping("/student/replies/ticket/{ticketId}")
     public String viewStudentTicketThread(@PathVariable Long ticketId,
                                           @AuthenticationPrincipal UserDetails userDetails,
@@ -73,7 +73,7 @@ public class ReplyController {
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
 
-            // ✅ Student can only view their own tickets
+            // Student can only view their own tickets
             if (!ticket.getSubmittedBy().getId().equals(currentUser.getId())) {
                 redirectAttributes.addFlashAttribute("error", "You cannot view another student's ticket.");
                 return "redirect:/student/my-tickets";
@@ -92,7 +92,7 @@ public class ReplyController {
         }
     }
 
-    // ==================== ADD REPLY ====================
+    // Add Reply
     @PostMapping("/replies/ticket/{ticketId}/add")
     public String addReply(@PathVariable Long ticketId,
                            @RequestParam String content,
@@ -109,7 +109,7 @@ public class ReplyController {
 
             redirectAttributes.addFlashAttribute("success", "Reply added successfully!");
 
-            // ✅ Redirect based on role (student vs staff)
+            // Redirect based on role (student vs staff)
             if (ticket.getSubmittedBy().getId().equals(currentUser.getId())) {
                 return "redirect:/student/replies/ticket/" + ticketId;
             } else {
@@ -122,7 +122,7 @@ public class ReplyController {
         }
     }
 
-    // ==================== EDIT REPLY (Staff only) ====================
+    // Edit Reply (Staff only)
     @PostMapping("/replies/edit/{id}")
     public String editReply(@PathVariable("id") Long replyId,
                             @RequestParam String subject,
@@ -142,7 +142,7 @@ public class ReplyController {
         }
     }
 
-    // ==================== DELETE REPLY (Staff only) ====================
+    // Delete Reply (Staff Only)
     @PostMapping("/replies/delete/{id}")
     public String deleteReply(@PathVariable("id") Long replyId,
                               @AuthenticationPrincipal UserDetails userDetails,
@@ -165,7 +165,7 @@ public class ReplyController {
                 : "redirect:/tickets/my-assigned-tickets";
     }
 
-    // ==================== Helper: Build Timeline ====================
+    // Helper: Build Timeline
     private List<Object> buildTimeline(Ticket ticket) {
         List<Object> timeline = new ArrayList<>();
         timeline.add(ticket);

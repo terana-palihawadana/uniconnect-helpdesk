@@ -19,7 +19,7 @@ public class InternalNoteService {
         this.internalNoteRepository = internalNoteRepository;
     }
 
-    // ==================== CREATE INTERNAL NOTE ====================
+    // Create Internal Note
     @Transactional
     public InternalNote createInternalNote(String content, Ticket ticket, User user) {
         InternalNote note = new InternalNote();
@@ -31,18 +31,18 @@ public class InternalNoteService {
         return internalNoteRepository.save(note);
     }
 
-    // ==================== GET ALL INTERNAL NOTES FOR A TICKET ====================
+    //  Get all internal notes for a ticket
     public List<InternalNote> getNotesForTicket(Ticket ticket) {
         return internalNoteRepository.findByTicketOrderByCreatedAtAsc(ticket);
     }
 
-    // ==================== GET SINGLE INTERNAL NOTE BY ID ====================
+    //  Get Single internal note by ID
     public InternalNote getNoteById(Long noteId) {
         return internalNoteRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Internal note not found with id: " + noteId));
     }
 
-    // ==================== UPDATE INTERNAL NOTE ====================
+    // Update internal note
     @Transactional
     public InternalNote updateInternalNote(Long noteId, String newContent, User actor) {
         InternalNote note = getNoteById(noteId);
@@ -58,7 +58,7 @@ public class InternalNoteService {
         return internalNoteRepository.save(note);
     }
 
-    // ==================== DELETE INTERNAL NOTE ====================
+    // Delete internal note
     @Transactional
     public void deleteInternalNote(Long noteId, User actor) {
         InternalNote note = getNoteById(noteId);
@@ -70,7 +70,7 @@ public class InternalNoteService {
         internalNoteRepository.delete(note);
     }
 
-    // ==================== COUNT INTERNAL NOTES FOR BADGE / UI ====================
+    // Count internal note for badge/UI
     public long countNotesForTicket(Ticket ticket) {
         return internalNoteRepository.countByTicket(ticket);
     }

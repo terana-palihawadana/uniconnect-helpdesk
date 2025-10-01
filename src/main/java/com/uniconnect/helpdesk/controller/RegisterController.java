@@ -21,7 +21,7 @@ public class RegisterController {
 
     @GetMapping("/register")
     public String registerForm(@RequestParam(required = false) String role, Model model) {
-        // ✅ FIXED: Proper role validation and default handling
+        // Proper role validation and default handling
         String selectedRole = "STUDENT"; // Default role
 
         if (role != null) {
@@ -46,7 +46,7 @@ public class RegisterController {
                            @RequestParam String email,
                            Model model) {
 
-        // ✅ FIXED: Clean role parameter
+        // Clean role parameter
         if (role != null) {
             role = role.trim();
         }

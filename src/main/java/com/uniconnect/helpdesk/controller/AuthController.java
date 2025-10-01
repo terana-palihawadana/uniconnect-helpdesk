@@ -6,6 +6,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AuthController {
 
+    @GetMapping("/")
+    public String redirectToLogin() {
+        return "redirect:/login";
+    }
+
     // Main role selection page
     @GetMapping("/login")
     public String roleSelection() {
@@ -33,13 +38,13 @@ public class AuthController {
     // Admin dashboard
     @GetMapping("/admin/home")
     public String adminHome() {
-        return "admin-dashboard"; // ✅ Maps to your admin dashboard template
+        return "admin-dashboard"; // Maps to admin dashboard template
     }
 
     // Academic dashboard → redirect to /academic/dashboard (so AcademicDashboardController handles it)
     @GetMapping("/academic/home")
     public String academicHome() {
-        return "redirect:/academic/dashboard"; // ✅ Fix: redirect instead of directly rendering
+        return "redirect:/academic/dashboard"; // redirect instead of directly rendering
     }
 
     // Student dashboard redirect (handled by StudentDashboardController)
@@ -51,6 +56,6 @@ public class AuthController {
     // Legacy home redirect
     @GetMapping("/home")
     public String home() {
-        return "redirect:/student/dashboard";
+        return "redirect:/login";
     }
 }

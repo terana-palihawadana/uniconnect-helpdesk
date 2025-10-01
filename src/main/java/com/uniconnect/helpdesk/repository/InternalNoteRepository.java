@@ -17,6 +17,6 @@ public interface InternalNoteRepository extends JpaRepository<InternalNote, Long
     // Fetch all internal notes for a ticket by a specific staff user
     List<InternalNote> findByTicketAndUserOrderByCreatedAtAsc(Ticket ticket, User user);
 
-    // ✅ Count notes for a given ticket (for dashboard badge)
+    //  Count notes for a given ticket (for dashboard badge)
     long countByTicket(Ticket ticket);
 }

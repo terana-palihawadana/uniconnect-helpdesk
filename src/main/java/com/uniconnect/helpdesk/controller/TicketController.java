@@ -34,7 +34,7 @@ public class TicketController {
     @Autowired private TicketHistoryService ticketHistoryService;
     @Autowired private InternalNoteService internalNoteService;
 
-    // ===== Utility methods =====
+    // Utility methods
     private boolean hasRole(String role) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth != null && auth.isAuthenticated() &&
@@ -46,7 +46,7 @@ public class TicketController {
                 (ticket.getAssignedTo() != null && ticket.getAssignedTo().getId().equals(user.getId()));
     }
 
-    // ==================== Ticket Submission ====================
+    // Ticket Submission
     @GetMapping("/submit")
     public String showTicketForm(Model model) {
         if (!hasRole("STUDENT") && !hasRole("ACADEMIC")) return "redirect:/login";
@@ -74,7 +74,7 @@ public class TicketController {
         return "redirect:/tickets/submit";
     }
 
-    // ==================== My Tickets ====================
+    // My Tickets
     @GetMapping("/my-tickets")
     public String myTickets(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         if (userDetails == null) return "redirect:/login";
@@ -83,7 +83,7 @@ public class TicketController {
         return "my-tickets";
     }
 
-    // ==================== View Ticket Details (Students) ====================
+    // View Ticket Details (Students)
     @GetMapping("/details/{id}")
     public String viewTicketDetails(@PathVariable Long id,
                                     @AuthenticationPrincipal UserDetails userDetails,
@@ -110,7 +110,7 @@ public class TicketController {
         }
     }
 
-    // ==================== Edit Ticket ====================
+    // Edit Ticket
     @GetMapping("/edit/{id}")
     public String editTicket(@PathVariable Long id,
                              @AuthenticationPrincipal UserDetails userDetails,
@@ -139,7 +139,7 @@ public class TicketController {
         }
     }
 
-    // ==================== View Ticket Conversation ====================
+    // View Ticket Conversation
     @GetMapping("/view/{id}")
     public String viewTicket(@PathVariable Long id,
                              @AuthenticationPrincipal UserDetails userDetails,
@@ -177,7 +177,7 @@ public class TicketController {
         return "ticket-replies";
     }
 
-    // ==================== Internal Notes (Staff only) ====================
+    // Internal Notes (Staff only)
     @GetMapping("/internal-notes/{id}")
     public String viewInternalNotes(@PathVariable Long id,
                                     @AuthenticationPrincipal UserDetails userDetails,
@@ -206,7 +206,7 @@ public class TicketController {
         return "ticket-internal-notes";
     }
 
-    // ==================== Delete Ticket ====================
+    // Delete Ticket
     @GetMapping("/delete/{id}")
     public String showDeleteConfirmation(@PathVariable Long id,
                                          @AuthenticationPrincipal UserDetails userDetails,
@@ -234,7 +234,7 @@ public class TicketController {
         }
     }
 
-    // ==================== Ticket Tracking (Students) ====================
+    // Ticket Tracking (Students)
     @GetMapping("/tracking")
     public String ticketTracking(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         if (userDetails == null || !hasRole("STUDENT")) return "redirect:/login";
@@ -247,7 +247,7 @@ public class TicketController {
         return "ticket-tracking";
     }
 
-    // ==================== Personal Notes ====================
+    // Personal Notes
     @PostMapping("/add-note/{ticketId}")
     public String addPersonalNote(@PathVariable Long ticketId,
                                   @RequestParam String noteText,
@@ -264,7 +264,7 @@ public class TicketController {
         return "redirect:/tickets/tracking";
     }
 
-    // ==================== Ticket History ====================
+    // Ticket History
     @GetMapping("/history/{id}")
     public String viewTicketHistory(@PathVariable Long id, Model model) {
         Ticket ticket = ticketRepository.findById(id)
@@ -275,7 +275,7 @@ public class TicketController {
         return "ticket-history";
     }
 
-    // ==================== Test CSS ====================
+    // Test CSS
     @GetMapping("/test-css")
     public String testCss() {
         return "test-css";

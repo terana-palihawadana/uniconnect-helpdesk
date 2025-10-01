@@ -28,7 +28,7 @@ public class ReplyService {
         this.ticketHistoryService = ticketHistoryService;
     }
 
-    // ==================== CREATE ====================
+    // Create
     @Transactional
     public Reply createReply(String content,
                              String subject,
@@ -47,12 +47,12 @@ public class ReplyService {
         // First save the reply
         Reply saved = replyRepository.save(reply);
 
-        // Then handle attachments
+        // then handle attachments
         if (files != null && files.length > 0) {
             saved = addAttachments(saved, files);
         }
 
-        // ✅ Ticket history (general log only)
+        // Ticket history (general log only)
         ticketHistoryService.logHistory(ticket,
                 "Reply Created",
                 user.getUsername(),
@@ -61,7 +61,7 @@ public class ReplyService {
         return saved;
     }
 
-    // ==================== UPDATE ====================
+    //  Update
     @Transactional
     public Reply updateReply(Long replyId, String newSubject, String newContent, User actor) {
         Reply reply = replyRepository.findById(replyId)
@@ -80,7 +80,7 @@ public class ReplyService {
 
         Reply updated = replyRepository.save(reply);
 
-        // ✅ System note for edit
+        //  System note for edit
         systemNoteService.createSystemNote(
                 reply.getTicket(),
                 reply,
@@ -89,7 +89,7 @@ public class ReplyService {
                 SystemNote.NoteType.REPLY_EDITED
         );
 
-        // ✅ Ticket history (general log only)
+        //  Ticket history (general log only)
         ticketHistoryService.logHistory(reply.getTicket(),
                 "Reply Edited",
                 actor.getUsername(),
@@ -98,7 +98,7 @@ public class ReplyService {
         return updated;
     }
 
-    // ==================== DELETE ====================
+    // Delete
     @Transactional
     public void deleteReply(Long replyId, User actor) {
         Reply reply = replyRepository.findById(replyId)
@@ -106,17 +106,6 @@ public class ReplyService {
 
         if (!reply.canDelete(actor)) {
             throw new IllegalStateException("You do not have permission to delete this reply.");
-        }
-
-        // Delete attached files from disk
-        if (reply.getAttachments() != null) {
-            for (Attachment attachment : reply.getAttachments()) {
-                try {
-                    Files.deleteIfExists(Paths.get(attachment.getFilePath()));
-                } catch (IOException e) {
-                    System.err.println("Failed to delete attachment: " + attachment.getFilePath());
-                }
-            }
         }
 
         Ticket ticket = reply.getTicket();
@@ -130,10 +119,10 @@ public class ReplyService {
             }
         }
 
-        // Delete reply
+        // Delete reply from DB
         replyRepository.delete(reply);
 
-        // ✅ System note for delete
+        // Add system note for delete
         systemNoteService.createSystemNote(
                 ticket,
                 null,
@@ -142,14 +131,14 @@ public class ReplyService {
                 SystemNote.NoteType.REPLY_DELETED
         );
 
-        // ✅ Ticket history (general log only)
+        // Add ticket history entry
         ticketHistoryService.logHistory(ticket,
                 "Reply Deleted",
                 actor.getUsername(),
                 "A reply was deleted");
     }
 
-    // ==================== GETTERS ====================
+    //  Getters
     public List<Reply> getRepliesForTicket(Ticket ticket) {
         return replyRepository.findByTicketOrderByCreatedAtAsc(ticket);
     }
@@ -159,7 +148,7 @@ public class ReplyService {
                 .orElseThrow(() -> new IllegalArgumentException("Reply not found with id: " + id));
     }
 
-    // ==================== HELPERS ====================
+    // Helpers
     private Reply addAttachments(Reply reply, MultipartFile[] files) throws IOException {
         Path uploadPath = Paths.get(UPLOAD_DIR);
         if (!Files.exists(uploadPath)) {

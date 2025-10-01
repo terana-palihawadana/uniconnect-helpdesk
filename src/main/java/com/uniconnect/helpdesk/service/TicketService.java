@@ -164,7 +164,7 @@ public class TicketService {
         }
     }
 
-    // NEW: Add personal note
+    //  Add personal note
     public PersonalNote addPersonalNote(String noteText, Ticket ticket, User user) {
         if (noteText == null || noteText.trim().isEmpty()) {
             throw new RuntimeException("Note text is required");
@@ -187,7 +187,7 @@ public class TicketService {
         return personalNoteRepository.save(note);
     }
 
-    // NEW: Get personal notes for a ticket (filtered by user)
+    //  Get personal notes for a ticket (filtered by user)
     public List<PersonalNote> getPersonalNotesForTicket(Ticket ticket, User user) {
         return personalNoteRepository.findByTicketAndUser(ticket, user);
     }
