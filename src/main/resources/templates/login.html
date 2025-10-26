@@ -20,6 +20,13 @@
             color: white;
             padding: 60px 0;
         }
+        .footer {
+            background-color: #042759;
+            color: white;
+            padding: 30px 0;
+            margin-top: 60px;
+        }
+
     </style>
 </head>
 <body>
@@ -33,7 +40,7 @@
 </section>
 
 <!-- Role Selection -->
-<div class="container my-5"> <!-- This div needs to be closed -->
+<div class="container my-5">
     <div class="row justify-content-center">
         <div class="col-md-10">
             <div class="text-center mb-5">
@@ -75,7 +82,7 @@
                         <div class="bg-success bg-opacity-10 rounded-circle mx-auto mb-3 p-3">
                             <i class="fas fa-chalkboard-teacher fa-3x text-success"></i>
                         </div>
-                        <h4 class="card-title text-success">Academic Portal</h4>
+                        <h4 class="card-title text-success">Staff Portal</h4>
                         <p class="card-text text-muted">Faculty support for course management, technical assistance, and administrative services</p>
                         <div class="mt-3">
                             <span class="badge bg-success">Faculty</span>
@@ -83,7 +90,7 @@
                     </div>
                     <div class="card-footer bg-transparent border-0">
                         <button class="btn btn-success w-100">
-                            <i class="fas fa-sign-in-alt me-2"></i>Academic Login
+                            <i class="fas fa-sign-in-alt me-2"></i>Staff Login
                         </button>
                     </div>
                 </div>
@@ -121,7 +128,6 @@
                 <div class="card-body text-center p-4">
                     <h5 class="mb-3"><i class="fas fa-user-plus text-info"></i> New to UniConnect?</h5>
                     <p class="text-muted mb-3">Create your account to access help desk services</p>
-                    <!-- Proper Thymeleaf URL syntax -->
                     <div class="d-grid gap-2">
                         <a th:href="@{/register(role='STUDENT')}" class="btn btn-outline-primary">
                             <i class="fas fa-user-graduate me-2"></i>Register as Student
@@ -132,6 +138,23 @@
         </div>
     </div>
 </div>
+<!-- Footer -->
+<footer class="footer text-center">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 mb-3 mb-md-0">
+                <h5>UniConnect Help Desk</h5>
+                <p>Comprehensive support system for educational institutions</p>
+            </div>
+            <div class="col-md-6">
+                <h5>Contact Support</h5>
+                <p>Email: support@uniconnect.edu </p>
+            </div>
+        </div>
+        <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
+        <p class="mb-0">&copy; 2025 UniConnect Help Desk. All rights reserved.</p>
+    </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
