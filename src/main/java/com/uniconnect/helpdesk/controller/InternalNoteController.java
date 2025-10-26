@@ -52,7 +52,7 @@ public class InternalNoteController {
         model.addAttribute("ticket", ticket);
         model.addAttribute("notes", notes);
         model.addAttribute("newNote", new InternalNote());
-        model.addAttribute("editingNoteId", editNoteId); // ✅ pass editing note id
+        model.addAttribute("editingNoteId", editNoteId); //  pass editing note id
 
         return "internal-notes";
     }

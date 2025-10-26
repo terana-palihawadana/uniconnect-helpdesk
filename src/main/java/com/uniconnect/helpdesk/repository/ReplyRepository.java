@@ -14,7 +14,7 @@ public interface ReplyRepository extends JpaRepository<Reply, Long> {
     // Fetch replies by Ticket entity
     List<Reply> findByTicketOrderByCreatedAtAsc(Ticket ticket);
 
-    // OR fetch directly by ticket.id if to use ticketId in controllers
+    // OR fetch directly by ticket.id if you want to use ticketId in controllers
     List<Reply> findByTicket_IdOrderByCreatedAtAsc(Long ticketId);
 
     // Fetch replies by ticket and user (to check ownership)
@@ -25,5 +25,7 @@ public interface ReplyRepository extends JpaRepository<Reply, Long> {
 
     // Fetch recent replies within time window (e.g., for cleanup or notifications)
     List<Reply> findByCreatedAtAfter(LocalDateTime since);
+
+
 
 }

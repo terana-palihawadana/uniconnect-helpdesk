@@ -45,20 +45,12 @@
         }
 
         .btn-edit {
-            background: #0d6efd;
+            background: #f40404;
             color: white;
         }
 
-        .btn-delete {
-            background: #dc3545;
-            color: white;
-        }
 
-        .btn-delete:hover {
-            background: #a71d2a;
-        }
-
-        /* New Conversation button */
+        /* Conversation button */
         .btn-conversation {
             background: #198754; /* green */
             color: white;
@@ -139,9 +131,8 @@
                 <td class="actions">
                     <a th:href="@{/tickets/details/{id}(id=${ticket.id})}" class="btn btn-view">View</a>
                     <a th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-edit">Edit</a>
-                    <a th:href="@{/tickets/delete/{id}(id=${ticket.id})}" class="btn btn-delete">Delete</a>
 
-                    <!--  Conversation Button (Student View) -->
+                    <!-- Conversation Button (Student View) -->
                     <a th:href="@{/student/replies/ticket/{id}(id=${ticket.id})}"
                        class="btn btn-conversation">
                         <i class="fas fa-comments"></i> Conversation

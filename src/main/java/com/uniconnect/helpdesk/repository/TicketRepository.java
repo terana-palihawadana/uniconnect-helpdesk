@@ -44,6 +44,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             Ticket.TicketPriority priority
     );
 
+
     // User-specific tickets ordered by date
     @Query("SELECT t FROM Ticket t WHERE t.submittedBy = :user ORDER BY t.createdAt DESC")
     List<Ticket> findUserTicketsOrderByDate(@Param("user") User user);

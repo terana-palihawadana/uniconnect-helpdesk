@@ -1,10 +1,13 @@
 package com.uniconnect.helpdesk.service;
 
-import com.uniconnect.helpdesk.entity.PersonalNote; // NEW IMPORT
+import com.uniconnect.helpdesk.entity.PersonalNote;
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
-import com.uniconnect.helpdesk.repository.PersonalNoteRepository; // NEW IMPORT
+import com.uniconnect.helpdesk.repository.PersonalNoteRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
+import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.strategy.AssignmentContext;
+import com.uniconnect.helpdesk.strategy.RoundRobinAssignment;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,13 +28,21 @@ public class TicketService {
     private TicketRepository ticketRepository;
 
     @Autowired
-    private PersonalNoteRepository personalNoteRepository; // NEW
+    private PersonalNoteRepository personalNoteRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RoundRobinAssignment roundRobinAssignment;
+
+    @Autowired
+    private AssignmentContext assignmentContext;
 
     // Define upload directory
     private static final String UPLOAD_DIR = "uploads/";
 
     public Ticket createTicket(Ticket ticket, User user, MultipartFile file) throws IOException {
-        // Generate unique ticket ID
         String ticketId = "TKT-" + System.currentTimeMillis() + "-" +
                 UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         ticket.setTicketId(ticketId);
@@ -40,7 +51,6 @@ public class TicketService {
         ticket.setCreatedAt(LocalDateTime.now());
         ticket.setStatus(Ticket.TicketStatus.OPEN);
 
-        // Handle file upload
         if (file != null && !file.isEmpty()) {
             String fileName = handleFileUpload(file);
             ticket.setAttachmentPath(fileName);
@@ -53,21 +63,17 @@ public class TicketService {
         Ticket existingTicket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
 
-        // Verify user owns the ticket
         if (!existingTicket.getSubmittedBy().getId().equals(user.getId())) {
             throw new RuntimeException("Unauthorized to update this ticket");
         }
 
-        // Update fields - only update what's allowed to be changed
         existingTicket.setTitle(updatedTicket.getTitle());
         existingTicket.setDescription(updatedTicket.getDescription());
         existingTicket.setCategory(updatedTicket.getCategory());
         existingTicket.setPriority(updatedTicket.getPriority());
         existingTicket.setUpdatedAt(LocalDateTime.now());
 
-        // Handle file upload if a new file is provided
         if (file != null && !file.isEmpty()) {
-            // Delete old file if it exists
             if (existingTicket.getAttachmentPath() != null && !existingTicket.getAttachmentPath().isEmpty()) {
                 try {
                     Path oldFilePath = Paths.get(UPLOAD_DIR).resolve(existingTicket.getAttachmentPath());
@@ -91,7 +97,6 @@ public class TicketService {
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
 
-        // Verify user owns the ticket
         if (!ticket.getSubmittedBy().getId().equals(user.getId())) {
             throw new RuntimeException("Unauthorized to view this ticket");
         }
@@ -100,18 +105,15 @@ public class TicketService {
     }
 
     private String handleFileUpload(MultipartFile file) throws IOException {
-        // Create upload directory if it doesn't exist
         Path uploadPath = Paths.get(UPLOAD_DIR);
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
 
-        // Validate file size (max 5MB)
         if (file.getSize() > 5 * 1024 * 1024) {
             throw new RuntimeException("File size exceeds 5MB limit");
         }
 
-        // Validate file type
         String contentType = file.getContentType();
         if (contentType == null ||
                 (!contentType.startsWith("image/") &&
@@ -121,40 +123,37 @@ public class TicketService {
             throw new RuntimeException("Invalid file type. Only images, PDFs, and Word documents are allowed");
         }
 
-        // Generate unique filename
         String originalFileName = file.getOriginalFilename();
         String fileExtension = originalFileName != null ?
                 originalFileName.substring(originalFileName.lastIndexOf(".")) : "";
         String fileName = "attachment_" + System.currentTimeMillis() + fileExtension;
 
-        // Save file
         Path filePath = uploadPath.resolve(fileName);
         Files.copy(file.getInputStream(), filePath);
 
         return fileName;
     }
+
     public void deleteTicket(Long ticketId, User user) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
 
-        // Verify user owns the ticket
         if (!ticket.getSubmittedBy().getId().equals(user.getId())) {
             throw new RuntimeException("Unauthorized to delete this ticket");
         }
 
-        // Delete the associated file if it exists
         if (ticket.getAttachmentPath() != null && !ticket.getAttachmentPath().isEmpty()) {
             try {
                 Path filePath = Paths.get(UPLOAD_DIR).resolve(ticket.getAttachmentPath());
                 Files.deleteIfExists(filePath);
             } catch (IOException e) {
-                // Log the error but continue with ticket deletion
                 System.err.println("Failed to delete file: " + e.getMessage());
             }
         }
 
         ticketRepository.delete(ticket);
     }
+
     @PostConstruct
     public void init() {
         try {
@@ -164,7 +163,6 @@ public class TicketService {
         }
     }
 
-    //  Add personal note
     public PersonalNote addPersonalNote(String noteText, Ticket ticket, User user) {
         if (noteText == null || noteText.trim().isEmpty()) {
             throw new RuntimeException("Note text is required");
@@ -173,7 +171,6 @@ public class TicketService {
             throw new RuntimeException("Note must be under 500 characters");
         }
 
-        // Verify user owns the ticket
         if (!ticket.getSubmittedBy().getId().equals(user.getId())) {
             throw new RuntimeException("Unauthorized to add note to this ticket");
         }
@@ -187,8 +184,39 @@ public class TicketService {
         return personalNoteRepository.save(note);
     }
 
-    //  Get personal notes for a ticket (filtered by user)
     public List<PersonalNote> getPersonalNotesForTicket(Ticket ticket, User user) {
         return personalNoteRepository.findByTicketAndUser(ticket, user);
     }
+
+    public PersonalNote updatePersonalNote(Long noteId, String noteText, User user) {
+        PersonalNote note = personalNoteRepository.findById(noteId)
+                .orElseThrow(() -> new RuntimeException("Personal note not found"));
+
+        if (!note.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized to update this note");
+        }
+
+        if (noteText == null || noteText.trim().isEmpty()) {
+            throw new RuntimeException("Note text is required");
+        }
+        if (noteText.length() > 500) {
+            throw new RuntimeException("Note must be under 500 characters");
+        }
+
+        note.setNoteText(noteText.trim());
+        return personalNoteRepository.save(note);
+    }
+
+    public void deletePersonalNote(Long noteId, User user) {
+        PersonalNote note = personalNoteRepository.findById(noteId)
+                .orElseThrow(() -> new RuntimeException("Personal note not found"));
+
+        if (!note.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized to delete this note");
+        }
+
+        personalNoteRepository.delete(note);
+    }
+
+
 }

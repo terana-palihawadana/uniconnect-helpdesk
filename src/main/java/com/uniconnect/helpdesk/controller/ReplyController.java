@@ -122,7 +122,7 @@ public class ReplyController {
         }
     }
 
-    // Edit Reply (Staff only)
+    // Edit Reply (Staff Only)
     @PostMapping("/replies/edit/{id}")
     public String editReply(@PathVariable("id") Long replyId,
                             @RequestParam String subject,
@@ -142,7 +142,7 @@ public class ReplyController {
         }
     }
 
-    // Delete Reply (Staff Only)
+    // Delete Reply(Staff Only)
     @PostMapping("/replies/delete/{id}")
     public String deleteReply(@PathVariable("id") Long replyId,
                               @AuthenticationPrincipal UserDetails userDetails,
@@ -165,7 +165,7 @@ public class ReplyController {
                 : "redirect:/tickets/my-assigned-tickets";
     }
 
-    // Helper: Build Timeline
+    // Helper : Build Timeline
     private List<Object> buildTimeline(Ticket ticket) {
         List<Object> timeline = new ArrayList<>();
         timeline.add(ticket);

@@ -17,7 +17,7 @@ public class TicketHistoryService {
         this.historyRepository = historyRepository;
     }
 
-    // log history entry
+    // Log history entry
     @Transactional
     public TicketHistory logHistory(Ticket ticket, String action, String performedBy, String details) {
         TicketHistory history = new TicketHistory();
@@ -29,7 +29,7 @@ public class TicketHistoryService {
         return historyRepository.save(history);
     }
 
-    // get history for a ticket
+    // Get history for a ticket
     public List<TicketHistory> getHistoryForTicket(Ticket ticket) {
         return historyRepository.findByTicketOrderByCreatedAtAsc(ticket);
     }

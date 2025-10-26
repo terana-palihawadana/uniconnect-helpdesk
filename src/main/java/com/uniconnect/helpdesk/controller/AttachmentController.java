@@ -59,7 +59,7 @@ public class AttachmentController {
         }
     }
 
-    // Download attachment as a file
+    // Download (forced download)
     @GetMapping("/download/{id}")
     public ResponseEntity<Resource> downloadAttachment(@PathVariable Long id) {
         Attachment attachment = attachmentRepository.findById(id)
@@ -93,6 +93,7 @@ public class AttachmentController {
         try {
             // Delete DB record
             attachmentRepository.delete(attachment);
+
         } catch (Exception e) {
             throw new RuntimeException("Failed to delete file: " + attachment.getFileName(), e);
         }

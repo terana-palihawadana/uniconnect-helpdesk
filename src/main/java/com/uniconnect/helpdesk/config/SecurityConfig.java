@@ -33,6 +33,12 @@ public class SecurityConfig {
                         .requestMatchers("/tickets/**").authenticated()
                         .requestMatchers("/replies/**").hasAnyRole("STUDENT", "ACADEMIC", "ADMIN")
 
+
+                        .requestMatchers("/admin/conversation/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/history/**").hasRole("ADMIN")
+
+
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -65,7 +71,7 @@ public class SecurityConfig {
                 // Allow delete (and other POSTs) under /replies/** without CSRF blocking
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/replies/**"))
                 .headers(headers -> headers
-                        .frameOptions(frame -> frame.sameOrigin()) // ✅ for H2 console
+                        .frameOptions(frame -> frame.sameOrigin()) // for H2 console
                 );
 
         return http.build();

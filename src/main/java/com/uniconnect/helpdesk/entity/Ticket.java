@@ -2,7 +2,6 @@ package com.uniconnect.helpdesk.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,14 +41,20 @@ public class Ticket {
 
     private LocalDateTime updatedAt;
 
-    private String attachmentPath; // leave as-is per your request
+    private String attachmentPath;
 
+    // -----------------------------
+    // Relationships
+    // -----------------------------
+
+    // Submitter (student or staff) — keep ticket even if user deleted
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", foreignKey = @ForeignKey(name = "fk_ticket_submitted_by"))
     private User submittedBy;
 
+    // Assigned staff — keep ticket if staff deleted
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assigned_to_id")
+    @JoinColumn(name = "assigned_to_id", foreignKey = @ForeignKey(name = "fk_ticket_assigned_to"))
     private User assignedTo;
 
     // Replies
@@ -57,19 +62,23 @@ public class Ticket {
     @OrderBy("createdAt ASC")
     private List<Reply> replies = new ArrayList<>();
 
-    // Ticket history
+    // History
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("createdAt ASC")
     private List<TicketHistory> history = new ArrayList<>();
 
-    // Personal notes (per-user, transient)
+    // System Notes
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SystemNote> systemNotes = new ArrayList<>();
+
+    // Transient (not persisted)
     @Transient
     private List<PersonalNote> personalNotes = new ArrayList<>();
 
     @Transient
     private Feedback feedback;
 
-    // Lifecycle hooks
+    // Lifecycle Hooks
     @PrePersist
     public void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -84,13 +93,4 @@ public class Ticket {
     public enum TicketCategory { ACADEMIC, IT_SERVICES, ADMINISTRATION }
     public enum TicketPriority { LOW, MEDIUM, HIGH }
     public enum TicketStatus { OPEN, IN_PROGRESS, RESOLVED, CLOSED }
-
-    // Getter and setter for feedback
-    public Feedback getFeedback() {
-        return feedback;
-    }
-
-    public void setFeedback(Feedback feedback) {
-        this.feedback = feedback;
-    }
 }

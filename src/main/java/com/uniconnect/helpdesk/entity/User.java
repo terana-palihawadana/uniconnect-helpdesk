@@ -2,6 +2,8 @@ package com.uniconnect.helpdesk.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -18,33 +20,73 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    // ✅ Single role (ADMIN, ACADEMIC, STUDENT)
     @Column(nullable = false)
-    private String role;
+    private String role; // ADMIN, ACADEMIC, STUDENT
 
     @Column(unique = true, nullable = false)
     private String email;
 
-    // Helpers
+    // Relationships (cascade + orphan handling)
 
-    /**
-     * Checks if the user has a specific role.
-     * Accepts both "ADMIN" and "ROLE_ADMIN".
-     */
+    // Tickets submitted by this user → delete when user deleted
+    @OneToMany(mappedBy = "submittedBy", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Ticket> submittedTickets = new ArrayList<>();
+
+    // Tickets assigned to this user → nullify on delete
+    @OneToMany(mappedBy = "assignedTo")
+    private List<Ticket> assignedTickets = new ArrayList<>();
+
+    // Replies created by this user → delete when user deleted
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Reply> replies = new ArrayList<>();
+
+    // Internal notes created by this user → delete when user deleted
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InternalNote> internalNotes = new ArrayList<>();
+
+    // Personal notes created by this user → delete when user deleted
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PersonalNote> personalNotes = new ArrayList<>();
+
+    // Session bookings where this user is the student → delete when student deleted
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SessionBooking> studentSessions = new ArrayList<>();
+
+    // Session bookings where this user is the academic → keep sessions, nullify academic
+    @OneToMany(mappedBy = "academic")
+    private List<SessionBooking> academicSessions = new ArrayList<>();
+
+    // System notes triggered by this user → keep, set NULL
+    @OneToMany(mappedBy = "triggeredBy",cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SystemNote> systemNotes = new ArrayList<>();
+
+    // Helper Methods
     public boolean hasRole(String roleName) {
         if (role == null || roleName == null) return false;
-
         String normalizedRole = role.trim().toUpperCase();
         String normalizedInput = roleName.trim().toUpperCase();
 
-        // Handle both "ADMIN" and "ROLE_ADMIN"
-        if (!normalizedRole.startsWith("ROLE_")) {
-            normalizedRole = "ROLE_" + normalizedRole;
-        }
-        if (!normalizedInput.startsWith("ROLE_")) {
-            normalizedInput = "ROLE_" + normalizedInput;
-        }
+        if (!normalizedRole.startsWith("ROLE_")) normalizedRole = "ROLE_" + normalizedRole;
+        if (!normalizedInput.startsWith("ROLE_")) normalizedInput = "ROLE_" + normalizedInput;
 
         return normalizedRole.equals(normalizedInput);
+    }
+
+    // Cleanup Hook: Before Deleting User
+    @PreRemove
+    private void preRemove() {
+        // Nullify ticket assignments to avoid FK constraint errors
+        if (assignedTickets != null) {
+            for (Ticket t : assignedTickets) {
+                t.setAssignedTo(null);
+            }
+        }
+
+        // Nullify academic from session bookings, but don't delete them
+        if (academicSessions != null) {
+            for (SessionBooking s : academicSessions) {
+                s.setAcademic(null);
+            }
+        }
     }
 }

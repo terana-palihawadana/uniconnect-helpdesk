@@ -31,18 +31,18 @@ public class InternalNoteService {
         return internalNoteRepository.save(note);
     }
 
-    //  Get all internal notes for a ticket
+    // Get Internal notes for a ticket
     public List<InternalNote> getNotesForTicket(Ticket ticket) {
         return internalNoteRepository.findByTicketOrderByCreatedAtAsc(ticket);
     }
 
-    //  Get Single internal note by ID
+    // Get Single internal note by ID
     public InternalNote getNoteById(Long noteId) {
         return internalNoteRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Internal note not found with id: " + noteId));
     }
 
-    // Update internal note
+    // Update Internal Note
     @Transactional
     public InternalNote updateInternalNote(Long noteId, String newContent, User actor) {
         InternalNote note = getNoteById(noteId);
@@ -58,7 +58,7 @@ public class InternalNoteService {
         return internalNoteRepository.save(note);
     }
 
-    // Delete internal note
+    // Delete Internal Note
     @Transactional
     public void deleteInternalNote(Long noteId, User actor) {
         InternalNote note = getNoteById(noteId);
@@ -70,7 +70,7 @@ public class InternalNoteService {
         internalNoteRepository.delete(note);
     }
 
-    // Count internal note for badge/UI
+    // Count Internal Note for badge / UI
     public long countNotesForTicket(Ticket ticket) {
         return internalNoteRepository.countByTicket(ticket);
     }

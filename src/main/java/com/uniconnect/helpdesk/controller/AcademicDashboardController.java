@@ -4,17 +4,14 @@ import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.strategy.AssignmentService;
 import com.uniconnect.helpdesk.service.InternalNoteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
@@ -34,7 +31,11 @@ public class AcademicDashboardController {
     @Autowired
     private InternalNoteService internalNoteService;
 
-    // Academic Dashboard (all tickets without internal notes)
+    @Autowired
+    private AssignmentService assignmentService;
+
+
+    // Dashboard Overview
     @GetMapping("/dashboard")
     public String dashboard(@RequestParam(required = false) String status,
                             @RequestParam(required = false) String category,
@@ -89,22 +90,17 @@ public class AcademicDashboardController {
         model.addAttribute("inProgressTickets", inProgressTickets);
         model.addAttribute("resolvedTickets", resolvedTickets);
 
-        return "academic-dashboard"; // dashboard does not include notes
+        return "academic-dashboard"; // dashboard does NOT include notes
     }
 
     // My Assigned Tickets
     @GetMapping("/my-assigned-tickets")
-    public String myAssignedTickets(@AuthenticationPrincipal UserDetails userDetails,
-                                    Model model) {
+    public String myAssignedTickets(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         User currentUser = userRepository.findByUsername(userDetails.getUsername());
-        if (currentUser == null) {
-            throw new IllegalStateException("User not found");
-        }
         model.addAttribute("currentUser", currentUser);
 
         List<Ticket> tickets = ticketRepository.findByAssignedTo(currentUser);
 
-        // Map ticketId -> internal note count
         Map<Long, Long> notesCountMap = new HashMap<>();
         for (Ticket t : tickets) {
             long count = internalNoteService.countNotesForTicket(t);
@@ -114,32 +110,31 @@ public class AcademicDashboardController {
         model.addAttribute("tickets", tickets);
         model.addAttribute("notesCountMap", notesCountMap);
 
-        return "my-assigned-tickets"; // ✅ matches template file
+        return "my-assigned-tickets";
     }
 
-    // Assign Ticket
+    // Assign Ticket (Manual or Auto)
     @PostMapping("/tickets/assign/{id}")
     public String assignTicket(@PathVariable Long id,
                                @AuthenticationPrincipal UserDetails userDetails,
                                RedirectAttributes redirectAttributes) {
         try {
-            User staff = userRepository.findByUsername(userDetails.getUsername());
-            if (staff == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found");
-                return "redirect:/academic/dashboard";
-            }
-
             Ticket ticket = ticketRepository.findById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
 
-            ticket.setAssignedTo(staff);
-            ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
-            ticketRepository.save(ticket);
+            User staff = userRepository.findByUsername(userDetails.getUsername());
+            if (staff == null) {
+                redirectAttributes.addFlashAttribute("error", "User not found.");
+                return "redirect:/academic/dashboard";
+            }
 
-            redirectAttributes.addFlashAttribute("success", "Ticket assigned successfully!");
+            assignmentService.assignTicket(ticket, staff, true);
+            redirectAttributes.addFlashAttribute("success", "Ticket assignment successful.");
+
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Failed to assign ticket: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Assignment failed: " + e.getMessage());
         }
+
         return "redirect:/academic/dashboard";
     }
 
@@ -150,26 +145,25 @@ public class AcademicDashboardController {
                                 RedirectAttributes redirectAttributes) {
         try {
             User staff = userRepository.findByUsername(userDetails.getUsername());
-            if (staff == null) {
-                redirectAttributes.addFlashAttribute("error", "User not found");
-                return "redirect:/academic/my-assigned-tickets";
-            }
-
             Ticket ticket = ticketRepository.findById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
 
-            if (ticket.getAssignedTo() == null || !ticket.getAssignedTo().getId().equals(staff.getId())) {
-                redirectAttributes.addFlashAttribute("error", "You can only resolve your assigned tickets");
+            if (ticket.getAssignedTo() == null ||
+                    !ticket.getAssignedTo().getId().equals(staff.getId())) {
+                redirectAttributes.addFlashAttribute("error",
+                        "You can only resolve your assigned tickets.");
                 return "redirect:/academic/my-assigned-tickets";
             }
 
             ticket.setStatus(Ticket.TicketStatus.RESOLVED);
             ticketRepository.save(ticket);
+            redirectAttributes.addFlashAttribute("success", "Ticket resolved successfully.");
 
-            redirectAttributes.addFlashAttribute("success", "Ticket resolved successfully!");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Failed to resolve ticket: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error",
+                    "Failed to resolve ticket: " + e.getMessage());
         }
+
         return "redirect:/academic/dashboard";
     }
 }

@@ -28,7 +28,7 @@ public class ReplyService {
         this.ticketHistoryService = ticketHistoryService;
     }
 
-    // Create
+    // Create Reply
     @Transactional
     public Reply createReply(String content,
                              String subject,
@@ -47,7 +47,7 @@ public class ReplyService {
         // First save the reply
         Reply saved = replyRepository.save(reply);
 
-        // then handle attachments
+        // Then handle attachments
         if (files != null && files.length > 0) {
             saved = addAttachments(saved, files);
         }
@@ -61,7 +61,7 @@ public class ReplyService {
         return saved;
     }
 
-    //  Update
+    // Update Reply
     @Transactional
     public Reply updateReply(Long replyId, String newSubject, String newContent, User actor) {
         Reply reply = replyRepository.findById(replyId)
@@ -80,7 +80,7 @@ public class ReplyService {
 
         Reply updated = replyRepository.save(reply);
 
-        //  System note for edit
+        // System note for Edit
         systemNoteService.createSystemNote(
                 reply.getTicket(),
                 reply,
@@ -89,7 +89,7 @@ public class ReplyService {
                 SystemNote.NoteType.REPLY_EDITED
         );
 
-        //  Ticket history (general log only)
+        // Ticket history (general log only)
         ticketHistoryService.logHistory(reply.getTicket(),
                 "Reply Edited",
                 actor.getUsername(),
@@ -98,7 +98,7 @@ public class ReplyService {
         return updated;
     }
 
-    // Delete
+    // Delete Reply
     @Transactional
     public void deleteReply(Long replyId, User actor) {
         Reply reply = replyRepository.findById(replyId)
@@ -119,10 +119,10 @@ public class ReplyService {
             }
         }
 
-        // Delete reply from DB
+        // Delete reply
         replyRepository.delete(reply);
 
-        // Add system note for delete
+        // System note for delete
         systemNoteService.createSystemNote(
                 ticket,
                 null,
@@ -131,14 +131,14 @@ public class ReplyService {
                 SystemNote.NoteType.REPLY_DELETED
         );
 
-        // Add ticket history entry
+        // Ticket history (general log only)
         ticketHistoryService.logHistory(ticket,
                 "Reply Deleted",
                 actor.getUsername(),
                 "A reply was deleted");
     }
 
-    //  Getters
+    // Getters
     public List<Reply> getRepliesForTicket(Ticket ticket) {
         return replyRepository.findByTicketOrderByCreatedAtAsc(ticket);
     }

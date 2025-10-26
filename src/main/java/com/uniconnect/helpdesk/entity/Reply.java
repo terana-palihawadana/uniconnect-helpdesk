@@ -16,20 +16,19 @@ public class Reply {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Core fields
     @Column(nullable = false, length = 255)
     private String subject;
 
-    @Column(nullable = false, length = 10000)
-    private String content;   // Reply body content
+    @Column(nullable = false, length = 2000)
+    private String content;
 
     // Relationships
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ticket_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ticket_id", nullable = false, foreignKey = @ForeignKey(name = "fk_reply_ticket"))
     private Ticket ticket;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", foreignKey = @ForeignKey(name = "fk_reply_user"))
     private User user;
 
     @OneToMany(mappedBy = "reply", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -47,18 +46,14 @@ public class Reply {
     @Column(nullable = false)
     private boolean viewed = false;
 
-    //  Lifecycle Hooks
+    // Lifecycle Hooks
     @PrePersist
     public void onCreate() {
         this.createdAt = LocalDateTime.now();
-
-        // Ensure subject is always set
         if (this.subject == null || this.subject.isBlank()) {
-            if (this.ticket != null) {
-                this.subject = "Re: " + this.ticket.getTitle();
-            } else {
-                this.subject = "Re: (no title)";
-            }
+            this.subject = (ticket != null && ticket.getTitle() != null)
+                    ? "Re: " + ticket.getTitle()
+                    : "Re: (no title)";
         }
     }
 
@@ -68,7 +63,7 @@ public class Reply {
         this.edited = true;
     }
 
-    //  Permission Helpers
+    // Permission Helpers
     public boolean canEdit(User currentUser) {
         if (currentUser == null || user == null || ticket == null) return false;
 
@@ -76,7 +71,6 @@ public class Reply {
         boolean isAssignedStaff = ticket.getAssignedTo() != null &&
                 ticket.getAssignedTo().getId().equals(currentUser.getId());
         boolean isAdmin = currentUser.hasRole("ADMIN");
-
         boolean within15Mins = createdAt.plusMinutes(15).isAfter(LocalDateTime.now());
 
         return (isReplyOwner && within15Mins) || (isAssignedStaff && within15Mins) || isAdmin;
@@ -88,8 +82,8 @@ public class Reply {
         boolean isAssignedStaff = ticket.getAssignedTo() != null &&
                 ticket.getAssignedTo().getId().equals(currentUser.getId());
         boolean isAdmin = currentUser.hasRole("ADMIN");
+        boolean withinOneHour = createdAt.plusHours(1).isAfter(LocalDateTime.now());
 
-        // Only staff (assigned) or admin can delete
-        return isAssignedStaff || isAdmin;
+        return (isAssignedStaff || isAdmin) && withinOneHour;
     }
 }
