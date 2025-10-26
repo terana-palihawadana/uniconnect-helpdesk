@@ -1,7 +1,10 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.TicketService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +22,11 @@ public class AdminController {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    @Autowired
+    private TicketRepository ticketRepository;
+
+    @Autowired
+    private TicketService ticketService;
 
     @Autowired
     public AdminController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
@@ -179,4 +187,218 @@ public class AdminController {
         User currentUser = userRepository.findByUsername(authentication.getName());
         return currentUser != null ? currentUser.getId() : null;
     }
+    // Add this method to AdminController.java
+    @GetMapping("/tickets")
+    public String manageTickets(Model model, Authentication authentication) {
+        try {
+            if (authentication == null || !authentication.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
+                model.addAttribute("error", "Access denied. Administrator privileges required.");
+                return "redirect:/login";
+            }
+
+            // Get all tickets from the repository
+            List<Ticket> tickets = ticketRepository.findAll(); // You'll need to inject TicketRepository
+
+            System.out.println("=== Loading tickets for admin: " + authentication.getName() + " ===");
+            System.out.println("Total tickets found: " + tickets.size());
+
+            model.addAttribute("tickets", tickets);
+            model.addAttribute("currentUser", authentication.getName());
+            model.addAttribute("totalTickets", tickets.size());
+
+            return "admin-tickets";
+
+        } catch (Exception e) {
+            System.err.println("Error in manageTickets: " + e.getMessage());
+            e.printStackTrace();
+            model.addAttribute("error", "Failed to load tickets: " + e.getMessage());
+            return "admin-tickets";
+        }
+    }
+
+    // Add admin ticket deletion endpoint
+    @PostMapping("/tickets/delete/{id}")
+    public String deleteTicketAdmin(@PathVariable Long id,
+                                    Authentication authentication,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            if (authentication == null) {
+                redirectAttributes.addFlashAttribute("error", "Authentication required");
+                return "redirect:/login";
+            }
+
+            Ticket ticket = ticketRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Ticket not found"));
+
+            // Admin can delete any ticket without ownership check
+            ticketService.deleteTicket(id, ticket.getSubmittedBy()); // Use existing service method
+
+            redirectAttributes.addFlashAttribute("success",
+                    "Ticket '" + ticket.getTicketId() + "' deleted successfully!");
+
+            System.out.println("Admin " + authentication.getName() + " deleted ticket: " + ticket.getTicketId());
+
+        } catch (Exception e) {
+            System.err.println("Error deleting ticket: " + e.getMessage());
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("error", "Failed to delete ticket: " + e.getMessage());
+        }
+
+        return "redirect:/admin/tickets";
+    }
+    // Admin-specific ticket details view
+    @GetMapping("/tickets/details/{id}")
+    public String viewTicketDetailsAdmin(@PathVariable Long id,
+                                         Model model,
+                                         Authentication authentication,
+                                         RedirectAttributes redirectAttributes) {
+        try {
+            if (authentication == null || !authentication.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
+                redirectAttributes.addFlashAttribute("error", "Access denied. Administrator privileges required.");
+                return "redirect:/login";
+            }
+
+            Ticket ticket = ticketRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+
+            model.addAttribute("ticket", ticket);
+            return "admin-ticket-details";
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error retrieving ticket: " + e.getMessage());
+            return "redirect:/admin/tickets";
+        }
+    }
+
+    // Update user role
+    @PostMapping("/users/update-role/{id}")
+    public String updateUserRole(@PathVariable Long id,
+                                 @RequestParam String newRole,
+                                 Authentication authentication,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            if (authentication == null) {
+                redirectAttributes.addFlashAttribute("error", "Authentication required");
+                return "redirect:/login";
+            }
+
+            // Get current admin user
+            User currentAdmin = userRepository.findByUsername(authentication.getName());
+            if (currentAdmin == null) {
+                redirectAttributes.addFlashAttribute("error", "Admin user not found");
+                return "redirect:/admin/users";
+            }
+
+            // Find target user
+            User targetUser = userRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + id));
+
+            // Prevent self-role change
+            if (targetUser.getId().equals(currentAdmin.getId())) {
+                redirectAttributes.addFlashAttribute("error", "You cannot change your own role");
+                return "redirect:/admin/users";
+            }
+
+            // Validate new role
+            if (!"STUDENT".equals(newRole) && !"ACADEMIC".equals(newRole) && !"ADMIN".equals(newRole)) {
+                redirectAttributes.addFlashAttribute("error", "Invalid role: " + newRole);
+                return "redirect:/admin/users";
+            }
+
+            // Check if we're removing the last admin
+            if ("ADMIN".equals(targetUser.getRole()) && !"ADMIN".equals(newRole)) {
+                long adminCount = userRepository.findAll().stream()
+                        .filter(user -> "ADMIN".equals(user.getRole()))
+                        .count();
+                if (adminCount <= 1) {
+                    redirectAttributes.addFlashAttribute("error",
+                            "Cannot remove the last admin user from the system");
+                    return "redirect:/admin/users";
+                }
+            }
+
+            // Update role
+            String oldRole = targetUser.getRole();
+            targetUser.setRole(newRole);
+            userRepository.save(targetUser);
+
+            redirectAttributes.addFlashAttribute("success",
+                    "User '" + targetUser.getUsername() + "' role changed from " + oldRole + " to " + newRole + "!");
+
+            System.out.println("Admin " + currentAdmin.getUsername() + " changed user " +
+                    targetUser.getUsername() + " role from " + oldRole + " to " + newRole);
+
+        } catch (Exception e) {
+            System.err.println("Error updating user role: " + e.getMessage());
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("error", "Failed to update user role: " + e.getMessage());
+        }
+
+        return "redirect:/admin/users";
+    }
+
+    // Delete user
+    @PostMapping("/users/delete/{id}")
+    public String deleteUser(@PathVariable Long id,
+                             Authentication authentication,
+                             RedirectAttributes redirectAttributes) {
+        try {
+            if (authentication == null) {
+                redirectAttributes.addFlashAttribute("error", "Authentication required");
+                return "redirect:/login";
+            }
+
+            // Get current admin user
+            User currentAdmin = userRepository.findByUsername(authentication.getName());
+            if (currentAdmin == null) {
+                redirectAttributes.addFlashAttribute("error", "Admin user not found");
+                return "redirect:/admin/users";
+            }
+
+            // Find target user
+            User targetUser = userRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + id));
+
+            // Prevent self-deletion
+            if (targetUser.getId().equals(currentAdmin.getId())) {
+                redirectAttributes.addFlashAttribute("error", "You cannot delete your own account");
+                return "redirect:/admin/users";
+            }
+
+            // Check if we're deleting the last admin
+            if ("ADMIN".equals(targetUser.getRole())) {
+                long adminCount = userRepository.findAll().stream()
+                        .filter(user -> "ADMIN".equals(user.getRole()))
+                        .count();
+                if (adminCount <= 1) {
+                    redirectAttributes.addFlashAttribute("error",
+                            "Cannot delete the last admin user from the system");
+                    return "redirect:/admin/users";
+                }
+            }
+
+            // Store user info for success message
+            String username = targetUser.getUsername();
+            String role = targetUser.getRole();
+
+            // Delete user
+            userRepository.delete(targetUser);
+
+            redirectAttributes.addFlashAttribute("success",
+                    "User '" + username + "' (" + role + ") deleted successfully!");
+
+            System.out.println("Admin " + currentAdmin.getUsername() + " deleted user: " + username + " (" + role + ")");
+
+        } catch (Exception e) {
+            System.err.println("Error deleting user: " + e.getMessage());
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("error", "Failed to delete user: " + e.getMessage());
+        }
+
+        return "redirect:/admin/users";
+    }
+
+
 }

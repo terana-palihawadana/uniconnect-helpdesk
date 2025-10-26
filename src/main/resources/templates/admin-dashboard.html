@@ -42,6 +42,9 @@
                 <a class="nav-link" href="/admin/users">
                     <i class="fas fa-users me-1"></i> Manage Users
                 </a>
+                <a class="nav-link" href="/admin/tickets">
+                    <i class="fas fa-ticket-alt me-1"></i> Manage Tickets
+                </a>
                 <a class="nav-link" href="/admin/feedback">
                     <i class="fas fa-star me-1"></i> Feedback
                 </a>
@@ -76,7 +79,7 @@
             </div>
 
 
-            <!-- FIXED: Simple Debug Info (Safe expressions only) -->
+            <!-- Simple Debug Info (Safe expressions only) -->
             <div class="alert debug-info mb-4">
                 <h6><i class="fas fa-info-circle me-2"></i> System Status</h6>
                 <div class="row">
@@ -102,6 +105,9 @@
                     Last login: <span th:text="${#temporals.format(#now, 'MMM dd, yyyy HH:mm')}">Now</span>
                 </div>
             </div>
+
+
+
 
             <!-- Admin Features Alert -->
             <div class="alert alert-success mb-4">
@@ -138,6 +144,20 @@
                             <p class="card-text">Generate analytics, track ticket trends, and monitor system performance metrics.</p>
                             <a href="#" class="btn btn-primary w-100" onclick="showComingSoon('System Reports')">
                                 <i class="fas fa-chart-bar me-1"></i> View Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card admin-card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <i class="fas fa-ticket-alt fa-3x text-danger"></i>
+                            </div>
+                            <h5 class="card-title">Manage Tickets</h5>
+                            <p class="card-text">View all system tickets, monitor status, and manage ticket lifecycle across all users.</p>
+                            <a href="/admin/tickets" class="btn btn-danger w-100">
+                                <i class="fas fa-ticket-alt me-1"></i> Manage Tickets
                             </a>
                         </div>
                     </div>
