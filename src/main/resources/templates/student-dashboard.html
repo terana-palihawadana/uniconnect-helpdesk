@@ -7,33 +7,382 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
+        :root {
+            --primary-blue: #d6efd;
+            --secondary-blue: #42a5f5;
+            --light-blue: #90caf9;
+            --lighter-blue: #e3f2fd;
+            --gradient-blue: linear-gradient(135deg, #0d6efd 0%, #42a5f5 100%);
+            --gradient-light-blue: linear-gradient(135deg, #42a5f5 0%, #90caf9 100%);
+            --gradient-very-light: linear-gradient(135deg, #bbdefb 0%, #e3f2fd 100%);
+            --card-shadow: 0 8px 25px rgba(30, 136, 229, 0.15);
+            --hover-shadow: 0 12px 35px rgba(30, 136, 229, 0.25);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fbff 0%, #e8f4fe 50%, #f0f8ff 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-attachment: fixed;
+        }
+
+        /* Enhanced Navbar with Sophisticated Gradient */
+        .navbar {
+            background: var(--gradient-blue) !important;
+            box-shadow: 0 4px 20px rgba(30, 136, 229, 0.3);
+            padding: 0.8rem 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #ffffff !important;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand i {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+        }
+
+        /* Enhanced Navigation Links with Glass Morphism */
         .navbar-nav .nav-link {
             color: #ffffff !important;
             font-weight: 500;
-            padding: 0.5rem 1rem;
+            padding: 0.7rem 1.2rem !important;
+            border-radius: 25px;
+            margin: 0 4px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
+
+        .navbar-nav .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+
+        .navbar-nav .nav-link:hover::before {
+            left: 100%;
+        }
+
         .navbar-nav .nav-link:hover {
-            color: #f8f9fa !important;
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-        .navbar-brand {
-            font-weight: bold;
             color: #ffffff !important;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
         }
-        .navbar {
-            background-color: #0d6efd !important; /* Bootstrap primary color */
+
+        .navbar-nav .nav-link.active {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
         }
-        /* Fix for mobile toggle button */
-        .navbar-toggler {
-            border-color: #ffffff !important;
+
+        .navbar-nav .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
         }
-        .navbar-toggler-icon {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+
+        /* Enhanced Dashboard Header */
+        .dashboard-header {
+            background: var(--gradient-blue);
+            color: white;
+            padding: 2.5rem 0;
+            border-radius: 20px;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(25deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(25deg) translateX(-100%); }
+            100% { transform: rotate(25deg) translateX(100%); }
+        }
+
+        .dashboard-header h2 {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-header p {
+            font-size: 1.2rem;
+            margin-bottom: 0;
+            opacity: 0.95;
+        }
+
+        .date-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 25px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Enhanced Cards with Gradient and Glass Effect */
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .stat-card {
+            background: var(--gradient-blue);
+            color: white;
+            padding: 2rem 1.5rem;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+
+        .stat-card h5 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-card h2 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card i {
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+        }
+
+        .recent-tickets-card {
+            border-top: 4px solid var(--primary-blue);
+            background: white;
+        }
+
+        .recent-tickets-card .card-header {
+            background: linear-gradient(135deg, #f8fbff 0%, #e8f4fe 100%);
+            border-bottom: 1px solid rgba(30, 136, 229, 0.1);
+            padding: 1.5rem 2rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            font-size: 1.3rem;
+        }
+
+        /* Enhanced Table */
+        .table {
+            margin-bottom: 0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background: var(--gradient-very-light);
+            border-top: none;
+            font-weight: 600;
+            color: var(--primary-blue);
+            padding: 1.2rem 1.5rem;
+            border-bottom: 2px solid var(--light-blue);
+        }
+
+        .table tbody td {
+            padding: 1.2rem 1.5rem;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(30, 136, 229, 0.1);
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background: linear-gradient(135deg, #f0f8ff 0%, #e1f5fe 100%);
+            transform: scale(1.01);
+        }
+
+        /* Enhanced Badges */
+        .badge {
+            padding: 0.6em 1.2em;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85em;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .bg-warning {
+            background: linear-gradient(135deg, #ffb300, #ffca28) !important;
+        }
+
+        .bg-success {
+            background: linear-gradient(135deg, #43a047, #66bb6a) !important;
+        }
+
+        .bg-secondary {
+            background: linear-gradient(135deg, #78909c, #90a4ae) !important;
+        }
+
+        /* Enhanced Button */
+        .btn-primary {
+            background: var(--gradient-blue);
+            border: none;
+            border-radius: 30px;
+            padding: 1rem 2.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 20px rgba(30, 136, 229, 0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(30, 136, 229, 0.5);
+            background: var(--gradient-light-blue);
+        }
+
+        /* Alert Styling */
+        .alert {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 1.5rem;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        /* Empty State */
+        .text-muted {
+            color: #78909c !important;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .navbar-nav .nav-link {
+                padding: 0.8rem 1rem !important;
+                margin: 3px 0;
+                border-radius: 15px;
+            }
+
+            .dashboard-header {
+                padding: 2rem 0;
+                border-radius: 15px;
+            }
+
+            .stat-card h2 {
+                font-size: 2.2rem;
+            }
+
+            .btn-primary {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card, .dashboard-header {
+            animation: fadeInUp 0.6s ease-out;
         }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
         <a class="navbar-brand" href="/student/dashboard">
             <i class="fas fa-graduation-cap"></i> UniConnect Help Desk
@@ -43,8 +392,8 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="/tickets/submit"><i class="fas fa-plus"></i> Submit Ticket</a>
-                <a class="nav-link" href="/tickets/my-tickets"><i class="fas fa-ticket"></i> My Tickets</a>
+                <a class="nav-link" href="/tickets/submit"><i class="fas fa-plus-circle"></i> Submit Ticket</a>
+                <a class="nav-link" href="/tickets/my-tickets"><i class="fas fa-ticket-alt"></i> My Tickets</a>
                 <a class="nav-link" href="/tickets/tracking"><i class="fas fa-search"></i> Ticket Tracking</a>
                 <a class="nav-link" href="/student/feedback"><i class="fas fa-star"></i> Feedback</a>
                 <a class="nav-link" href="/student/book-sessions"><i class="fas fa-calendar-check"></i> Book Sessions</a>
@@ -57,33 +406,49 @@
 <div class="container mt-4">
     <div class="row">
         <div class="col-12">
-            <h2 class="text-primary"><i class="fas fa-user-graduate"></i> Student Dashboard</h2>
-            <p class="lead">Welcome back, <span th:text="${username}">Student</span>!</p>
+            <div class="dashboard-header">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2><i class="fas fa-user-graduate me-2"></i> Student Dashboard</h2>
+                        <p class="lead">Welcome back, <span th:text="${username}">Student</span>!</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="date-badge">
+                            <i class="fas fa-calendar-day me-2"></i>
+                            <span id="current-date">Loading date...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <div th:if="${error}" class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
                 <span th:text="${error}">Error message</span>
             </div>
 
             <div class="row mb-4">
                 <div class="col-md-4">
-                    <div class="card text-center">
-                        <div class="card-body">
+                    <div class="card stat-card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-ticket-alt fa-2x mb-3"></i>
                             <h5>Total Tickets</h5>
                             <h2 th:text="${totalTickets}">0</h2>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card text-center">
-                        <div class="card-body">
+                    <div class="card stat-card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock fa-2x mb-3"></i>
                             <h5>Open Tickets</h5>
                             <h2 th:text="${openTickets}">0</h2>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card text-center">
-                        <div class="card-body">
+                    <div class="card stat-card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle fa-2x mb-3"></i>
                             <h5>Resolved</h5>
                             <h2 th:text="${resolvedTickets}">0</h2>
                         </div>
@@ -91,9 +456,9 @@
                 </div>
             </div>
 
-            <div class="card">
+            <div class="card recent-tickets-card">
                 <div class="card-header">
-                    <h5>Recent Tickets</h5>
+                    <i class="fas fa-history me-2"></i> Recent Tickets
                 </div>
                 <div class="card-body">
                     <table class="table" th:if="${!recentTickets.isEmpty()}">
@@ -109,12 +474,21 @@
                         <tr th:each="ticket : ${recentTickets}">
                             <td th:text="${ticket.ticketId}"></td>
                             <td th:text="${ticket.title}"></td>
-                            <td th:text="${ticket.status}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ticket.status == 'Open'} ? 'bg-warning' :
+                                                     (${ticket.status == 'Resolved'} ? 'bg-success' : 'bg-secondary')"
+                                      th:text="${ticket.status}">
+                                </span>
+                            </td>
                             <td th:text="${ticket.createdAt}"></td>
                         </tr>
                         </tbody>
                     </table>
-                    <p th:if="${recentTickets.isEmpty()}" class="text-muted">No recent tickets</p>
+                    <p th:if="${recentTickets.isEmpty()}" class="text-muted text-center py-4">
+                        <i class="fas fa-inbox fa-2x mb-3 d-block"></i>
+                        No recent tickets
+                    </p>
                 </div>
             </div>
 
@@ -128,5 +502,13 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Set current date
+    document.addEventListener('DOMContentLoaded', function() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+    });
+</script>
 </body>
 </html>

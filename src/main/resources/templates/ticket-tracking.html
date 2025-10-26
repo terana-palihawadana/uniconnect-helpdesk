@@ -33,6 +33,13 @@
         <span th:text="${error}"></span>
     </div>
 
+    <form th:action="@{/tickets/tracking}" method="get" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" th:value="${search}" placeholder="Search by personal note content" class="form-control">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
     <div th:if="${tickets.isEmpty()}" class="alert alert-info">
         No tickets found. Submit a new ticket to get started.
     </div>
@@ -76,6 +83,13 @@
                         <li class="list-group-item" th:each="note : ${ticket.personalNotes}">
                             <p th:text="${note.noteText}"></p>
                             <small th:text="${#temporals.format(note.createdAt, 'MMM dd, yyyy HH:mm')}"></small>
+                            <form th:action="@{/tickets/edit-note/{noteId}(noteId=${note.id})}" method="post" class="d-inline ms-2">
+                                <input type="text" name="noteText" th:value="${note.noteText}" class="form-control d-inline-block w-auto" required maxlength="500">
+                                <button type="submit" class="btn btn-sm btn-primary">Edit</button>
+                            </form>
+                            <form th:action="@{/tickets/delete-note/{noteId}(noteId=${note.id})}" method="post" class="d-inline ms-2">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
                         </li>
                     </ul>
                     <p th:if="${ticket.personalNotes.isEmpty()}" class="text-muted">No personal notes yet.</p>
