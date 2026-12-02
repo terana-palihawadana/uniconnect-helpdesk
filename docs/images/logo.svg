@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="UniConnect Helpdesk">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#003087"/>
+      <stop offset="1" stop-color="#0d6efd"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+
+  <!-- Headset band -->
+  <path d="M140 276 A116 116 0 0 1 372 276" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+
+  <!-- Ear cups -->
+  <rect x="108" y="250" width="64" height="104" rx="28" fill="#ffffff"/>
+  <rect x="340" y="250" width="64" height="104" rx="28" fill="#ffffff"/>
+
+  <!-- Microphone -->
+  <path d="M372 350 Q372 404 312 404" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
+  <rect x="270" y="390" width="50" height="28" rx="14" fill="#ffffff"/>
+
+  <!-- Speech bubble -->
+  <rect x="192" y="214" width="128" height="84" rx="26" fill="#ffffff"/>
+  <path d="M222 292 L208 322 L252 296 Z" fill="#ffffff"/>
+
+  <!-- One dot per role: student, academic, admin -->
+  <circle cx="224" cy="256" r="12" fill="#198754"/>
+  <circle cx="256" cy="256" r="12" fill="#ffc107"/>
+  <circle cx="288" cy="256" r="12" fill="#0d6efd"/>
+</svg>

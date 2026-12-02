@@ -1,0 +1,210 @@
+<p align="center">
+  <img src="docs/images/logo.svg" alt="UniConnect Helpdesk" width="160" />
+</p>
+
+<h1 align="center">UniConnect Helpdesk</h1>
+
+<p align="center">
+  A university helpdesk for student support tickets, staff conversations, consultation sessions, and feedback.
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#stack">Stack</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#team">Team</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+<p align="center">
+  <img alt="java" src="https://img.shields.io/badge/java-24-ED8B00?style=flat" />
+  <img alt="backend" src="https://img.shields.io/badge/backend-Spring%20Boot%203.5-6DB33F?style=flat" />
+  <img alt="views" src="https://img.shields.io/badge/views-Thymeleaf-005F0F?style=flat" />
+  <img alt="ui" src="https://img.shields.io/badge/ui-Bootstrap%205-7952B3?style=flat" />
+  <img alt="database" src="https://img.shields.io/badge/database-SQL%20Server-CC2927?style=flat" />
+</p>
+
+---
+
+## Overview
+
+UniConnect Helpdesk is a web application for handling student support requests at a university. Students raise tickets, track their progress, and talk to staff in a conversation thread. Academic staff pick up and resolve tickets, keep private internal notes, and manage consultation session requests. Admins manage users, oversee every ticket and conversation, and review student feedback. Unclaimed tickets are assigned to staff automatically.
+
+## Features
+
+- Separate portals and logins for students, academic staff, and admins
+- Ticket submission with categories, priorities, and file attachments
+- Ticket tracking with status filters and personal notes for students
+- Conversation threads between students and assigned staff, with attachments
+- Reply editing (within 15 minutes) and deletion (within 1 hour) for assigned staff
+- System notes that record every reply edit and deletion
+- Private internal notes for the assigned staff member
+- Full ticket history: replies, edits, deletions, assignments, and status changes
+- Ticket assignment with the Strategy Pattern (manual or round-robin), plus automatic assignment of tickets left unclaimed for 24 hours
+- Consultation session booking: students request, academic staff accept or reject
+- Star ratings and comments on resolved tickets, with an admin feedback dashboard
+- Admin user management (create, update roles, delete) and ticket oversight
+- BCrypt password hashing and role-based access control with Spring Security
+
+## Stack
+
+| Layer | Technologies |
+|-------|----------------|
+| Backend | Java 24, Spring Boot 3.5, Spring MVC, Spring Security, Spring Data JPA (Hibernate) |
+| Views | Thymeleaf, Bootstrap 5, Font Awesome 6 |
+| Database | Microsoft SQL Server |
+| Build | Maven (wrapper included), Lombok |
+| Tests | JUnit 5, Spring Boot Test, Spring Security Test |
+
+## Prerequisites
+
+- Git
+- JDK 24
+- Microsoft SQL Server (Express or Developer edition is fine) with SQL Server authentication enabled
+- `sqlcmd` or SQL Server Management Studio (to create the database)
+
+Maven does not need to be installed; the project uses the Maven wrapper (`mvnw`).
+
+## Quick start
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/terana-palihawadana/uniconnect-helpdesk.git
+cd uniconnect-helpdesk
+```
+
+### 2. Create the database
+
+```bash
+sqlcmd -S localhost -U sa -C -Q "CREATE DATABASE uniconnect_db"
+```
+
+The tables are created automatically on first run.
+
+### 3. Create your local config file
+
+```bash
+# Windows
+copy src\main\resources\application-local.properties.example src\main\resources\application-local.properties
+
+# macOS / Linux
+cp src/main/resources/application-local.properties.example src/main/resources/application-local.properties
+```
+
+Fill in your SQL Server username and password (see [Configuration](#configuration)). Do not commit `application-local.properties`.
+
+### 4. Run the application
+
+```bash
+# Windows
+mvnw.cmd spring-boot:run
+
+# macOS / Linux
+./mvnw spring-boot:run
+```
+
+| Local page | URL |
+|------------|-----|
+| Home | http://localhost:8080 |
+| Student login | http://localhost:8080/student/login |
+| Academic login | http://localhost:8080/academic/login |
+| Admin login | http://localhost:8080/admin/login |
+| Register | http://localhost:8080/register |
+
+### 5. Create accounts
+
+The database starts empty. Register one account per role:
+
+| Role | Registration URL |
+|------|------------------|
+| Student | http://localhost:8080/register |
+| Academic staff | http://localhost:8080/register?role=ACADEMIC |
+| Admin | http://localhost:8080/register?role=ADMIN |
+
+After signing in, each user is sent to the dashboard for their role.
+
+## Configuration
+
+| Setting | Where | Default |
+|---------|-------|---------|
+| Database URL | `src/main/resources/application.properties` | `jdbc:sqlserver://localhost:1433;databaseName=uniconnect_db` |
+| Database username | `application-local.properties` or `DB_USERNAME` env variable | `sa` |
+| Database password | `application-local.properties` or `DB_PASSWORD` env variable | none (required) |
+| Server port | `application.properties` | `8080` |
+
+Credentials can come from either the local file or environment variables:
+
+```bash
+# Windows (PowerShell)
+$env:DB_PASSWORD="your_password"
+
+# macOS / Linux
+export DB_PASSWORD=your_password
+```
+
+Uploaded attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git.
+
+## Usage
+
+### Architecture
+
+The application is a single Spring Boot service that renders server-side pages. Controllers handle requests per role, services hold the business logic, and repositories talk to SQL Server through JPA.
+
+```text
+Browser ──► Spring Security ──► Controllers ──► Services ──► Repositories ──► SQL Server
+                                     │              │
+                                     ▼              └──► Assignment strategies (manual / round-robin)
+                              Thymeleaf views
+```
+
+### Roles
+
+| Role | What they can do |
+|------|------------------|
+| Student | Submit, edit, and track tickets; reply in conversations; keep personal notes; book sessions; leave feedback |
+| Academic staff | Claim and resolve tickets; reply, edit, and delete replies; keep internal notes; view ticket history; accept or reject sessions |
+| Admin | Manage users and roles; view, inspect, and delete any ticket; read conversations and history; review and delete feedback |
+
+### Ticket lifecycle
+
+```text
+OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
+  │           ▲
+  └───────────┘  claimed by staff, assigned by an admin, or auto-assigned after 24 hours
+```
+
+## Testing
+
+```bash
+# Windows
+mvnw.cmd test
+
+# macOS / Linux
+./mvnw test
+```
+
+The test suite loads the full Spring context, so it needs the database configured as in [Quick start](#quick-start).
+
+## Team
+
+Developed as a 2nd-year Software Engineering group project (2025-Y2-S1-MLB-B6G2-10).
+
+| Member | Module |
+|--------|--------|
+| Palihawadana T. S. | Reply and Communication, ticket assignment |
+| Uddeepana K. B. T. | Ticket tracking |
+| Perera M. U. E. | Admin monitoring and user management |
+| Ratnayake D. D. S. N. | Ticket submission and ticket management |
+| Kavindi P. P. | Session booking |
+| Amarapathi A. M. P. D. | Student feedback management |
+
+## Contributing
+
+1. Branch from `master` for each change.
+2. Match existing project structure and coding patterns.
+3. Keep secrets out of version control; put credentials in `application-local.properties`, never in `application.properties`.
+4. Run the application and the tests before opening a pull request.
+5. Describe the change and how it was verified.
