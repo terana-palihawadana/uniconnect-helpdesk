@@ -1,0 +1,4 @@
+# Copy this file to application-local.properties (same folder) and fill in your SQL Server login.
+# application-local.properties is ignored by git, so your password stays on your machine.
+spring.datasource.username=sa
+spring.datasource.password=your_password_here

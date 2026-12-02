@@ -33,7 +33,6 @@ public class TicketController {
     @Autowired private ReplyService replyService;
     @Autowired private SystemNoteService systemNoteService;
     @Autowired private TicketHistoryService ticketHistoryService;
-    @Autowired private InternalNoteService internalNoteService;
 
     // Utility methods
     private boolean hasRole(String role) {
@@ -204,11 +203,8 @@ public class TicketController {
             return "redirect:/tickets/my-tickets";
         }
 
-        List<InternalNote> notes = internalNoteService.getNotesForTicket(ticket);
-        model.addAttribute("ticket", ticket);
-        model.addAttribute("notes", notes);
-
-        return "ticket-internal-notes";
+        // Internal notes page is handled by InternalNoteController
+        return "redirect:/internal-notes/ticket/" + ticket.getId();
     }
 
     // Delete Ticket
@@ -321,11 +317,5 @@ public class TicketController {
         model.addAttribute("ticket", ticket);
         model.addAttribute("history", ticketHistoryService.getHistoryForTicket(ticket));
         return "ticket-history";
-    }
-
-    // Test CSS
-    @GetMapping("/test-css")
-    public String testCss() {
-        return "test-css";
     }
 }
