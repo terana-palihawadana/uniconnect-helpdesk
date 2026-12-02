@@ -22,7 +22,6 @@ public class SecurityConfig {
                         // Public access
                         .requestMatchers("/", "/login", "/student/login", "/academic/login", "/admin/login",
                                 "/register", "/register**", "/css/**", "/js/**", "/images/**", "/error").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
 
                         // Role-based access
                         .requestMatchers("/student/**").hasRole("STUDENT")
@@ -32,12 +31,6 @@ public class SecurityConfig {
                         // Tickets & Replies (must be logged in)
                         .requestMatchers("/tickets/**").authenticated()
                         .requestMatchers("/replies/**").hasAnyRole("STUDENT", "ACADEMIC", "ADMIN")
-
-
-                        .requestMatchers("/admin/conversation/**").hasRole("ADMIN")
-                        .requestMatchers("/admin/history/**").hasRole("ADMIN")
-
-
 
                         .anyRequest().authenticated()
                 )
@@ -69,10 +62,7 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 // Allow delete (and other POSTs) under /replies/** without CSRF blocking
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/replies/**"))
-                .headers(headers -> headers
-                        .frameOptions(frame -> frame.sameOrigin()) // for H2 console
-                );
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/replies/**"));
 
         return http.build();
     }
