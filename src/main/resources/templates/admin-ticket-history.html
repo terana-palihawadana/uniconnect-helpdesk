@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket History - Admin View</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .admin-header {
+            background: linear-gradient(135deg, #ffc107, #ffb300);
+            color: white;
+        }
+        .history-table {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .history-row:hover {
+            background-color: #f8f9fa;
+        }
+        .badge-admin { background-color: #ffc107; color: #212529; }
+        .badge-staff { background-color: #198754; color: white; }
+        .badge-student { background-color: #0d6efd; color: white; }
+        .badge-system { background-color: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+<!-- Admin Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-warning">
+    <div class="container">
+        <a class="navbar-brand" href="/admin/home">
+            <i class="fas fa-user-shield me-1"></i> Admin Portal
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/admin/home">Dashboard</a>
+            <a class="nav-link" href="/admin/users">Manage Users</a>
+            <a class="nav-link" href="/admin/tickets">Manage Tickets</a>
+            <a class="nav-link" href="/admin/feedback">Feedback</a>
+            <a class="nav-link" href="/login">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-warning">
+                <i class="fas fa-history me-2"></i>Ticket History
+            </h2>
+            <p class="text-muted mb-0">
+                Administrative View - Complete Activity Log
+            </p>
+        </div>
+        <div>
+            <a th:href="@{'/admin/tickets/details/' + ${ticket.id}}" class="btn btn-outline-warning">
+                <i class="fas fa-arrow-left me-1"></i>Back to Ticket Details
+            </a>
+        </div>
+    </div>
+
+    <!-- Ticket Summary -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header admin-header">
+            <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> Ticket Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Ticket ID:</strong> <span class="badge bg-warning text-dark" th:text="${ticket.ticketId}"></span></p>
+                    <p><strong>Title:</strong> <span th:text="${ticket.title}"></span></p>
+                    <p><strong>Status:</strong>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'OPEN'}" class="badge bg-warning">Open</span>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'IN_PROGRESS'}" class="badge bg-info">In Progress</span>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'RESOLVED'}" class="badge bg-success">Resolved</span>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'CLOSED'}" class="badge bg-secondary">Closed</span>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Submitted By:</strong> <span th:text="${ticket.submittedBy.username}"></span></p>
+                    <p><strong>Category:</strong>
+                        <span th:if="${ticket.category != null and ticket.category.name() == 'ACADEMIC'}" class="badge bg-info">Academic</span>
+                        <span th:if="${ticket.category != null and ticket.category.name() == 'IT_SERVICES'}" class="badge bg-warning text-dark">IT Services</span>
+                        <span th:if="${ticket.category != null and ticket.category.name() == 'ADMINISTRATION'}" class="badge bg-secondary">Administration</span>
+                    </p>
+                    <p><strong>Priority:</strong>
+                        <span th:if="${ticket.priority != null and ticket.priority.name() == 'HIGH'}" class="badge bg-danger">High</span>
+                        <span th:if="${ticket.priority != null and ticket.priority.name() == 'MEDIUM'}" class="badge bg-warning text-dark">Medium</span>
+                        <span th:if="${ticket.priority != null and ticket.priority.name() == 'LOW'}" class="badge bg-success">Low</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Log -->
+    <div class="card shadow-sm">
+        <div class="card-header admin-header">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Complete Activity History</h5>
+        </div>
+        <div class="card-body">
+            <!-- No History Message -->
+            <div th:if="${history == null or history.isEmpty()}" class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> No history records found for this ticket.
+            </div>
+
+            <!-- History Table -->
+            <div th:if="${history != null and !history.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover history-table">
+                        <thead class="table-warning">
+                        <tr>
+                            <th>Date/Time</th>
+                            <th>Action</th>
+                            <th>Performed By</th>
+                            <th>Details</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="h : ${history}" class="history-row">
+                            <td>
+                                <i class="fas fa-clock text-muted me-2"></i>
+                                <span th:text="${#temporals.format(h.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                            </td>
+                            <td>
+                                    <span class="badge"
+                                          th:classappend="${h.performedBy == 'SYSTEM'} ? 'badge-system' :
+                                                         (${h.performedBy != null and h.performedBy.contains('admin')} ? 'badge-admin' :
+                                                         (${h.performedBy != null and h.performedBy.contains('academic')} ? 'badge-staff' : 'badge-student'))">
+                                        <i class="fas"
+                                           th:classappend="${h.action != null and h.action.contains('Created')} ? 'fa-plus-circle' :
+                                                          (${h.action != null and h.action.contains('Updated')} ? 'fa-edit' :
+                                                          (${h.action != null and h.action.contains('Deleted')} ? 'fa-trash' :
+                                                          (${h.action != null and h.action.contains('Reply')} ? 'fa-reply' : 'fa-history')))"></i>
+                                        <span th:text="${h.action}"></span>
+                                    </span>
+                            </td>
+                            <td>
+                                    <span th:if="${h.performedBy == 'SYSTEM'}" class="text-muted fst-italic">
+                                        <i class="fas fa-robot"></i> System
+                                    </span>
+                                <span th:if="${h.performedBy != 'SYSTEM'}" th:text="${h.performedBy}"></span>
+                            </td>
+                            <td>
+                                <span th:text="${h.details}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Simplified History Summary -->
+                <div class="mt-4 p-3 bg-light rounded" th:if="${history != null and !history.isEmpty()}">
+                    <h6 class="text-warning mb-3">
+                        <i class="fas fa-chart-bar me-2"></i>History Summary
+                    </h6>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-dark">
+                                <div class="card-body py-2">
+                                    <h5 class="mb-0" th:text="${#lists.size(history)}"></h5>
+                                    <small>Total Actions</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body py-2">
+                                    <h5 class="mb-0" th:text="${#lists.size(history)}">0</h5>
+                                    <small>All Events</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body py-2">
+                                    <h5 class="mb-0" th:text="${#lists.size(history)}">0</h5>
+                                    <small>Activities</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-secondary text-white">
+                                <div class="card-body py-2">
+                                    <h5 class="mb-0" th:text="${#lists.size(history)}">0</h5>
+                                    <small>Records</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Note -->
+    <div class="alert alert-warning mt-4">
+        <i class="fas fa-info-circle"></i>
+        <strong>Administrative View:</strong> This shows the complete audit trail of all activities performed on this ticket.
+        All actions are logged automatically by the system.
+    </div>
+
+    <!-- Navigation -->
+    <div class="d-flex gap-2 justify-content-center mt-3">
+        <a th:href="@{'/admin/tickets/details/' + ${ticket.id}}" class="btn btn-warning">
+            <i class="fas fa-ticket-alt me-1"></i>Ticket Details
+        </a>
+        <a th:href="@{'/admin/conversation/ticket/' + ${ticket.id}}" class="btn btn-primary">
+            <i class="fas fa-comments me-1"></i>View Conversation
+        </a>
+        <a th:href="@{/admin/tickets}" class="btn btn-outline-secondary">
+            <i class="fas fa-list me-1"></i>All Tickets
+        </a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
