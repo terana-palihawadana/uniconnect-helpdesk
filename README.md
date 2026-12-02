@@ -46,7 +46,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 - Consultation session booking: students request, academic staff accept or reject
 - Star ratings and comments on resolved tickets, with an admin feedback dashboard
 - Admin user management (create, update roles, delete) and ticket oversight
-- BCrypt password hashing and role-based access control with Spring Security
+- BCrypt password hashing, CSRF protection, and role-based access control with Spring Security
 
 ## Stack
 
@@ -94,7 +94,7 @@ copy src\main\resources\application-local.properties.example src\main\resources\
 cp src/main/resources/application-local.properties.example src/main/resources/application-local.properties
 ```
 
-Fill in your SQL Server username and password (see [Configuration](#configuration)). Do not commit `application-local.properties`.
+Fill in your SQL Server username and password, and the details for the first admin account (see [Configuration](#configuration)). Do not commit `application-local.properties`.
 
 ### 4. Run the application
 
@@ -116,13 +116,15 @@ mvnw.cmd spring-boot:run
 
 ### 5. Create accounts
 
-The database starts empty. Register one account per role:
+On first start with an empty database, the app creates an admin account from the `app.admin.*` values in your local config file. Sign in with it at the admin login page.
 
-| Role | Registration URL |
-|------|------------------|
+Students and academic staff register themselves:
+
+| Role | How the account is created |
+|------|----------------------------|
 | Student | http://localhost:8080/register |
 | Academic staff | http://localhost:8080/register?role=ACADEMIC |
-| Admin | http://localhost:8080/register?role=ADMIN |
+| Admin | First admin from config; more admins from **Admin dashboard → Users** |
 
 After signing in, each user is sent to the dashboard for their role.
 
@@ -133,6 +135,7 @@ After signing in, each user is sent to the dashboard for their role.
 | Database URL | `src/main/resources/application.properties` | `jdbc:sqlserver://localhost:1433;databaseName=uniconnect_db` |
 | Database username | `application-local.properties` or `DB_USERNAME` env variable | `sa` |
 | Database password | `application-local.properties` or `DB_PASSWORD` env variable | none (required) |
+| First admin account | `app.admin.username`, `app.admin.password`, `app.admin.email` in `application-local.properties`, or `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` env variables | none; used only when no admin exists |
 | Server port | `application.properties` | `8080` |
 
 Credentials can come from either the local file or environment variables:
@@ -186,7 +189,15 @@ mvnw.cmd test
 ./mvnw test
 ```
 
-The test suite loads the full Spring context, so it needs the database configured as in [Quick start](#quick-start).
+| Test class | Covers |
+|------------|--------|
+| `AssignmentStrategyTest` | Strategy Pattern context, round-robin rotation, manual assignment |
+| `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules per role |
+| `RegisterControllerTest` | Public registration, including blocking admin sign-up |
+| `AdminAccountInitializerTest` | Creating the first admin account from config |
+| `UniconnectHelpdeskApplicationTests` | The full application context starts |
+
+The unit tests run without a database. `UniconnectHelpdeskApplicationTests` starts the whole application, so it needs the database configured as in [Quick start](#quick-start).
 
 ## Team
 
