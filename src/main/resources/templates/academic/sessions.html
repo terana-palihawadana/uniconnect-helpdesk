@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Management - UniConnect Help Desk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #198754;
+            --light-green: #078c65;
+            --gradient-start: #e8f5e9;
+            --gradient-end: #d1f2eb;
+            --card-shadow: 0 10px 25px rgba(25, 135, 84, 0.15);
+            --hover-shadow: 0 15px 35px rgba(25, 135, 84, 0.25);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-green), var(--light-green)) !important;
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .main-container {
+            padding: 20px 0;
+        }
+
+        .page-title {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(25, 135, 84, 0.2);
+            display: flex;
+            align-items: center;
+        }
+
+        .page-title i {
+            background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-right: 10px;
+        }
+
+        .card {
+            border-radius: 16px;
+            border: none;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+            color: white;
+            border-bottom: none;
+            padding: 20px 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-header i {
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .alert-success {
+            background-color: #d5f4e6;
+            color: #155724;
+            border-left: 4px solid var(--primary-green);
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .table-container {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.05);
+        }
+
+        .table {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+            color: white;
+            border: none;
+            padding: 18px 15px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .table tbody td {
+            padding: 18px 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+            background-color: white;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover td {
+            background-color: rgba(25, 135, 84, 0.05);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background-color: #d1edff;
+            color: #0c5460;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            padding: 10px 15px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #157347, #198754);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(25, 135, 84, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.875rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+
+        .datetime-input {
+            min-width: 200px;
+        }
+
+        .note-cell {
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .action-form {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .datetime-input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .table thead {
+                display: none;
+            }
+
+            .table tbody, .table tr, .table td {
+                display: block;
+                width: 100%;
+            }
+
+            .table tr {
+                margin-bottom: 15px;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+
+            .table td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .table td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                width: 45%;
+                padding-right: 10px;
+                text-align: left;
+                font-weight: 600;
+                color: #2c3e50;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/academic/dashboard}">
+            <i class="fas fa-chalkboard-teacher"></i> Academic Dashboard
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/academic/dashboard}">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a class="nav-link" th:href="@{/academic/my-assigned-tickets}">
+                    <i class="fas fa-tasks"></i> My Tickets
+                </a>
+                <a class="nav-link active">
+                    <i class="fas fa-calendar-alt"></i> Session Management
+                </a>
+                <a class="nav-link" th:href="@{/login}">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container main-container">
+    <h2 class="page-title"><i class="fas fa-calendar-check"></i> Session Management</h2>
+
+    <div th:if="${success}" class="alert alert-success">
+        <i class="fas fa-check-circle me-2"></i><span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-clock"></i> Pending Requests</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${!pendingBookings.isEmpty()}">
+                <div class="table-container">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Requested At</th>
+                            <th>Note</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="booking : ${pendingBookings}">
+                            <td data-label="Student" th:text="${booking.student.username}"></td>
+                            <td data-label="Requested At" th:text="${#temporals.format(booking.requestedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                            <td data-label="Note" class="note-cell" th:text="${booking.note}"></td>
+                            <td data-label="Actions">
+                                <form th:action="@{/academic/sessions/accept/{id}(id=${booking.id})}" method="post" class="action-form">
+                                    <input type="datetime-local" name="startTime" required class="form-control datetime-input">
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="fas fa-check me-1"></i> Accept
+                                    </button>
+                                </form>
+                                <form th:action="@{/academic/sessions/reject/{id}(id=${booking.id})}" method="post" class="mt-2">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-times me-1"></i> Reject
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div th:if="${pendingBookings.isEmpty()}" class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h5>No Pending Requests</h5>
+                <p>You don't have any pending session requests at the moment.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Sessions -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list"></i> All Sessions</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${!allBookings.isEmpty()}">
+                <div class="table-container">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Status</th>
+                            <th>Requested At</th>
+                            <th>Assigned Time</th>
+                            <th>Note</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="booking : ${allBookings}">
+                            <td data-label="Student" th:text="${booking.student.username}"></td>
+                            <td data-label="Status">
+                                <span th:classappend="'status-badge status-' + ${booking.status.name().toLowerCase()}"
+                                      th:text="${booking.status.name()}"></span>
+                            </td>
+                            <td data-label="Requested At" th:text="${#temporals.format(booking.requestedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                            <td data-label="Assigned Time" th:text="${booking.assignedStartTime != null ? #temporals.format(booking.assignedStartTime, 'yyyy-MM-dd HH:mm') + ' - ' + #temporals.format(booking.assignedStartTime.plusHours(1), 'HH:mm') : 'N/A'}"></td>
+                            <td data-label="Note" class="note-cell" th:text="${booking.note}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div th:if="${allBookings.isEmpty()}" class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                <h5>No Sessions Yet</h5>
+                <p>You haven't managed any sessions yet.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set minimum datetime for the datetime-local inputs to current time
+        const datetimeInputs = document.querySelectorAll('input[type="datetime-local"]');
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+
+        const minDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+
+        datetimeInputs.forEach(input => {
+            input.min = minDateTime;
+        });
+
+        // Add confirmation for reject actions
+        const rejectButtons = document.querySelectorAll('form[action*="reject"] button');
+        rejectButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                if (!confirm('Are you sure you want to reject this session request?')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>
