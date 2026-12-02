@@ -60,9 +60,7 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login")
                         .permitAll()
-                )
-                // Allow delete (and other POSTs) under /replies/** without CSRF blocking
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/replies/**"));
+                );
 
         return http.build();
     }
