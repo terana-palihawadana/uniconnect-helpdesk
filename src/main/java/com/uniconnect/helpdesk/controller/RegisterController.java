@@ -27,7 +27,8 @@ public class RegisterController {
         if (role != null) {
             // Clean the role parameter (remove any encoding issues)
             role = role.trim();
-            if ("ACADEMIC".equals(role) || "ADMIN".equals(role)) {
+            // Admin accounts are created by an existing admin, not through public registration
+            if ("ACADEMIC".equals(role)) {
                 selectedRole = role;
             }
         }
@@ -51,8 +52,8 @@ public class RegisterController {
             role = role.trim();
         }
 
-        // Validate role
-        if (!"STUDENT".equals(role) && !"ACADEMIC".equals(role) && !"ADMIN".equals(role)) {
+        // Validate role (admins are created from the admin dashboard)
+        if (!"STUDENT".equals(role) && !"ACADEMIC".equals(role)) {
             model.addAttribute("error", "Invalid role selected. Please choose a valid role.");
             model.addAttribute("selectedRole", "STUDENT");
             model.addAttribute("username", username);
@@ -119,8 +120,6 @@ public class RegisterController {
             // Success - redirect to appropriate login page
             if ("ACADEMIC".equals(role)) {
                 return "redirect:/academic/login?registered";
-            } else if ("ADMIN".equals(role)) {
-                return "redirect:/admin/login?registered";
             } else {
                 return "redirect:/student/login?registered";
             }

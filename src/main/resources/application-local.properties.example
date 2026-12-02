@@ -1,4 +1,10 @@
-# Copy this file to application-local.properties (same folder) and fill in your SQL Server login.
-# application-local.properties is ignored by git, so your password stays on your machine.
+# Copy this file to application-local.properties (same folder) and fill in your values.
+# application-local.properties is ignored by git, so your passwords stay on your machine.
 spring.datasource.username=sa
 spring.datasource.password=your_password_here
+
+# First admin account: created on startup only if the database has no admin yet.
+# More admins can then be added from the admin dashboard.
+app.admin.username=admin
+app.admin.password=change_me
+app.admin.email=admin@example.com
