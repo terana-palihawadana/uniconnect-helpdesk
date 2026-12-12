@@ -1,16 +1,22 @@
 package com.uniconnect.helpdesk.controller;
 
 import com.uniconnect.helpdesk.entity.Attachment;
+import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.AttachmentRepository;
+import com.uniconnect.helpdesk.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -25,13 +31,14 @@ public class AttachmentController {
     @Autowired
     private AttachmentRepository attachmentRepository;
 
-    private static final String UPLOAD_DIR = "uploads/";
+    @Autowired
+    private UserRepository userRepository;
 
     // View Inline (for browser preview)
     @GetMapping("/reply/{id}")
-    public ResponseEntity<Resource> viewReplyAttachment(@PathVariable Long id) {
-        Attachment attachment = attachmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Attachment not found with id: " + id));
+    public ResponseEntity<Resource> viewReplyAttachment(@PathVariable Long id,
+                                                        @AuthenticationPrincipal UserDetails userDetails) {
+        Attachment attachment = findViewableAttachment(id, userDetails);
 
         try {
             Path path = Paths.get(attachment.getFilePath());
@@ -61,9 +68,9 @@ public class AttachmentController {
 
     // Download (forced download)
     @GetMapping("/download/{id}")
-    public ResponseEntity<Resource> downloadAttachment(@PathVariable Long id) {
-        Attachment attachment = attachmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Attachment not found with id: " + id));
+    public ResponseEntity<Resource> downloadAttachment(@PathVariable Long id,
+                                                       @AuthenticationPrincipal UserDetails userDetails) {
+        Attachment attachment = findViewableAttachment(id, userDetails);
 
         try {
             Path path = Paths.get(attachment.getFilePath());
@@ -83,22 +90,14 @@ public class AttachmentController {
         }
     }
 
-    // Delete (staff only)
-    @PreAuthorize("hasRole('STAFF')")
-    @PostMapping("/delete/{id}")
-    public String deleteAttachment(@PathVariable Long id) {
+    private Attachment findViewableAttachment(Long id, UserDetails userDetails) {
         Attachment attachment = attachmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Attachment not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Attachment not found"));
 
-        try {
-            // Delete DB record
-            attachmentRepository.delete(attachment);
-
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to delete file: " + attachment.getFileName(), e);
+        User currentUser = userRepository.findByUsername(userDetails.getUsername());
+        if (!attachment.getReply().getTicket().canView(currentUser)) {
+            throw new AccessDeniedException("You cannot open this file.");
         }
-
-        // Redirect back to the reply’s ticket page
-        return "redirect:/replies/ticket/" + attachment.getReply().getTicket().getId();
+        return attachment;
     }
 }

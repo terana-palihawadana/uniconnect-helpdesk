@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -43,11 +44,13 @@ public class ReplyController {
     // Staff View Thread
     @GetMapping("/replies/ticket/{ticketId}")
     public String viewTicketThread(@PathVariable Long ticketId,
+                                   @AuthenticationPrincipal UserDetails userDetails,
                                    Model model,
                                    RedirectAttributes redirectAttributes) {
         try {
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+            requireAccess(ticket, userRepository.findByUsername(userDetails.getUsername()));
 
             List<Object> timeline = buildTimeline(ticket);
 
@@ -56,6 +59,8 @@ public class ReplyController {
             model.addAttribute("newReply", new Reply());
 
             return "ticket-replies"; // staff template
+        } catch (AccessDeniedException e) {
+            throw e;
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/tickets/my-assigned-tickets";
@@ -104,6 +109,7 @@ public class ReplyController {
             User currentUser = userRepository.findByUsername(userDetails.getUsername());
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+            requireAccess(ticket, currentUser);
 
             replyService.createReply(content, subject, ticket, currentUser, files);
 
@@ -116,6 +122,8 @@ public class ReplyController {
                 return "redirect:/replies/ticket/" + ticketId;
             }
 
+        } catch (AccessDeniedException e) {
+            throw e;
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Failed to add reply: " + e.getMessage());
             return "redirect:/student/replies/ticket/" + ticketId;
@@ -163,6 +171,13 @@ public class ReplyController {
         return (ticketId != null)
                 ? "redirect:/replies/ticket/" + ticketId
                 : "redirect:/tickets/my-assigned-tickets";
+    }
+
+    // Helper : students can only reach their own tickets
+    private void requireAccess(Ticket ticket, User currentUser) {
+        if (!ticket.canView(currentUser)) {
+            throw new AccessDeniedException("You cannot access this ticket.");
+        }
     }
 
     // Helper : Build Timeline

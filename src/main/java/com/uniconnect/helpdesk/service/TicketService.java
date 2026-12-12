@@ -42,7 +42,14 @@ public class TicketService {
     // Define upload directory
     private static final String UPLOAD_DIR = "uploads/";
 
-    public Ticket createTicket(Ticket ticket, User user, MultipartFile file) throws IOException {
+    public Ticket createTicket(Ticket submitted, User user, MultipartFile file) throws IOException {
+        // Copy only the form fields, so a request cannot set the id, owner or attachment path
+        Ticket ticket = new Ticket();
+        ticket.setTitle(submitted.getTitle());
+        ticket.setDescription(submitted.getDescription());
+        ticket.setCategory(submitted.getCategory());
+        ticket.setPriority(submitted.getPriority());
+
         String ticketId = "TKT-" + System.currentTimeMillis() + "-" +
                 UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         ticket.setTicketId(ticketId);

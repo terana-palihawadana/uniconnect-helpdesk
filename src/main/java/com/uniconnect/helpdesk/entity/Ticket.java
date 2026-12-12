@@ -89,6 +89,18 @@ public class Ticket {
         this.updatedAt = LocalDateTime.now();
     }
 
+    // Permission Helpers
+
+    // Conversation, history and attachments: the submitter, academic staff and admins
+    public boolean canView(User currentUser) {
+        if (currentUser == null) return false;
+        return isSubmittedBy(currentUser) || currentUser.hasRole("ACADEMIC") || currentUser.hasRole("ADMIN");
+    }
+
+    private boolean isSubmittedBy(User currentUser) {
+        return submittedBy != null && submittedBy.getId().equals(currentUser.getId());
+    }
+
     // Enums
     public enum TicketCategory { ACADEMIC, IT_SERVICES, ADMINISTRATION }
     public enum TicketPriority { LOW, MEDIUM, HIGH }

@@ -41,6 +41,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 - Reply editing (within 15 minutes) and deletion (within 1 hour) for assigned staff
 - System notes that record every reply edit and deletion
 - Private internal notes for the assigned staff member
+- Attachments open only for the student who owns the ticket, academic staff, and admins
 - Full ticket history: replies, edits, deletions, assignments, and status changes
 - Ticket assignment with the Strategy Pattern (manual or round-robin), plus automatic assignment of tickets left unclaimed for 24 hours
 - Consultation session booking: students request, academic staff accept or reject
@@ -195,6 +196,8 @@ mvnw.cmd test
 | `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules per role |
 | `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
 | `AdminControllerTest` | Admins creating academic staff accounts |
+| `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history |
+| `TicketServiceTest` | New tickets only accept the fields on the form |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |
 | `UniconnectHelpdeskApplicationTests` | The full application context starts |
 

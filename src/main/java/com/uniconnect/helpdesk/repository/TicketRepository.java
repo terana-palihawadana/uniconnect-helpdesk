@@ -13,6 +13,9 @@ import java.util.List;
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Ticket findByTicketId(String ticketId);
 
+    // Tickets that own an uploaded file
+    List<Ticket> findByAttachmentPath(String attachmentPath);
+
     // Tickets submitted by a specific user
     List<Ticket> findBySubmittedBy(User user);
 

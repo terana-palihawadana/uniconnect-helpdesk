@@ -5,6 +5,7 @@ import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -310,9 +311,15 @@ public class TicketController {
 
     // Ticket History
     @GetMapping("/history/{id}")
-    public String viewTicketHistory(@PathVariable Long id, Model model) {
+    public String viewTicketHistory(@PathVariable Long id,
+                                    @AuthenticationPrincipal UserDetails userDetails,
+                                    Model model) {
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+
+        if (!ticket.canView(userRepository.findByUsername(userDetails.getUsername()))) {
+            throw new AccessDeniedException("You cannot access this ticket.");
+        }
 
         model.addAttribute("ticket", ticket);
         model.addAttribute("history", ticketHistoryService.getHistoryForTicket(ticket));
