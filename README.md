@@ -151,6 +151,26 @@ export DB_PASSWORD=your_password
 
 Uploaded attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git.
 
+### Production settings
+
+Set `SPRING_PROFILES_ACTIVE=prod` to use `application-prod.properties`. It turns off SQL and debug logging, sends session cookies over HTTPS only, and reads its settings from environment variables:
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `DB_URL` | Yes | JDBC URL, e.g. `jdbc:sqlserver://host:1433;databaseName=uniconnect_db;encrypt=true` |
+| `DB_USERNAME`, `DB_PASSWORD` | Yes | Database login |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` | First start | First admin account |
+| `PORT` | No | Server port (default `8080`) |
+
+Build and run the packaged application:
+
+```bash
+./mvnw clean package
+java -jar target/helpdesk-0.0.1-SNAPSHOT.jar
+```
+
+The `uploads/` folder is created in the directory the app is started from. Keep it on permanent storage, or attachments are lost when the app is redeployed.
+
 ## Usage
 
 ### Architecture
@@ -219,7 +239,7 @@ Developed as a 2nd-year Software Engineering group project (2025-Y2-S1-MLB-B6G2-
 
 ## Contributing
 
-1. Branch from `master` for each change.
+1. Branch from `main` for each change.
 2. Match existing project structure and coding patterns.
 3. Keep secrets out of version control; put credentials in `application-local.properties`, never in `application.properties`.
 4. Run the application and the tests before opening a pull request.

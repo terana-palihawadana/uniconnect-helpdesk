@@ -46,13 +46,6 @@ public class AdminController {
 
             List<User> users = userRepository.findAll();
 
-            System.out.println("=== Loading users for admin: " + authentication.getName() + " ===");
-            System.out.println("Total users found: " + users.size());
-            for (User user : users) {
-                System.out.println("- " + user.getUsername() + " (" + user.getRole() + ") - " + user.getEmail());
-            }
-            System.out.println("===========================================");
-
             model.addAttribute("users", users);
             model.addAttribute("currentUser", authentication.getName());
             model.addAttribute("totalUsers", users.size());
@@ -199,9 +192,6 @@ public class AdminController {
 
             // Get all tickets from the repository
             List<Ticket> tickets = ticketRepository.findAll(); // You'll need to inject TicketRepository
-
-            System.out.println("=== Loading tickets for admin: " + authentication.getName() + " ===");
-            System.out.println("Total tickets found: " + tickets.size());
 
             model.addAttribute("tickets", tickets);
             model.addAttribute("currentUser", authentication.getName());
