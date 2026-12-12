@@ -58,7 +58,7 @@
                         <div class="uc-actions">
 
                             <!-- Resolve -->
-                            <th:block th:if="${ticket.status != T(com.uniconnect.helpdesk.entity.Ticket.TicketStatus).RESOLVED}">
+                            <th:block th:if="${ticket.status.name() != 'RESOLVED'}">
                                 <form th:action="@{/academic/tickets/resolve/{id}(id=${ticket.id})}" method="post">
                                     <button type="submit" class="btn btn-sm btn-primary">
                                         <i class="fas fa-check"></i> Resolve
