@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Shared by the public pages (home and role selection) -->
+<header th:fragment="header" class="uc-header">
+    <a class="uc-skip" href="#main">Skip to content</a>
+    <div class="uc-wrap uc-header-row">
+        <a class="uc-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="" width="40" height="40">
+            <span>UniConnect <b>Help Desk</b></span>
+        </a>
+        <button class="uc-menu-btn" type="button" aria-expanded="false" aria-controls="uc-menu">
+            <i class="fas fa-bars" aria-hidden="true"></i> Menu
+        </button>
+        <nav id="uc-menu" class="uc-menu" aria-label="Main">
+            <a th:href="@{/} + '#topics'">What we help with</a>
+            <a th:href="@{/} + '#how'">How it works</a>
+            <a th:href="@{/} + '#sessions'">Sessions</a>
+            <a th:href="@{/} + '#faq'">Questions</a>
+            <span class="uc-menu-actions">
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="uc-btn uc-btn-quiet">Sign in</a>
+                <a sec:authorize="isAnonymous()" th:href="@{/register}" class="uc-btn uc-btn-blue">Create account</a>
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}" class="uc-btn uc-btn-blue">My dashboard</a>
+                <a sec:authorize="hasRole('ACADEMIC')" th:href="@{/academic/dashboard}" class="uc-btn uc-btn-blue">Staff dashboard</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/home}" class="uc-btn uc-btn-blue">Admin dashboard</a>
+            </span>
+        </nav>
+    </div>
+    <script>
+        (function () {
+            var button = document.querySelector('.uc-menu-btn');
+            var menu = document.getElementById('uc-menu');
+            function toggle(open) {
+                menu.classList.toggle('is-open', open);
+                button.setAttribute('aria-expanded', open);
+            }
+            button.addEventListener('click', function () {
+                toggle(button.getAttribute('aria-expanded') !== 'true');
+            });
+            menu.addEventListener('click', function (e) {
+                if (e.target.closest('a')) toggle(false);
+            });
+        })();
+    </script>
+</header>
+
+<footer th:fragment="footer" class="uc-footer">
+    <div class="uc-wrap">
+        <div class="uc-footer-grid">
+            <div class="uc-footer-about">
+                <a class="uc-brand" th:href="@{/}">
+                    <img th:src="@{/images/logo.svg}" alt="" width="40" height="40">
+                    <span>UniConnect <b>Help Desk</b></span>
+                </a>
+                <p>One place for students to ask for help, and for staff to answer.</p>
+                <p><a href="mailto:support@uniconnect.edu"><i class="fas fa-envelope" aria-hidden="true"></i> support@uniconnect.edu</a></p>
+            </div>
+            <nav aria-label="For students">
+                <h2>Students</h2>
+                <a th:href="@{/tickets/submit}">Submit a ticket</a>
+                <a th:href="@{/tickets/tracking}">Track a ticket</a>
+                <a th:href="@{/student/book-sessions}">Book a session</a>
+                <a th:href="@{/student/feedback}">Leave feedback</a>
+            </nav>
+            <nav aria-label="Accounts">
+                <h2>Accounts</h2>
+                <a th:href="@{/register}">Create a student account</a>
+                <a th:href="@{/student/login}">Student sign in</a>
+                <a th:href="@{/academic/login}">Staff sign in</a>
+                <a th:href="@{/admin/login}">Admin sign in</a>
+            </nav>
+            <nav aria-label="Help">
+                <h2>Help</h2>
+                <a th:href="@{/} + '#topics'">What we help with</a>
+                <a th:href="@{/} + '#how'">How it works</a>
+                <a th:href="@{/} + '#faq'">Common questions</a>
+                <a href="https://github.com/terana-palihawadana/uniconnect-helpdesk" target="_blank" rel="noopener">Source code on GitHub</a>
+            </nav>
+        </div>
+        <div class="uc-footer-end">
+            <p>&copy; 2025 UniConnect Help Desk</p>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

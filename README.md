@@ -34,6 +34,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 
 ## Features
 
+- Public landing page that explains the service and links to each portal
 - Separate portals and logins for students, academic staff, and admins
 - Ticket submission with categories, priorities, and file attachments
 - Ticket tracking with status filters and personal notes for students
@@ -216,6 +217,7 @@ mvnw.cmd test
 | `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules per role |
 | `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
 | `AdminControllerTest` | Admins creating academic staff accounts |
+| `LandingPageTest` | Public landing page, and dashboard links for signed-in users |
 | `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history |
 | `TicketServiceTest` | New tickets only accept the fields on the form |
 | `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="UniConnect Helpdesk">
+  <defs>
+    <linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f80ff"/>
+      <stop offset="1" stop-color="#002a80"/>
+    </linearGradient>
+  </defs>
+  <!-- Speech bubble -->
+  <path d="M152 60 H360 A96 96 0 0 1 456 156 V300 A96 96 0 0 1 360 396 H214 L118 462 L132 392 A96 96 0 0 1 56 300 V156 A96 96 0 0 1 152 60 Z" fill="url(#a-bg)"/>
+  <!-- Graduation cap -->
+  <path d="M256 128 L398 190 L256 252 L114 190 Z" fill="#ffffff"/>
+  <path d="M174 222 V286 C174 286 204 318 256 318 C308 318 338 286 338 286 V222 L256 258 Z" fill="#ffffff" opacity="0.92"/>
+  <!-- Tassel -->
+  <path d="M398 190 V268" stroke="#ffc107" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="398" cy="278" r="14" fill="#ffc107"/>
+</svg>

@@ -20,7 +20,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         // Public access
-                        .requestMatchers("/", "/login", "/student/login", "/academic/login", "/admin/login",
+                        .requestMatchers("/", "/home", "/login", "/student/login", "/academic/login", "/admin/login",
                                 "/register", "/register**", "/css/**", "/js/**", "/images/**", "/error").permitAll()
 
                         // Role-based access

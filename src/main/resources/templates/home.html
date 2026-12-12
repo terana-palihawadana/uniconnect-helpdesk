@@ -1,41 +1,242 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UniConnect Help Desk - Home</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>UniConnect Help Desk - Student support</title>
+    <meta name="description" content="Send a support ticket, talk to university staff in one conversation, book a consultation session, and follow your request until it is resolved.">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
-<body>
-<div class="container">
-    <header>
-        <h1>UniConnect Help Desk</h1>
-        <p>Developed by SE2030 Group 2025-Y2-S1-MLB-B6G2-10</p>
-    </header>
+<body class="uc-page">
+<header th:replace="~{fragments/site :: header}"></header>
 
-    <div class="actions">
-        <h2>Quick Actions</h2>
-        <div class="action-buttons">
-            <a href="/tickets/submit" class="action-btn">Submit a Ticket</a>
-            <a href="/tickets/my-tickets" class="action-btn">View My Tickets</a>
+<main id="main">
+    <!-- Hero -->
+    <section class="uc-hero">
+        <div class="uc-wrap uc-hero-grid">
+            <div>
+                <h1>Ask for help once. See it through to the answer.</h1>
+                <p class="uc-hero-lead">Send a ticket about your course, your account or your paperwork. University staff reply in one conversation, and you can check its progress at any time.</p>
+                <div class="uc-hero-actions" sec:authorize="isAnonymous()">
+                    <a th:href="@{/register}" class="uc-btn uc-btn-amber">Create a student account</a>
+                    <a th:href="@{/login}" class="uc-btn uc-btn-line">Sign in</a>
+                </div>
+                <div class="uc-hero-actions" sec:authorize="isAuthenticated()">
+                    <a sec:authorize="hasRole('STUDENT')" th:href="@{/tickets/submit}" class="uc-btn uc-btn-amber">Submit a ticket</a>
+                    <a sec:authorize="hasRole('STUDENT')" th:href="@{/tickets/my-tickets}" class="uc-btn uc-btn-line">View my tickets</a>
+                    <a sec:authorize="hasRole('ACADEMIC')" th:href="@{/academic/dashboard}" class="uc-btn uc-btn-amber">Open the staff dashboard</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/home}" class="uc-btn uc-btn-amber">Open the admin dashboard</a>
+                </div>
+                <p class="uc-hero-note" sec:authorize="isAnonymous()">Academic staff: <a th:href="@{/academic/login}">sign in here</a>.</p>
+            </div>
+
+            <figure class="uc-ticket">
+                <div class="uc-ticket-card">
+                    <div class="uc-ticket-top">
+                        <p class="uc-ticket-title">Can't connect to Wi-Fi in the library</p>
+                        <p class="uc-ticket-meta">IT Services, medium priority</p>
+                        <ol class="uc-track">
+                            <li class="is-done">Open</li>
+                            <li class="is-now">In progress</li>
+                            <li>Resolved</li>
+                        </ol>
+                    </div>
+                    <div class="uc-thread">
+                        <div class="uc-msg uc-msg-me">
+                            <b>You</b>
+                            <p>My laptop finds the network but rejects my password. My phone works fine.</p>
+                            <span class="uc-file"><i class="fas fa-paperclip" aria-hidden="true"></i> wifi-error.png</span>
+                        </div>
+                        <div class="uc-msg">
+                            <b>Support staff</b>
+                            <p>Thanks for the screenshot. Your laptop has an old password saved. Remove the network, then join it again.</p>
+                        </div>
+                        <div class="uc-msg uc-msg-me">
+                            <b>You</b>
+                            <p>That worked, thank you!</p>
+                        </div>
+                    </div>
+                </div>
+                <figcaption>Example ticket</figcaption>
+            </figure>
         </div>
-    </div>
+    </section>
 
-    <div style="margin: 30px 0;">
-        <h2>Team Members:</h2>
-        <ul>
-            <li>Palihawadana T. S. (IT24101603)</li>
-            <li>Kavindi P. P. (IT24101611)</li>
-            <li>Ratnayake D. D. S. N. (IT24101577)</li>
-            <li>Amarapathi A. M. P. D (IT24103045)</li>
-            <li>Perera M. U. E (IT24101266)</li>
-            <li>Uddeepana K. B. T (IT24102488)</li>
+    <!-- Quick tasks -->
+    <nav class="uc-tasks" aria-label="Quick tasks">
+        <ul class="uc-wrap">
+            <li><a th:href="@{/tickets/submit}"><i class="fas fa-pen-to-square" aria-hidden="true"></i><strong>Submit a ticket</strong><span>Report a problem or ask a question</span></a></li>
+            <li><a th:href="@{/tickets/tracking}"><i class="fas fa-list-check" aria-hidden="true"></i><strong>Track a ticket</strong><span>See its status and your notes</span></a></li>
+            <li><a th:href="@{/student/book-sessions}"><i class="fas fa-calendar-check" aria-hidden="true"></i><strong>Book a session</strong><span>Meet a member of academic staff</span></a></li>
+            <li><a th:href="@{/student/feedback}"><i class="fas fa-star" aria-hidden="true"></i><strong>Leave feedback</strong><span>Rate the help you received</span></a></li>
         </ul>
-    </div>
+    </nav>
 
-    <footer>
-        <p>&copy; 2025 UniConnect Help Desk | Sri Lanka Institute of Information Technology</p>
-    </footer>
-</div>
+    <!-- Topics -->
+    <section id="topics" class="uc-section">
+        <div class="uc-wrap">
+            <h2>What we help with</h2>
+            <p class="uc-intro">Choose one of three categories when you send a ticket. If you're not sure, pick the closest one and explain the problem in your own words.</p>
+            <div class="uc-topics">
+                <div class="uc-topic">
+                    <i class="fas fa-book-open" aria-hidden="true"></i>
+                    <h3>Academic</h3>
+                    <div>
+                        <p>Questions about your modules, coursework and exams.</p>
+                        <ul><li>Module content</li><li>Assignment deadlines</li><li>Exam timetable</li><li>Marks and results</li></ul>
+                    </div>
+                </div>
+                <div class="uc-topic">
+                    <i class="fas fa-laptop" aria-hidden="true"></i>
+                    <h3>IT Services</h3>
+                    <div>
+                        <p>Trouble with the technology you use to study.</p>
+                        <ul><li>Campus Wi-Fi</li><li>Student email</li><li>Learning portal access</li><li>Lab computers</li></ul>
+                    </div>
+                </div>
+                <div class="uc-topic">
+                    <i class="fas fa-file-lines" aria-hidden="true"></i>
+                    <h3>Administration</h3>
+                    <div>
+                        <p>Your student records, documents and payments.</p>
+                        <ul><li>Enrolment</li><li>Student ID cards</li><li>Letters and transcripts</li><li>Course fees</li></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="uc-section uc-tinted">
+        <div class="uc-wrap">
+            <h2>What happens to your ticket</h2>
+            <p class="uc-intro">Every ticket shows its current status, so you can see where it stands without having to ask.</p>
+            <ol class="uc-steps">
+                <li>
+                    <span class="uc-status">Open</span>
+                    <h3>You send it</h3>
+                    <p>Give it a title, category and priority, describe the problem, and attach a screenshot or document.</p>
+                </li>
+                <li>
+                    <span class="uc-status uc-status-progress">In progress</span>
+                    <h3>Staff pick it up</h3>
+                    <p>A staff member claims your ticket. If nobody has after 24 hours, it's assigned automatically.</p>
+                </li>
+                <li>
+                    <span class="uc-status uc-status-progress">In progress</span>
+                    <h3>You talk it through</h3>
+                    <p>Reply to each other and share files in one conversation that stays with the ticket.</p>
+                </li>
+                <li>
+                    <span class="uc-status uc-status-done">Resolved</span>
+                    <h3>It's sorted</h3>
+                    <p>Staff mark the ticket as resolved. You can then rate it out of five stars and leave a comment.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- Sessions -->
+    <section id="sessions" class="uc-section">
+        <div class="uc-wrap uc-split">
+            <div>
+                <h2>Some things are easier to talk through</h2>
+                <p>Choose a member of academic staff and tell them what you'd like to discuss. When they accept, they set a time and it appears in your bookings.</p>
+                <a th:href="@{/student/book-sessions}" class="uc-btn uc-btn-blue">Book a session</a>
+            </div>
+            <figure class="uc-booking">
+                <table>
+                    <thead><tr><th scope="col">Topic</th><th scope="col">Time</th><th scope="col">Status</th></tr></thead>
+                    <tbody>
+                    <tr><td>Final project idea</td><td>Tue 10:30</td><td><span class="uc-status uc-status-done">Accepted</span></td></tr>
+                    <tr><td>Help with recursion</td><td>Not set yet</td><td><span class="uc-status uc-status-progress">Pending</span></td></tr>
+                    </tbody>
+                </table>
+                <figcaption>Example bookings</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- Details -->
+    <section class="uc-section uc-joined">
+        <div class="uc-wrap">
+            <h2>Everything stays with the ticket</h2>
+            <p class="uc-intro">No searching through old emails to find what was said.</p>
+            <dl class="uc-details">
+                <div><dt>Attachments</dt><dd>Add images, PDFs and Word documents of up to 5MB each.</dd></div>
+                <div><dt>Personal notes</dt><dd>Keep your own reminders on a ticket, then search them to find it again.</dd></div>
+                <div><dt>Full history</dt><dd>Each ticket records when it was created, updated and replied to.</dd></div>
+                <div><dt>Priorities</dt><dd>Mark a ticket low, medium or high so staff can see what's pressing.</dd></div>
+                <div><dt>Visible edits</dt><dd>When a reply is edited or deleted, the conversation says so.</dd></div>
+                <div><dt>Private from other students</dt><dd>They can't open your tickets, conversations or files.</dd></div>
+            </dl>
+        </div>
+    </section>
+
+    <!-- Portals -->
+    <section id="portals" class="uc-section uc-tinted">
+        <div class="uc-wrap">
+            <h2>Find your way in</h2>
+            <p class="uc-intro">Each role has its own sign-in page and dashboard.</p>
+            <div class="uc-portals">
+                <div class="uc-portal uc-portal-main">
+                    <h3>Students</h3>
+                    <p>Submit and track tickets, talk to staff, book sessions and leave feedback. Sign up with your student ID and university email.</p>
+                    <div class="uc-portal-actions">
+                        <a th:href="@{/register}" class="uc-btn uc-btn-amber">Create account</a>
+                        <a th:href="@{/student/login}" class="uc-btn uc-btn-line">Student sign in</a>
+                    </div>
+                </div>
+                <div class="uc-portal">
+                    <h3>Academic staff</h3>
+                    <p>Claim tickets, reply to students, keep internal notes and manage session requests.</p>
+                    <div class="uc-portal-actions"><a th:href="@{/academic/login}" class="uc-btn uc-btn-quiet">Staff sign in</a></div>
+                </div>
+                <div class="uc-portal">
+                    <h3>Administrators</h3>
+                    <p>Manage accounts and roles, oversee every ticket and review student feedback.</p>
+                    <div class="uc-portal-actions"><a th:href="@{/admin/login}" class="uc-btn uc-btn-quiet">Admin sign in</a></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Questions -->
+    <section id="faq" class="uc-section">
+        <div class="uc-wrap uc-faq-grid">
+            <div>
+                <h2>Common questions</h2>
+                <p class="uc-intro">Can't find your answer? Email <a class="uc-text-link" href="mailto:support@uniconnect.edu">support@uniconnect.edu</a>.</p>
+            </div>
+            <div class="uc-faq">
+                <details open>
+                    <summary>How soon will someone pick up my ticket?</summary>
+                    <p>Staff can claim a ticket as soon as you send it. If it's still unclaimed after 24 hours, the system assigns it to a staff member for you.</p>
+                </details>
+                <details>
+                    <summary>Who can read my tickets?</summary>
+                    <p>You, academic staff and administrators. Other students can't see your tickets, conversations or attachments.</p>
+                </details>
+                <details>
+                    <summary>Can I change a ticket after sending it?</summary>
+                    <p>Yes. Open it from My Tickets to edit its details, replace the attachment or delete it.</p>
+                </details>
+                <details>
+                    <summary>Which files can I attach?</summary>
+                    <p>Images (JPG, PNG, GIF, WebP and BMP), PDFs and Word documents, up to 5MB per file.</p>
+                </details>
+                <details>
+                    <summary>I'm a member of staff. How do I get an account?</summary>
+                    <p>Ask an administrator to create one for you. Only students can sign up on this site.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/site :: footer}"></footer>
 </body>
 </html>

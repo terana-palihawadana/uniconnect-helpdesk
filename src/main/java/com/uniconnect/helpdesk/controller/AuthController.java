@@ -6,9 +6,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AuthController {
 
+    // Public landing page
     @GetMapping("/")
-    public String redirectToLogin() {
-        return "redirect:/login";
+    public String landingPage() {
+        return "home";
     }
 
     // Main role selection page
@@ -56,6 +57,6 @@ public class AuthController {
     // Legacy home redirect
     @GetMapping("/home")
     public String home() {
-        return "redirect:/login";
+        return "redirect:/";
     }
 }
