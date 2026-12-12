@@ -26,6 +26,10 @@
         <!-- Card Body -->
         <div class="card-body">
             <!-- Error Message -->
+            <div th:if="${param.wrongPortal}" class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> This account does not have access to the Admin Portal.
+                Please <a th:href="@{/login}">select the correct portal</a>.
+            </div>
             <div th:if="${param.error}" class="alert alert-danger">
                 <i class="fas fa-exclamation-triangle"></i> Invalid admin credentials.
             </div>
@@ -35,7 +39,7 @@
                 <i class="fas fa-sign-in-alt"></i> Administrator Login
             </h5>
             <form th:action="@{/login}" method="post">
-                <input type="hidden" name="role" value="ADMIN">
+                <input type="hidden" name="portal" value="ADMIN">
 
                 <div class="mb-3">
                     <label for="admin-username" class="form-label">

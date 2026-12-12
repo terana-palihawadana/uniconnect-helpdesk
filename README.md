@@ -35,7 +35,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 ## Features
 
 - Public landing page that explains the service and links to each portal
-- Separate portals and logins for students, staff, and admins
+- Separate portals for students, staff, and admins; each sign-in page only accepts its own accounts
 - Tickets go to the right team by category: support staff or academic staff
 - Ticket submission with categories, priorities, and file attachments
 - Ticket tracking with status filters and personal notes for students
@@ -220,6 +220,7 @@ mvnw.cmd test
 |------------|--------|
 | `AssignmentStrategyTest` | Strategy Pattern context, round-robin rotation, manual assignment |
 | `AssignmentServiceTest` | Tickets only go to the right team, and return to the queue when someone leaves |
+| `PortalLoginTest` | Each sign-in page only accepts accounts with the matching role |
 | `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules, and locking once read |
 | `ReplyServiceTest` | A student reply reopens a resolved ticket |
 | `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
