@@ -198,6 +198,7 @@ mvnw.cmd test
 | `AdminControllerTest` | Admins creating academic staff accounts |
 | `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history |
 | `TicketServiceTest` | New tickets only accept the fields on the form |
+| `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |
 | `UniconnectHelpdeskApplicationTests` | The full application context starts |
 

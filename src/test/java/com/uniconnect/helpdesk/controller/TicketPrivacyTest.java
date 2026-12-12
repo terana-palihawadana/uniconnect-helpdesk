@@ -27,13 +27,15 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest({AttachmentController.class, FileController.class, ReplyController.class, TicketController.class})
 @Import(SecurityConfig.class)
@@ -125,6 +127,39 @@ class TicketPrivacyTest {
         mvc.perform(get("/replies/ticket/10").with(as("assigned", "ACADEMIC"))).andExpect(status().isOk());
         mvc.perform(get("/replies/ticket/10").with(as("colleague", "ACADEMIC"))).andExpect(status().isOk());
         mvc.perform(get("/tickets/history/10").with(as("colleague", "ACADEMIC"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void filesThatAreNotImagesOrPdfsAreDownloadedInsteadOfOpened() throws Exception {
+        Attachment page = new Attachment();
+        page.setFileName("page.html");
+        page.setFilePath(Files.writeString(dir.resolve("page.html"), "<script></script>").toString());
+        Reply reply = new Reply();
+        reply.setTicket(ticket);
+        page.setReply(reply);
+        when(attachmentRepository.findById(21L)).thenReturn(Optional.of(page));
+
+        mvc.perform(get("/attachments/reply/21").with(as("owner", "STUDENT")))
+                .andExpect(header().string("Content-Disposition", startsWith("attachment")))
+                .andExpect(content().contentType("application/octet-stream"));
+        mvc.perform(get("/attachments/reply/20").with(as("owner", "STUDENT")))
+                .andExpect(header().string("Content-Disposition", startsWith("inline")))
+                .andExpect(content().contentType("application/pdf"));
+    }
+
+    @Test
+    void rejectedFileShowsTheReasonOnTheRightPage() throws Exception {
+        when(replyService.createReply(any(), any(), any(), any(), any()))
+                .thenThrow(new IllegalArgumentException("Invalid file type"));
+        mvc.perform(post("/replies/ticket/10/add").param("content", "hi").with(csrf()).with(as("assigned", "ACADEMIC")))
+                .andExpect(redirectedUrl("/replies/ticket/10"));
+        mvc.perform(post("/replies/ticket/10/add").param("content", "hi").with(csrf()).with(as("owner", "STUDENT")))
+                .andExpect(redirectedUrl("/student/replies/ticket/10"));
+
+        mvc.perform(get("/replies/ticket/10").flashAttr("error", "Invalid file type").with(as("assigned", "ACADEMIC")))
+                .andExpect(content().string(containsString("Invalid file type")));
+        mvc.perform(get("/student/replies/ticket/10").flashAttr("error", "Invalid file type").with(as("owner", "STUDENT")))
+                .andExpect(content().string(containsString("Invalid file type")));
     }
 
     @Test

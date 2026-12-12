@@ -4,9 +4,11 @@ import com.uniconnect.helpdesk.entity.Attachment;
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.AttachmentRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.FileUploads;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,9 +20,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
 import java.net.MalformedURLException;
-import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -48,21 +49,19 @@ public class AttachmentController {
                 throw new RuntimeException("File not found or not readable: " + attachment.getFileName());
             }
 
-            String contentType = Files.probeContentType(path);
-            if (contentType == null) {
-                contentType = "application/octet-stream";
-            }
+            String fileName = attachment.getFileName();
+            ContentDisposition.Builder disposition = FileUploads.canOpenInBrowser(fileName)
+                    ? ContentDisposition.inline()
+                    : ContentDisposition.attachment();
 
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "inline; filename=\"" + attachment.getFileName() + "\"")
-                    .contentType(MediaType.parseMediaType(contentType))
+                            disposition.filename(fileName, StandardCharsets.UTF_8).build().toString())
+                    .contentType(MediaType.parseMediaType(FileUploads.contentType(fileName)))
                     .body(resource);
 
         } catch (MalformedURLException e) {
             throw new RuntimeException("Error while reading file: " + attachment.getFileName(), e);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not determine file type: " + attachment.getFileName(), e);
         }
     }
 
@@ -82,7 +81,8 @@ public class AttachmentController {
 
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "attachment; filename=\"" + attachment.getFileName() + "\"")
+                            ContentDisposition.attachment()
+                                    .filename(attachment.getFileName(), StandardCharsets.UTF_8).build().toString())
                     .body(resource);
 
         } catch (MalformedURLException e) {

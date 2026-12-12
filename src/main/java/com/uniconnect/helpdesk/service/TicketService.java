@@ -59,7 +59,7 @@ public class TicketService {
         ticket.setStatus(Ticket.TicketStatus.OPEN);
 
         if (file != null && !file.isEmpty()) {
-            String fileName = handleFileUpload(file);
+            String fileName = FileUploads.store(file, Paths.get(UPLOAD_DIR), "attachment_");
             ticket.setAttachmentPath(fileName);
         }
 
@@ -81,6 +81,8 @@ public class TicketService {
         existingTicket.setUpdatedAt(LocalDateTime.now());
 
         if (file != null && !file.isEmpty()) {
+            // Store the new file first, so a rejected upload keeps the old one
+            String fileName = FileUploads.store(file, Paths.get(UPLOAD_DIR), "attachment_");
             if (existingTicket.getAttachmentPath() != null && !existingTicket.getAttachmentPath().isEmpty()) {
                 try {
                     Path oldFilePath = Paths.get(UPLOAD_DIR).resolve(existingTicket.getAttachmentPath());
@@ -89,7 +91,6 @@ public class TicketService {
                     System.err.println("Failed to delete old file: " + e.getMessage());
                 }
             }
-            String fileName = handleFileUpload(file);
             existingTicket.setAttachmentPath(fileName);
         }
 
@@ -109,36 +110,6 @@ public class TicketService {
         }
 
         return ticket;
-    }
-
-    private String handleFileUpload(MultipartFile file) throws IOException {
-        Path uploadPath = Paths.get(UPLOAD_DIR);
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
-        }
-
-        if (file.getSize() > 5 * 1024 * 1024) {
-            throw new RuntimeException("File size exceeds 5MB limit");
-        }
-
-        String contentType = file.getContentType();
-        if (contentType == null ||
-                (!contentType.startsWith("image/") &&
-                        !contentType.equals("application/pdf") &&
-                        !contentType.equals("application/msword") &&
-                        !contentType.equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) {
-            throw new RuntimeException("Invalid file type. Only images, PDFs, and Word documents are allowed");
-        }
-
-        String originalFileName = file.getOriginalFilename();
-        String fileExtension = originalFileName != null ?
-                originalFileName.substring(originalFileName.lastIndexOf(".")) : "";
-        String fileName = "attachment_" + System.currentTimeMillis() + fileExtension;
-
-        Path filePath = uploadPath.resolve(fileName);
-        Files.copy(file.getInputStream(), filePath);
-
-        return fileName;
     }
 
     public void deleteTicket(Long ticketId, User user) {

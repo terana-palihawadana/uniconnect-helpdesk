@@ -4,6 +4,7 @@ import com.uniconnect.helpdesk.entity.*;
 import com.uniconnect.helpdesk.repository.ReplyRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -35,6 +36,13 @@ public class ReplyService {
                              Ticket ticket,
                              User user,
                              MultipartFile[] files) throws IOException {
+
+        // Check every file before anything is saved
+        if (files != null) {
+            for (MultipartFile file : files) {
+                if (file != null && !file.isEmpty()) FileUploads.validate(file);
+            }
+        }
 
         Reply reply = new Reply();
         reply.setTicket(ticket);
@@ -151,24 +159,15 @@ public class ReplyService {
     // Helpers
     private Reply addAttachments(Reply reply, MultipartFile[] files) throws IOException {
         Path uploadPath = Paths.get(UPLOAD_DIR);
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
-        }
 
         for (MultipartFile file : files) {
             if (file != null && !file.isEmpty()) {
-                String originalName = file.getOriginalFilename();
-                String extension = (originalName != null && originalName.contains("."))
-                        ? originalName.substring(originalName.lastIndexOf("."))
-                        : "";
-                String uniqueName = "reply_" + System.currentTimeMillis() + extension;
-
-                Path filePath = uploadPath.resolve(uniqueName);
-                Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+                String originalName = StringUtils.getFilename(StringUtils.cleanPath(file.getOriginalFilename()));
+                Path filePath = uploadPath.resolve(FileUploads.store(file, uploadPath, "reply_"));
 
                 Attachment attachment = new Attachment();
                 attachment.setFileName(originalName);
-                attachment.setFileType(file.getContentType());
+                attachment.setFileType(FileUploads.contentType(originalName));
                 attachment.setFileSize(file.getSize());
                 attachment.setFilePath(filePath.toString());
                 attachment.setReply(reply);

@@ -156,6 +156,9 @@
             <h6 class="mb-0"><i class="fas fa-reply"></i> Add Reply</h6>
         </div>
         <div class="card-body">
+            <div th:if="${error}" class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+            </div>
             <form th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
                 <!-- Subject field -->
                 <input type="text" class="form-control mb-2" name="subject"
@@ -164,7 +167,9 @@
                 <textarea class="form-control mb-2" name="content" rows="15"
                           placeholder="Type your reply here..." required></textarea>
                 <!-- Attachments -->
-                <input type="file" name="files" multiple class="form-control mb-2">
+                <input type="file" name="files" multiple class="form-control mb-1"
+                       accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx">
+                <div class="form-text mb-2">Up to 5MB per file. Allowed types: images, PDF, Word documents</div>
                 <div class="text-end">
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-paper-plane"></i> Send Reply

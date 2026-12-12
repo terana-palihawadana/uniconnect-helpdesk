@@ -105,8 +105,10 @@ public class ReplyController {
                            @RequestParam(required = false) MultipartFile[] files,
                            @AuthenticationPrincipal UserDetails userDetails,
                            RedirectAttributes redirectAttributes) {
+        User currentUser = userRepository.findByUsername(userDetails.getUsername());
+        // Students and staff have separate conversation pages
+        String conversationPage = (currentUser.hasRole("STUDENT") ? "redirect:/student/replies/ticket/" : "redirect:/replies/ticket/") + ticketId;
         try {
-            User currentUser = userRepository.findByUsername(userDetails.getUsername());
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
             requireAccess(ticket, currentUser);
@@ -114,19 +116,13 @@ public class ReplyController {
             replyService.createReply(content, subject, ticket, currentUser, files);
 
             redirectAttributes.addFlashAttribute("success", "Reply added successfully!");
-
-            // Redirect based on role (student vs staff)
-            if (ticket.getSubmittedBy().getId().equals(currentUser.getId())) {
-                return "redirect:/student/replies/ticket/" + ticketId;
-            } else {
-                return "redirect:/replies/ticket/" + ticketId;
-            }
+            return conversationPage;
 
         } catch (AccessDeniedException e) {
             throw e;
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Failed to add reply: " + e.getMessage());
-            return "redirect:/student/replies/ticket/" + ticketId;
+            return conversationPage;
         }
     }
 
