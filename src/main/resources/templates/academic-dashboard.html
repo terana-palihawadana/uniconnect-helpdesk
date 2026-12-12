@@ -66,25 +66,25 @@
                     <label class="form-label fw-bold text-muted">Status</label>
                     <select class="form-select" name="status">
                         <option value="">All Status</option>
-                        <option value="OPEN">Open</option>
-                        <option value="IN_PROGRESS">In Progress</option>
-                        <option value="RESOLVED">Resolved</option>
+                        <option value="OPEN" th:selected="${param.status?.toString() == 'OPEN'}">Open</option>
+                        <option value="IN_PROGRESS" th:selected="${param.status?.toString() == 'IN_PROGRESS'}">In Progress</option>
+                        <option value="RESOLVED" th:selected="${param.status?.toString() == 'RESOLVED'}">Resolved</option>
                     </select>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label fw-bold text-muted">Category</label>
                     <select class="form-select" name="category">
                         <option value="">All Categories</option>
-                        <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"></option>
+                        <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}" th:selected="${param.category?.toString() == c.name()}"></option>
                     </select>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label fw-bold text-muted">Priority</label>
                     <select class="form-select" name="priority">
                         <option value="">All Priorities</option>
-                        <option value="LOW">Low</option>
-                        <option value="MEDIUM">Medium</option>
-                        <option value="HIGH">High</option>
+                        <option value="LOW" th:selected="${param.priority?.toString() == 'LOW'}">Low</option>
+                        <option value="MEDIUM" th:selected="${param.priority?.toString() == 'MEDIUM'}">Medium</option>
+                        <option value="HIGH" th:selected="${param.priority?.toString() == 'HIGH'}">High</option>
                     </select>
                 </div>
                 <div class="col-12 text-end">
