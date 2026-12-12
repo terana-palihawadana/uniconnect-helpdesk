@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Academic Dashboard - UniConnect Help Desk</title>
+    <title>Ticket Queue - UniConnect Help Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <th:block th:replace="~{fragments/app :: theme}"></th:block>
@@ -14,6 +14,9 @@
 
 
 <div class="container mt-4">
+
+    <div th:if="${success}" class="alert alert-success" role="alert" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
 
     <!-- Stats Section -->
     <div class="row mb-4 text-center">
@@ -72,9 +75,7 @@
                     <label class="form-label fw-bold text-muted">Category</label>
                     <select class="form-select" name="category">
                         <option value="">All Categories</option>
-                        <option value="ACADEMIC">Academic</option>
-                        <option value="ADMINISTRATION">Administration</option>
-                        <option value="IT_SERVICES">IT Services</option>
+                        <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"></option>
                     </select>
                 </div>
                 <div class="col-md-4">
@@ -101,7 +102,7 @@
     <!-- Tickets Table -->
     <div class="card shadow-sm border-0">
         <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> All Tickets</h5>
+            <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> Ticket Queue</h5>
         </div>
         <div class="card-body">
             <table class="table table-hover align-middle"
@@ -133,12 +134,12 @@
                     <td th:text="${ticket.assignedTo != null ? ticket.assignedTo.username : 'Unassigned'}"></td>
                     <td><div class="uc-actions">
 
-                        <!-- Assign -->
+                        <!-- Claim -->
                         <form th:if="${ticket.assignedTo == null}"
                               th:action="@{'/academic/tickets/assign/' + ${ticket.id}}"
                               method="post" >
                             <button type="submit" class="btn btn-sm btn-primary">
-                                <i class="fas fa-user-plus"></i> Assign
+                                <i class="fas fa-user-plus"></i> Claim
                             </button>
                         </form>
 

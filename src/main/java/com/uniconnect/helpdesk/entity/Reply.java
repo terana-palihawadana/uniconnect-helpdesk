@@ -64,26 +64,22 @@ public class Reply {
     }
 
     // Permission Helpers
+    // People can only change their own words, and only until the other person has read them
     public boolean canEdit(User currentUser) {
-        if (currentUser == null || user == null || ticket == null) return false;
-
-        boolean isReplyOwner = user.getId().equals(currentUser.getId());
-        boolean isAssignedStaff = ticket.getAssignedTo() != null &&
-                ticket.getAssignedTo().getId().equals(currentUser.getId());
-        boolean isAdmin = currentUser.hasRole("ADMIN");
-        boolean within15Mins = createdAt.plusMinutes(15).isAfter(LocalDateTime.now());
-
-        return (isReplyOwner && within15Mins) || (isAssignedStaff && within15Mins) || isAdmin;
+        return isAuthor(currentUser) && !viewed && createdAt.plusMinutes(15).isAfter(LocalDateTime.now());
     }
 
+    // The assigned staff member can take back an unread reply; admins can remove any recent reply
     public boolean canDelete(User currentUser) {
-        if (currentUser == null || user == null || ticket == null) return false;
+        if (currentUser == null || ticket == null) return false;
 
-        boolean isAssignedStaff = ticket.getAssignedTo() != null &&
-                ticket.getAssignedTo().getId().equals(currentUser.getId());
-        boolean isAdmin = currentUser.hasRole("ADMIN");
+        boolean ownUnreadReply = isAuthor(currentUser) && ticket.isAssignedTo(currentUser) && !viewed;
         boolean withinOneHour = createdAt.plusHours(1).isAfter(LocalDateTime.now());
 
-        return (isAssignedStaff || isAdmin) && withinOneHour;
+        return (ownUnreadReply || currentUser.hasRole("ADMIN")) && withinOneHour;
+    }
+
+    private boolean isAuthor(User currentUser) {
+        return currentUser != null && user != null && user.getId().equals(currentUser.getId());
     }
 }

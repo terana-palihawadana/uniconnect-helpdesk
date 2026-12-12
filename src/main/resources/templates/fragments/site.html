@@ -17,14 +17,14 @@
             <span class="uc-menu-links">
                 <a th:href="@{/} + '#topics'">What we help with</a>
                 <a th:href="@{/} + '#how'">How it works</a>
-                <a th:href="@{/} + '#sessions'">Sessions</a>
+                <a th:href="@{/} + '#sessions'">Consultations</a>
                 <a th:href="@{/} + '#faq'">Questions</a>
             </span>
             <span class="uc-menu-actions">
                 <a sec:authorize="isAnonymous()" th:href="@{/login}" class="uc-btn uc-btn-quiet">Sign in</a>
                 <a sec:authorize="isAnonymous()" th:href="@{/register}" class="uc-btn uc-btn-blue">Create account</a>
                 <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}" class="uc-btn uc-btn-blue">My dashboard</a>
-                <a sec:authorize="hasRole('ACADEMIC')" th:href="@{/academic/dashboard}" class="uc-btn uc-btn-blue">Staff dashboard</a>
+                <a sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')" th:href="@{/academic/dashboard}" class="uc-btn uc-btn-blue">Staff dashboard</a>
                 <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/home}" class="uc-btn uc-btn-blue">Admin dashboard</a>
             </span>
         </nav>
@@ -47,7 +47,7 @@
                 <h2>Students</h2>
                 <a th:href="@{/tickets/submit}">Submit a ticket</a>
                 <a th:href="@{/tickets/tracking}">Track a ticket</a>
-                <a th:href="@{/student/book-sessions}">Book a session</a>
+                <a th:href="@{/student/book-sessions}">Book a consultation</a>
                 <a th:href="@{/student/feedback}">Leave feedback</a>
             </nav>
             <nav aria-label="Accounts">

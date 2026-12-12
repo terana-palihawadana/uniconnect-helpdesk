@@ -25,12 +25,14 @@ public class SecurityConfig {
 
                         // Role-based access
                         .requestMatchers("/student/**").hasRole("STUDENT")
-                        .requestMatchers("/academic/**").hasRole("ACADEMIC")
+                        // Consultations are with lecturers only; the rest is shared by all staff
+                        .requestMatchers("/academic/sessions/**").hasRole("ACADEMIC")
+                        .requestMatchers("/academic/**").hasAnyRole("ACADEMIC", "SUPPORT")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
                         // Tickets & Replies (must be logged in)
                         .requestMatchers("/tickets/**").authenticated()
-                        .requestMatchers("/replies/**").hasAnyRole("STUDENT", "ACADEMIC", "ADMIN")
+                        .requestMatchers("/replies/**").hasAnyRole("STUDENT", "ACADEMIC", "SUPPORT", "ADMIN")
 
                         .anyRequest().authenticated()
                 )
@@ -44,7 +46,7 @@ public class SecurityConfig {
 
                                 if ("ROLE_ADMIN".equals(role)) {
                                     response.sendRedirect("/admin/home");
-                                } else if ("ROLE_ACADEMIC".equals(role)) {
+                                } else if ("ROLE_ACADEMIC".equals(role) || "ROLE_SUPPORT".equals(role)) {
                                     response.sendRedirect("/academic/home");
                                 } else if ("ROLE_STUDENT".equals(role)) {
                                     response.sendRedirect("/student/dashboard");

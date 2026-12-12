@@ -2,6 +2,7 @@ package com.uniconnect.helpdesk.service;
 
 import com.uniconnect.helpdesk.entity.*;
 import com.uniconnect.helpdesk.repository.ReplyRepository;
+import com.uniconnect.helpdesk.repository.TicketRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -10,7 +11,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.*;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ReplyService {
@@ -18,15 +21,18 @@ public class ReplyService {
     private final ReplyRepository replyRepository;
     private final SystemNoteService systemNoteService;
     private final TicketHistoryService ticketHistoryService;
+    private final TicketRepository ticketRepository;
 
     private static final String UPLOAD_DIR = "uploads/replies/";
 
     public ReplyService(ReplyRepository replyRepository,
                         SystemNoteService systemNoteService,
-                        TicketHistoryService ticketHistoryService) {
+                        TicketHistoryService ticketHistoryService,
+                        TicketRepository ticketRepository) {
         this.replyRepository = replyRepository;
         this.systemNoteService = systemNoteService;
         this.ticketHistoryService = ticketHistoryService;
+        this.ticketRepository = ticketRepository;
     }
 
     // Create Reply
@@ -66,7 +72,37 @@ public class ReplyService {
                 user.getUsername(),
                 "A reply was created");
 
+        if (ticket.getStatus() == Ticket.TicketStatus.RESOLVED && ticket.isSubmittedBy(user)) {
+            reopen(ticket, user);
+        }
+
         return saved;
+    }
+
+    // A student who replies to a resolved ticket still needs help
+    private void reopen(Ticket ticket, User student) {
+        ticket.setStatus(ticket.getAssignedTo() != null
+                ? Ticket.TicketStatus.IN_PROGRESS
+                : Ticket.TicketStatus.OPEN);
+        ticketRepository.save(ticket);
+        systemNoteService.createSystemNote(ticket, null, "Ticket reopened by " + student.getUsername(),
+                student, SystemNote.NoteType.TICKET_STATUS);
+        ticketHistoryService.logHistory(ticket, "Ticket Reopened", student.getUsername(),
+                "The student replied after the ticket was resolved");
+    }
+
+    // Read state
+    @Transactional
+    public void markRead(Ticket ticket, User reader) {
+        replyRepository.markRead(ticket, reader);
+    }
+
+    public Map<Long, Long> countUnreadByTicket(User reader) {
+        Map<Long, Long> counts = new HashMap<>();
+        for (Object[] row : replyRepository.countUnread(reader)) {
+            counts.put((Long) row[0], (Long) row[1]);
+        }
+        return counts;
     }
 
     // Update Reply

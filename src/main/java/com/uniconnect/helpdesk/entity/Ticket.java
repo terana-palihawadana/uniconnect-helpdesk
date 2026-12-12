@@ -91,23 +91,42 @@ public class Ticket {
 
     // Permission Helpers
 
-    // Conversation, history and attachments: the submitter, academic staff and admins
+    // Conversation, history and attachments: the submitter, the staff who handle this type of ticket and admins
     public boolean canView(User currentUser) {
         if (currentUser == null) return false;
-        return isSubmittedBy(currentUser) || currentUser.hasRole("ACADEMIC") || currentUser.hasRole("ADMIN");
+        return isSubmittedBy(currentUser) || isAssignedTo(currentUser) || isHandledBy(currentUser)
+                || currentUser.hasRole("ADMIN");
     }
 
-    private boolean isSubmittedBy(User currentUser) {
+    // A conversation is between the submitter and the assigned staff member; everyone else only reads
+    public boolean canReply(User currentUser) {
+        return currentUser != null && (isSubmittedBy(currentUser) || isAssignedTo(currentUser));
+    }
+
+    // Support staff take IT and administration tickets, academic staff take academic ones
+    public boolean isHandledBy(User staff) {
+        return staff != null && category != null && staff.hasRole(category.getStaffRole());
+    }
+
+    public boolean isAssignedTo(User currentUser) {
+        return currentUser != null && assignedTo != null && assignedTo.getId().equals(currentUser.getId());
+    }
+
+    public boolean isSubmittedBy(User currentUser) {
         return submittedBy != null && submittedBy.getId().equals(currentUser.getId());
     }
 
     // Enums (the label is shown on pages, the name is stored in the database)
     public enum TicketCategory {
-        ACADEMIC("Academic"), IT_SERVICES("IT Services"), ADMINISTRATION("Administration");
+        ACADEMIC("Academic", "ACADEMIC"),
+        IT_SERVICES("IT Services", "SUPPORT"),
+        ADMINISTRATION("Administration", "SUPPORT");
 
         private final String label;
-        TicketCategory(String label) { this.label = label; }
+        private final String staffRole; // role that answers this type of ticket
+        TicketCategory(String label, String staffRole) { this.label = label; this.staffRole = staffRole; }
         public String getLabel() { return label; }
+        public String getStaffRole() { return staffRole; }
     }
 
     public enum TicketPriority {

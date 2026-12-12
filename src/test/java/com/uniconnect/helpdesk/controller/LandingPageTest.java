@@ -36,7 +36,7 @@ class LandingPageTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"STUDENT,My dashboard", "ACADEMIC,Staff dashboard", "ADMIN,Admin dashboard"})
+    @CsvSource({"STUDENT,My dashboard", "ACADEMIC,Staff dashboard", "SUPPORT,Staff dashboard", "ADMIN,Admin dashboard"})
     void signedInUsersGetALinkToTheirDashboard(String role, String link) throws Exception {
         mvc.perform(get("/").with(user("someone").roles(role)))
                 .andExpect(status().isOk())

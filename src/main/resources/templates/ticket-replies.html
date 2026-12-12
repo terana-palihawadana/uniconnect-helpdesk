@@ -13,6 +13,7 @@
 <body class="uc-page uc-app">
 <header th:replace="~{fragments/app :: header}"></header>
 <div class="container mt-4">
+    <div th:if="${success}" class="alert alert-success" role="alert" th:text="${success}"></div>
 
     <!-- Ticket Details -->
     <div class="card shadow-sm mb-4">
@@ -123,15 +124,11 @@
 
                         <!-- Edit/Delete Buttons -->
                         <div class="mt-2"
-                             th:if="${item.user.id != ticket.submittedBy.id
-                                     and ticket.assignedTo != null
-                                     and ticket.assignedTo.username == #authentication.principal.username
-                                     and !item.viewed}">
+                             th:if="${item.user.username == #authentication.principal.username and !item.viewed
+                                     and ticket.assignedTo != null and ticket.assignedTo.id == item.user.id}">
                             <button type="button" class="btn btn-sm btn-outline-primary me-2"
                                     th:if="${item.createdAt.isAfter(T(java.time.LocalDateTime).now().minusMinutes(15))}"
-                                    th:attr="data-id=${item.id},
-                                             data-subject=${#strings.escapeJavaScript(item.subject)},
-                                             data-content=${#strings.escapeJavaScript(item.content)}"
+                                    th:attr="data-id=${item.id}, data-subject=${item.subject}, data-content=${item.content}"
                                     onclick="loadReplyFromButton(this)">
                                 <i class="fas fa-edit"></i> Edit
                             </button>
@@ -147,8 +144,8 @@
                             </form>
                         </div>
 
-                        <small th:if="${item.viewed}" class="text-muted fst-italic">
-                            locked (no edits or deletes allowed)
+                        <small th:if="${item.viewed and item.user.username == #authentication.principal.username}" class="text-muted">
+                            <i class="fas fa-check"></i> Read by the student
                         </small>
                     </div>
                 </div>
@@ -178,13 +175,19 @@
                        accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx">
                 <div class="form-text mb-2">Up to 5MB per file. Allowed types: images, PDF, Word documents</div>
                 <div class="text-end">
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="btn btn-success" id="replySubmit">
                         <i class="fas fa-paper-plane"></i> Send Reply
                     </button>
                 </div>
             </form>
         </div>
     </div>
+
+    <p class="text-muted text-center"
+       th:unless="${ticket.assignedTo != null and ticket.assignedTo.username == #authentication.principal.username}">
+        <span th:if="${ticket.assignedTo == null}">Claim this ticket from the queue to reply.</span>
+        <span th:if="${ticket.assignedTo != null}" th:text="|Only ${ticket.assignedTo.username} can reply to this ticket.|"></span>
+    </p>
 
     <!-- Back -->
     <div class="text-center mt-3">
@@ -196,28 +199,15 @@
 </div>
 
 <script>
-    // Decode Unicode sequences
-    function decodeUnicode(str) {
-        try {
-            return str.replace(/\\u([\dA-Fa-f]{4})/g, function (match, grp) {
-                return String.fromCharCode(parseInt(grp, 16));
-            });
-        } catch (e) {
-            return str;
-        }
-    }
-
+    // Load a reply into the form below so it can be changed
     function loadReplyFromButton(button) {
-        const id = button.getAttribute('data-id');
-        let subject = decodeUnicode(button.getAttribute('data-subject'));
-        let content = decodeUnicode(button.getAttribute('data-content'));
-
-        subject = subject.replace(/\\r\\n/g, ' ');
-        content = content.replace(/\\r\\n/g, '\n');
-
-        document.getElementById('replySubject').value = subject;
-        document.getElementById('replyContent').value = content;
-        document.getElementById('replyForm').action = '/replies/edit/' + id;
+        const form = document.getElementById('replyForm');
+        document.getElementById('replySubject').value = button.dataset.subject;
+        document.getElementById('replyContent').value = button.dataset.content;
+        document.getElementById('replySubmit').textContent = 'Save changes';
+        form.querySelector('input[type=file]').disabled = true; // files cannot be changed after sending
+        form.action = '/replies/edit/' + button.dataset.id;
+        document.getElementById('replyContent').focus();
     }
 </script>
 

@@ -30,22 +30,25 @@
 
 ## Overview
 
-UniConnect Helpdesk is a web application for handling student support requests at a university. Students raise tickets, track their progress, and talk to staff in a conversation thread. Academic staff pick up and resolve tickets, keep private internal notes, and manage consultation session requests. Admins manage users, oversee every ticket and conversation, and review student feedback. Unclaimed tickets are assigned to staff automatically.
+UniConnect Helpdesk is a web application for handling student support requests at a university. Students raise tickets, track their progress, and talk to staff in a conversation thread. Support staff answer IT and administration tickets, and academic staff answer academic tickets and accept consultation requests. Both keep private internal notes. Admins manage users, oversee every ticket and conversation, and review student feedback. Unclaimed tickets are assigned to someone on the right team automatically.
 
 ## Features
 
 - Public landing page that explains the service and links to each portal
-- Separate portals and logins for students, academic staff, and admins
+- Separate portals and logins for students, staff, and admins
+- Tickets go to the right team by category: support staff or academic staff
 - Ticket submission with categories, priorities, and file attachments
 - Ticket tracking with status filters and personal notes for students
 - Conversation threads between students and assigned staff, with attachments
-- Reply editing (within 15 minutes) and deletion (within 1 hour) for assigned staff
-- System notes that record every reply edit and deletion
+- Unread reply counts, and a "read" mark once the other person has opened a reply
+- Staff can edit (within 15 minutes) or delete (within 1 hour) their own replies until the student has read them
+- A student reply reopens a resolved ticket
+- System notes in the conversation for claims, resolutions, reopened tickets, and every reply edit or deletion
 - Private internal notes for the assigned staff member
-- Attachments open only for the student who owns the ticket, academic staff, and admins
+- Attachments open only for the student who owns the ticket, the team that handles it, and admins
 - Full ticket history: replies, edits, deletions, assignments, and status changes
 - Ticket assignment with the Strategy Pattern (manual or round-robin), plus automatic assignment of tickets left unclaimed for 24 hours
-- Consultation session booking: students request, academic staff accept or reject
+- Consultation booking: students request, academic staff accept or reject
 - Star ratings and comments on resolved tickets, with an admin feedback dashboard
 - Admin user management (create, update roles, delete) and ticket oversight
 - BCrypt password hashing, CSRF protection, and role-based access control with Spring Security
@@ -120,12 +123,12 @@ mvnw.cmd spring-boot:run
 
 On first start with an empty database, the app creates an admin account from the `app.admin.*` values in your local config file. Sign in with it at the admin login page.
 
-Students register themselves. Academic staff accounts are created by an admin:
+Students register themselves. Staff accounts are created by an admin. Create at least one support staff and one academic staff account, so every type of ticket has someone to answer it:
 
 | Role | How the account is created |
 |------|----------------------------|
 | Student | http://localhost:8080/register |
-| Academic staff | Created by an admin from **Admin dashboard → Users** |
+| Support staff, academic staff | Created by an admin from **Admin dashboard → Users** |
 | Admin | First admin from config; more admins from **Admin dashboard → Users** |
 
 After signing in, each user is sent to the dashboard for their role.
@@ -189,16 +192,18 @@ Browser ──► Spring Security ──► Controllers ──► Services ─�
 
 | Role | What they can do |
 |------|------------------|
-| Student | Submit, edit, and track tickets; reply in conversations; keep personal notes; book sessions; leave feedback |
-| Academic staff | Claim and resolve tickets; reply, edit, and delete replies; keep internal notes; view ticket history; accept or reject sessions |
+| Student | Submit, edit, and track tickets; reply in conversations; keep personal notes; book consultations; leave feedback |
+| Support staff | Claim and resolve IT and administration tickets; reply to students; keep internal notes; view ticket history |
+| Academic staff | The same for academic tickets; accept or reject consultation requests |
 | Admin | Manage users and roles; view, inspect, and delete any ticket; read conversations and history; review and delete feedback |
 
 ### Ticket lifecycle
 
 ```text
-OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
-  │           ▲
-  └───────────┘  claimed by staff, assigned by an admin, or auto-assigned after 24 hours
+OPEN ──► IN_PROGRESS ──► RESOLVED
+     │        ▲               │
+     │        └───────────────┘  student replies again
+     └─ claimed by staff, or auto-assigned after 24 hours
 ```
 
 ## Testing
@@ -214,11 +219,13 @@ mvnw.cmd test
 | Test class | Covers |
 |------------|--------|
 | `AssignmentStrategyTest` | Strategy Pattern context, round-robin rotation, manual assignment |
-| `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules per role |
+| `AssignmentServiceTest` | Tickets only go to the right team, and return to the queue when someone leaves |
+| `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules, and locking once read |
+| `ReplyServiceTest` | A student reply reopens a resolved ticket |
 | `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
 | `AdminControllerTest` | Admins creating academic staff accounts |
 | `LandingPageTest` | Public landing page, and dashboard links for signed-in users |
-| `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history |
+| `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history, and who can reply |
 | `TicketServiceTest` | New tickets only accept the fields on the form |
 | `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |

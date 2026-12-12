@@ -11,6 +11,7 @@
 <body class="uc-page uc-app">
 <header th:replace="~{fragments/app :: header}"></header>
 <div class="container mt-4">
+    <div th:if="${success}" class="alert alert-success" role="alert" th:text="${success}"></div>
 
     <!-- Ticket Info -->
     <div class="card shadow-sm mb-4">
@@ -114,6 +115,11 @@
                                 </a>
                             </div>
                         </div>
+
+                        <small th:if="${#object instanceof T(com.uniconnect.helpdesk.entity.Reply)
+                                        and #object.user.id == ticket.submittedBy.id and #object.viewed}" class="text-muted">
+                            <i class="fas fa-check"></i> Read by staff
+                        </small>
                     </div>
                 </div>
             </div>
@@ -128,6 +134,9 @@
         <div class="card-body">
             <div th:if="${error}" class="alert alert-danger" role="alert">
                 <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+            </div>
+            <div th:if="${ticket.status.name() == 'RESOLVED'}" class="alert alert-info">
+                This ticket is resolved. If you still need help, send a reply and it will be reopened.
             </div>
             <form th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
                 <!-- Subject field -->

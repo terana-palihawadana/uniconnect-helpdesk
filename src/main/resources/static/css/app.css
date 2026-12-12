@@ -114,6 +114,9 @@
 .admin-card .card-body { display: flex; flex-direction: column; }
 .admin-card .btn { margin-top: auto; }
 
+/* Unread replies */
+.uc-unread { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: var(--uc-amber); color: var(--uc-navy); font-size: .75rem; font-weight: 700; }
+
 /* Feedback stars */
 .star-rating { display: flex; gap: 5px; margin-bottom: 10px; }
 .star-rating input { position: absolute; opacity: 0; width: 1px; height: 1px; }

@@ -94,6 +94,7 @@
                         <option value="IT_SERVICES" th:selected="${ticket.category?.name() == 'IT_SERVICES'}">IT Services</option>
                         <option value="ADMINISTRATION" th:selected="${ticket.category?.name() == 'ADMINISTRATION'}">Administration</option>
                     </select>
+                    <div class="form-text">Academic tickets go to academic staff. IT and administration tickets go to support staff.</div>
                 </div>
 
                 <div class="col-md-6 form-group">

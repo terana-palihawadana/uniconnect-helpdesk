@@ -63,10 +63,13 @@ class TicketPrivacyTest {
         User assigned = account(3, "assigned", "ACADEMIC");
         account(4, "colleague", "ACADEMIC");
         account(5, "admin", "ADMIN");
+        account(6, "support", "SUPPORT");
 
         ticket = new Ticket();
         ticket.setId(10L);
         ticket.setTitle("Title");
+        ticket.setCategory(Ticket.TicketCategory.ACADEMIC);
+        ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
         ticket.setSubmittedBy(owner);
         ticket.setAssignedTo(assigned);
         when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
@@ -119,6 +122,7 @@ class TicketPrivacyTest {
         expectReplyFile("assigned", "ACADEMIC", 200);
         expectReplyFile("admin", "ADMIN", 200);
         expectReplyFile("colleague", "ACADEMIC", 200);
+        expectReplyFile("support", "SUPPORT", 403);
         expectReplyFile("stranger", "STUDENT", 403);
     }
 
@@ -175,6 +179,36 @@ class TicketPrivacyTest {
                 .andExpect(content().string(containsString("Invalid file type")));
         mvc.perform(get("/student/replies/ticket/10").flashAttr("error", "Invalid file type").with(as("owner", "STUDENT")))
                 .andExpect(content().string(containsString("Invalid file type")));
+    }
+
+    @Test
+    void eachTeamOnlyOpensItsOwnTickets() throws Exception {
+        mvc.perform(get("/replies/ticket/10").with(as("support", "SUPPORT"))).andExpect(status().isForbidden());
+
+        ticket.setCategory(Ticket.TicketCategory.IT_SERVICES);
+        mvc.perform(get("/replies/ticket/10").with(as("support", "SUPPORT"))).andExpect(status().isOk());
+        mvc.perform(get("/replies/ticket/10").with(as("colleague", "ACADEMIC"))).andExpect(status().isForbidden());
+        // Still assigned to this person, so they can finish it
+        mvc.perform(get("/replies/ticket/10").with(as("assigned", "ACADEMIC"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void onlyTheStudentAndTheAssignedStaffMemberCanReply() throws Exception {
+        mvc.perform(post("/replies/ticket/10/add").param("content", "hi").with(csrf()).with(as("colleague", "ACADEMIC")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/replies/ticket/10/add").param("content", "hi").with(csrf()).with(as("admin", "ADMIN")))
+                .andExpect(status().isForbidden());
+        verify(replyService, never()).createReply(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void openingAConversationMarksItReadForTheTwoPeopleInIt() throws Exception {
+        mvc.perform(get("/replies/ticket/10").with(as("colleague", "ACADEMIC")));
+        verify(replyService, never()).markRead(any(), any());
+
+        mvc.perform(get("/replies/ticket/10").with(as("assigned", "ACADEMIC")));
+        mvc.perform(get("/student/replies/ticket/10").with(as("owner", "STUDENT")));
+        verify(replyService, times(2)).markRead(eq(ticket), any());
     }
 
     @Test

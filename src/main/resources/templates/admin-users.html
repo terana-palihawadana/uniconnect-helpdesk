@@ -49,9 +49,8 @@
                     <td><strong th:text="${user.username}">username</strong></td>
                     <td th:text="${user.email}">email@example.com</td>
                     <td>
-                        <span th:if="${user.role == 'STUDENT'}" class="badge bg-primary">Student</span>
-                        <span th:if="${user.role == 'ACADEMIC'}" class="badge bg-success">Academic</span>
-                        <span th:if="${user.role == 'ADMIN'}" class="badge bg-warning text-dark">Admin</span>
+                        <span class="badge" th:text="${user.roleLabel}"
+                              th:classappend="${user.staff ? 'bg-success' : (user.role == 'ADMIN' ? 'bg-warning text-dark' : 'bg-primary')}"></span>
                     </td>
                     <td>
                         <!-- Role Change -->
@@ -67,11 +66,18 @@
                                         <button type="submit" class="dropdown-item">Student</button>
                                     </form>
                                 </li>
+                                <li th:if="${user.role != 'SUPPORT'}">
+                                    <form method="post" th:action="@{/admin/users/update-role/{id}(id=${user.id})}">
+                                        <input type="hidden" name="newRole" value="SUPPORT" />
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <button type="submit" class="dropdown-item">Support staff</button>
+                                    </form>
+                                </li>
                                 <li th:if="${user.role != 'ACADEMIC'}">
                                     <form method="post" th:action="@{/admin/users/update-role/{id}(id=${user.id})}">
                                         <input type="hidden" name="newRole" value="ACADEMIC" />
                                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                                        <button type="submit" class="dropdown-item">Academic</button>
+                                        <button type="submit" class="dropdown-item">Academic staff</button>
                                     </form>
                                 </li>
                             </ul>
@@ -126,7 +132,8 @@
                     <select class="form-select" name="role" required>
                         <option value="">Select Role</option>
                         <option value="STUDENT">Student</option>
-                        <option value="ACADEMIC">Academic</option>
+                        <option value="SUPPORT">Support staff (IT and administration tickets)</option>
+                        <option value="ACADEMIC">Academic staff (academic tickets and consultations)</option>
                         <option value="ADMIN">Admin</option>
                     </select>
                 </div>

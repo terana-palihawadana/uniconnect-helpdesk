@@ -50,7 +50,11 @@ public class ReplyController {
         try {
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
-            requireAccess(ticket, userRepository.findByUsername(userDetails.getUsername()));
+            User currentUser = userRepository.findByUsername(userDetails.getUsername());
+            requireAccess(ticket, currentUser);
+            if (ticket.isAssignedTo(currentUser)) {
+                replyService.markRead(ticket, currentUser);
+            }
 
             List<Object> timeline = buildTimeline(ticket);
 
@@ -63,7 +67,7 @@ public class ReplyController {
             throw e;
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/tickets/my-assigned-tickets";
+            return "redirect:/academic/my-assigned-tickets";
         }
     }
 
@@ -81,8 +85,9 @@ public class ReplyController {
             // Student can only view their own tickets
             if (!ticket.getSubmittedBy().getId().equals(currentUser.getId())) {
                 redirectAttributes.addFlashAttribute("error", "You cannot view another student's ticket.");
-                return "redirect:/student/my-tickets";
+                return "redirect:/tickets/my-tickets";
             }
+            replyService.markRead(ticket, currentUser);
 
             List<Object> timeline = buildTimeline(ticket);
 
@@ -93,7 +98,7 @@ public class ReplyController {
             return "ticket-replies-student-view"; // student template
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/student/my-tickets";
+            return "redirect:/tickets/my-tickets";
         }
     }
 
@@ -111,7 +116,9 @@ public class ReplyController {
         try {
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
-            requireAccess(ticket, currentUser);
+            if (!ticket.canReply(currentUser)) {
+                throw new AccessDeniedException("Only the student and the assigned staff member can reply.");
+            }
 
             replyService.createReply(content, subject, ticket, currentUser, files);
 
@@ -166,10 +173,10 @@ public class ReplyController {
 
         return (ticketId != null)
                 ? "redirect:/replies/ticket/" + ticketId
-                : "redirect:/tickets/my-assigned-tickets";
+                : "redirect:/academic/my-assigned-tickets";
     }
 
-    // Helper : students can only reach their own tickets
+    // Helper : see Ticket.canView for who may read a conversation
     private void requireAccess(Ticket ticket, User currentUser) {
         if (!ticket.canView(currentUser)) {
             throw new AccessDeniedException("You cannot access this ticket.");

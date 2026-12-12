@@ -6,6 +6,7 @@ import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.strategy.AssignmentService;
 import com.uniconnect.helpdesk.service.InternalNoteService;
+import com.uniconnect.helpdesk.service.ReplyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +36,9 @@ public class AcademicDashboardController {
     @Autowired
     private AssignmentService assignmentService;
 
+    @Autowired
+    private ReplyService replyService;
+
 
     // Dashboard Overview
     @GetMapping("/dashboard")
@@ -46,51 +51,31 @@ public class AcademicDashboardController {
         User currentUser = userRepository.findByUsername(userDetails.getUsername());
         model.addAttribute("currentUser", currentUser);
 
-        List<Ticket> tickets;
+        // Staff see the types of ticket they handle, plus any already assigned to them
+        List<Ticket> queue = ticketRepository.findAll().stream()
+                .filter(t -> t.isHandledBy(currentUser) || t.isAssignedTo(currentUser))
+                .sorted(Comparator.comparing(Ticket::getCreatedAt).reversed())
+                .toList();
 
-        // Parse enums
-        Ticket.TicketStatus statusEnum = (status != null && !status.isEmpty())
-                ? Ticket.TicketStatus.valueOf(status)
-                : null;
-        Ticket.TicketCategory categoryEnum = (category != null && !category.isEmpty())
-                ? Ticket.TicketCategory.valueOf(category)
-                : null;
-        Ticket.TicketPriority priorityEnum = (priority != null && !priority.isEmpty())
-                ? Ticket.TicketPriority.valueOf(priority)
-                : null;
-
-        // Filtering logic
-        if (statusEnum != null && categoryEnum != null && priorityEnum != null) {
-            tickets = ticketRepository.findByStatusAndCategoryAndPriority(statusEnum, categoryEnum, priorityEnum);
-        } else if (statusEnum != null && categoryEnum != null) {
-            tickets = ticketRepository.findByStatusAndCategory(statusEnum, categoryEnum);
-        } else if (statusEnum != null && priorityEnum != null) {
-            tickets = ticketRepository.findByStatusAndPriority(statusEnum, priorityEnum);
-        } else if (categoryEnum != null && priorityEnum != null) {
-            tickets = ticketRepository.findByCategoryAndPriority(categoryEnum, priorityEnum);
-        } else if (statusEnum != null) {
-            tickets = ticketRepository.findByStatus(statusEnum);
-        } else if (categoryEnum != null) {
-            tickets = ticketRepository.findByCategory(categoryEnum);
-        } else if (priorityEnum != null) {
-            tickets = ticketRepository.findByPriority(priorityEnum);
-        } else {
-            tickets = ticketRepository.findAll();
-        }
-
-        // Stats
-        long totalTickets = ticketRepository.count();
-        long openTickets = ticketRepository.countByStatus(Ticket.TicketStatus.OPEN);
-        long inProgressTickets = ticketRepository.countByStatus(Ticket.TicketStatus.IN_PROGRESS);
-        long resolvedTickets = ticketRepository.countByStatus(Ticket.TicketStatus.RESOLVED);
+        List<Ticket> tickets = queue.stream()
+                .filter(t -> status == null || status.isEmpty() || t.getStatus().name().equals(status))
+                .filter(t -> category == null || category.isEmpty() || t.getCategory().name().equals(category))
+                .filter(t -> priority == null || priority.isEmpty()
+                        || (t.getPriority() != null && t.getPriority().name().equals(priority)))
+                .toList();
 
         model.addAttribute("tickets", tickets);
-        model.addAttribute("totalTickets", totalTickets);
-        model.addAttribute("openTickets", openTickets);
-        model.addAttribute("inProgressTickets", inProgressTickets);
-        model.addAttribute("resolvedTickets", resolvedTickets);
+        model.addAttribute("categories", queue.stream().map(Ticket::getCategory).distinct().sorted().toList());
+        model.addAttribute("totalTickets", queue.size());
+        model.addAttribute("openTickets", countStatus(queue, Ticket.TicketStatus.OPEN));
+        model.addAttribute("inProgressTickets", countStatus(queue, Ticket.TicketStatus.IN_PROGRESS));
+        model.addAttribute("resolvedTickets", countStatus(queue, Ticket.TicketStatus.RESOLVED));
 
         return "academic-dashboard"; // dashboard does NOT include notes
+    }
+
+    private static long countStatus(List<Ticket> tickets, Ticket.TicketStatus status) {
+        return tickets.stream().filter(t -> t.getStatus() == status).count();
     }
 
     // My Assigned Tickets
@@ -109,6 +94,7 @@ public class AcademicDashboardController {
 
         model.addAttribute("tickets", tickets);
         model.addAttribute("notesCountMap", notesCountMap);
+        model.addAttribute("unread", replyService.countUnreadByTicket(currentUser));
 
         return "my-assigned-tickets";
     }
@@ -129,7 +115,7 @@ public class AcademicDashboardController {
             }
 
             assignmentService.assignTicket(ticket, staff, true);
-            redirectAttributes.addFlashAttribute("success", "Ticket assignment successful.");
+            redirectAttributes.addFlashAttribute("success", "The ticket is now yours. Open its conversation to reply.");
 
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Assignment failed: " + e.getMessage());
@@ -155,8 +141,7 @@ public class AcademicDashboardController {
                 return "redirect:/academic/my-assigned-tickets";
             }
 
-            ticket.setStatus(Ticket.TicketStatus.RESOLVED);
-            ticketRepository.save(ticket);
+            assignmentService.resolveTicket(ticket, staff);
             redirectAttributes.addFlashAttribute("success", "Ticket resolved successfully.");
 
         } catch (Exception e) {

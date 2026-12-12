@@ -36,12 +36,6 @@ public class AuthController {
         return "admin-login";
     }
 
-    // Admin dashboard
-    @GetMapping("/admin/home")
-    public String adminHome() {
-        return "admin-dashboard"; // Maps to your admin dashboard template
-    }
-
     // Academic dashboard → redirect to /academic/dashboard (so AcademicDashboardController handles it)
     @GetMapping("/academic/home")
     public String academicHome() {

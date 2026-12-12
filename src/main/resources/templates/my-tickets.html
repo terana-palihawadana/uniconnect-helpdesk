@@ -59,6 +59,7 @@
                     <a th:href="@{/student/replies/ticket/{id}(id=${ticket.id})}"
                        class="btn btn-sm btn-outline-primary">
                         <i class="fas fa-comments"></i> Conversation
+                        <span th:replace="~{fragments/app :: unread(${unread[ticket.id]})}"></span>
                     </a>
                 </div></td>
             </tr>

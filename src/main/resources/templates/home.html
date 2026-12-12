@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UniConnect Help Desk - Student support</title>
-    <meta name="description" content="Send a support ticket, talk to university staff in one conversation, book a consultation session, and follow your request until it is resolved.">
+    <meta name="description" content="Send a support ticket, talk to university staff in one conversation, book a consultation, and follow your request until it is resolved.">
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -27,7 +27,7 @@
                 <div class="uc-hero-actions" sec:authorize="isAuthenticated()">
                     <a sec:authorize="hasRole('STUDENT')" th:href="@{/tickets/submit}" class="uc-btn uc-btn-amber">Submit a ticket</a>
                     <a sec:authorize="hasRole('STUDENT')" th:href="@{/tickets/my-tickets}" class="uc-btn uc-btn-line">View my tickets</a>
-                    <a sec:authorize="hasRole('ACADEMIC')" th:href="@{/academic/dashboard}" class="uc-btn uc-btn-amber">Open the staff dashboard</a>
+                    <a sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')" th:href="@{/academic/dashboard}" class="uc-btn uc-btn-amber">Open the staff dashboard</a>
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/home}" class="uc-btn uc-btn-amber">Open the admin dashboard</a>
                 </div>
             </div>
@@ -69,7 +69,7 @@
         <ul class="uc-wrap">
             <li><a th:href="@{/tickets/submit}"><i class="fas fa-pen-to-square" aria-hidden="true"></i><strong>Submit a ticket</strong><span>Report a problem or ask a question</span></a></li>
             <li><a th:href="@{/tickets/tracking}"><i class="fas fa-list-check" aria-hidden="true"></i><strong>Track a ticket</strong><span>See its status and your notes</span></a></li>
-            <li><a th:href="@{/student/book-sessions}"><i class="fas fa-calendar-check" aria-hidden="true"></i><strong>Book a session</strong><span>Meet a member of academic staff</span></a></li>
+            <li><a th:href="@{/student/book-sessions}"><i class="fas fa-calendar-check" aria-hidden="true"></i><strong>Book a consultation</strong><span>Meet a lecturer about your coursework</span></a></li>
             <li><a th:href="@{/student/feedback}"><i class="fas fa-star" aria-hidden="true"></i><strong>Leave feedback</strong><span>Rate the help you received</span></a></li>
         </ul>
     </nav>
@@ -84,7 +84,7 @@
                     <i class="fas fa-book-open" aria-hidden="true"></i>
                     <h3>Academic</h3>
                     <div>
-                        <p>Questions about your modules, coursework and exams.</p>
+                        <p>Questions about your modules, coursework and exams. Answered by academic staff.</p>
                         <ul><li>Module content</li><li>Assignment deadlines</li><li>Exam timetable</li><li>Marks and results</li></ul>
                     </div>
                 </div>
@@ -92,7 +92,7 @@
                     <i class="fas fa-laptop" aria-hidden="true"></i>
                     <h3>IT Services</h3>
                     <div>
-                        <p>Trouble with the technology you use to study.</p>
+                        <p>Trouble with the technology you use to study. Answered by support staff.</p>
                         <ul><li>Campus Wi-Fi</li><li>Student email</li><li>Learning portal access</li><li>Lab computers</li></ul>
                     </div>
                 </div>
@@ -100,7 +100,7 @@
                     <i class="fas fa-file-lines" aria-hidden="true"></i>
                     <h3>Administration</h3>
                     <div>
-                        <p>Your student records, documents and payments.</p>
+                        <p>Your student records, documents and payments. Answered by support staff.</p>
                         <ul><li>Enrolment</li><li>Student ID cards</li><li>Letters and transcripts</li><li>Course fees</li></ul>
                     </div>
                 </div>
@@ -121,8 +121,8 @@
                 </li>
                 <li>
                     <span class="uc-status uc-status-progress">In progress</span>
-                    <h3>Staff pick it up</h3>
-                    <p>A staff member claims your ticket. If nobody has after 24 hours, it's assigned automatically.</p>
+                    <h3>The right team picks it up</h3>
+                    <p>Support staff take IT and administration tickets, and academic staff take academic ones. If nobody has claimed yours after 24 hours, it's assigned automatically.</p>
                 </li>
                 <li>
                     <span class="uc-status uc-status-progress">In progress</span>
@@ -132,7 +132,7 @@
                 <li>
                     <span class="uc-status uc-status-done">Resolved</span>
                     <h3>It's sorted</h3>
-                    <p>Staff mark the ticket as resolved. You can then rate it out of five stars and leave a comment.</p>
+                    <p>Staff mark the ticket as resolved, and you can rate the help you got. Still stuck? Reply and the ticket reopens.</p>
                 </li>
             </ol>
         </div>
@@ -143,8 +143,8 @@
         <div class="uc-wrap uc-split">
             <div>
                 <h2>Some things are easier to talk through</h2>
-                <p>Choose a member of academic staff and tell them what you'd like to discuss. When they accept, they set a time and it appears in your bookings.</p>
-                <a th:href="@{/student/book-sessions}" class="uc-btn uc-btn-blue">Book a session</a>
+                <p>A ticket suits a problem that can be fixed in writing. For coursework or project advice, book a consultation with a lecturer. When they accept, they set a time and it appears in your bookings.</p>
+                <a th:href="@{/student/book-sessions}" class="uc-btn uc-btn-blue">Book a consultation</a>
             </div>
             <figure class="uc-booking">
                 <table>
@@ -167,9 +167,9 @@
             <dl class="uc-details">
                 <div><dt>Attachments</dt><dd>Add images, PDFs and Word documents of up to 5MB each.</dd></div>
                 <div><dt>Personal notes</dt><dd>Keep your own reminders on a ticket, then search them to find it again.</dd></div>
-                <div><dt>Full history</dt><dd>Each ticket records when it was created, updated and replied to.</dd></div>
+                <div><dt>Full history</dt><dd>Each ticket records when it was created, assigned, replied to and resolved.</dd></div>
                 <div><dt>Priorities</dt><dd>Mark a ticket low, medium or high so staff can see what's pressing.</dd></div>
-                <div><dt>Visible edits</dt><dd>When a reply is edited or deleted, the conversation says so.</dd></div>
+                <div><dt>No hidden changes</dt><dd>Nobody can edit your replies, and the conversation says when staff edit or remove their own.</dd></div>
                 <div><dt>Private from other students</dt><dd>They can't open your tickets, conversations or files.</dd></div>
             </dl>
         </div>
@@ -183,15 +183,15 @@
             <div class="uc-portals">
                 <div class="uc-portal uc-portal-main">
                     <h3>Students</h3>
-                    <p>Submit and track tickets, talk to staff, book sessions and leave feedback. Sign up with your student ID and university email.</p>
+                    <p>Submit and track tickets, talk to staff, book consultations and leave feedback. Sign up with your student ID and university email.</p>
                     <div class="uc-portal-actions">
                         <a th:href="@{/register}" class="uc-btn uc-btn-amber">Create account</a>
                         <a th:href="@{/student/login}" class="uc-btn uc-btn-line">Student sign in</a>
                     </div>
                 </div>
                 <div class="uc-portal">
-                    <h3>Academic staff</h3>
-                    <p>Claim tickets, reply to students, keep internal notes and manage session requests.</p>
+                    <h3>Staff</h3>
+                    <p>For support staff and academic staff. Claim tickets, reply to students and keep internal notes.</p>
                     <div class="uc-portal-actions"><a th:href="@{/academic/login}" class="uc-btn uc-btn-quiet">Staff sign in</a></div>
                 </div>
                 <div class="uc-portal">
@@ -213,11 +213,11 @@
             <div class="uc-faq">
                 <details open>
                     <summary>How soon will someone pick up my ticket?</summary>
-                    <p>Staff can claim a ticket as soon as you send it. If it's still unclaimed after 24 hours, the system assigns it to a staff member for you.</p>
+                    <p>Staff can claim a ticket as soon as you send it. If it's still unclaimed after 24 hours, the system assigns it to someone on the right team.</p>
                 </details>
                 <details>
                     <summary>Who can read my tickets?</summary>
-                    <p>You, academic staff and administrators. Other students can't see your tickets, conversations or attachments.</p>
+                    <p>You, the team that handles that type of ticket, and administrators. Other students can't see your tickets, conversations or attachments.</p>
                 </details>
                 <details>
                     <summary>Can I change a ticket after sending it?</summary>

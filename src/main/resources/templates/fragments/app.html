@@ -27,13 +27,13 @@
                 <a th:href="@{/tickets/submit}">Submit ticket</a>
                 <a th:href="@{/tickets/my-tickets}">My tickets</a>
                 <a th:href="@{/tickets/tracking}">Ticket tracking</a>
-                <a th:href="@{/student/book-sessions}">Book sessions</a>
+                <a th:href="@{/student/book-sessions}">Consultations</a>
                 <a th:href="@{/student/feedback}">Feedback</a>
             </span>
-            <span class="uc-menu-links" sec:authorize="hasRole('ACADEMIC')">
-                <a th:href="@{/academic/dashboard}">All tickets</a>
+            <span class="uc-menu-links" sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')">
+                <a th:href="@{/academic/dashboard}">Ticket queue</a>
                 <a th:href="@{/academic/my-assigned-tickets}">My assigned tickets</a>
-                <a th:href="@{/academic/sessions}">Sessions</a>
+                <a sec:authorize="hasRole('ACADEMIC')" th:href="@{/academic/sessions}">Consultations</a>
             </span>
             <span class="uc-menu-links" sec:authorize="hasRole('ADMIN')">
                 <a th:href="@{/admin/home}">Dashboard</a>
@@ -52,6 +52,9 @@
     </div>
     <script th:src="@{/js/menu.js}" defer></script>
 </header>
+
+<!-- Number of replies the signed-in person has not opened yet -->
+<span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread" th:text="${count} + ' new'">1 new</span>
 
 <!-- Ticket status label -->
 <span th:fragment="status(value)" th:if="${value != null}" class="uc-status" th:classappend="'uc-status-' + ${value.name().toLowerCase()}" th:text="${value.label}">Open</span>

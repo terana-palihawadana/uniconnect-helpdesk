@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Session Management - UniConnect Help Desk</title>
+    <title>Consultations - UniConnect Help Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <th:block th:replace="~{fragments/app :: theme}"></th:block>
@@ -13,7 +13,7 @@
 
 
 <div class="container main-container">
-    <h2 class="page-title"><i class="fas fa-calendar-check"></i> Session Management</h2>
+    <h2 class="page-title"><i class="fas fa-calendar-check"></i> Consultations</h2>
 
     <div th:if="${success}" class="alert alert-success">
         <i class="fas fa-check-circle me-2"></i><span th:text="${success}"></span>
@@ -65,7 +65,7 @@
             <div th:if="${pendingBookings.isEmpty()}" class="empty-state">
                 <i class="fas fa-inbox"></i>
                 <h5>No Pending Requests</h5>
-                <p>You don't have any pending session requests at the moment.</p>
+                <p>You don't have any pending requests at the moment.</p>
             </div>
         </div>
     </div>
@@ -73,7 +73,7 @@
     <!-- All Sessions -->
     <div class="card">
         <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-list"></i> All Sessions</h5>
+            <h5 class="mb-0"><i class="fas fa-list"></i> All Consultations</h5>
         </div>
         <div class="card-body">
             <div th:if="${!allBookings.isEmpty()}">
@@ -105,8 +105,8 @@
             </div>
             <div th:if="${allBookings.isEmpty()}" class="empty-state">
                 <i class="fas fa-calendar-times"></i>
-                <h5>No Sessions Yet</h5>
-                <p>You haven't managed any sessions yet.</p>
+                <h5>No Consultations Yet</h5>
+                <p>You haven't had any requests yet.</p>
             </div>
         </div>
     </div>
@@ -134,7 +134,7 @@
         const rejectButtons = document.querySelectorAll('form[action*="reject"] button');
         rejectButtons.forEach(button => {
             button.addEventListener('click', function(e) {
-                if (!confirm('Are you sure you want to reject this session request?')) {
+                if (!confirm('Are you sure you want to reject this request?')) {
                     e.preventDefault();
                 }
             });

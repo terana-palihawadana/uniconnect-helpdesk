@@ -104,9 +104,7 @@
                 <div class="detail-row">
                     <div class="detail-label">User Role:</div>
                     <div class="detail-value">
-                        <span th:if="${ticket.submittedBy.role == 'STUDENT'}" class="badge bg-primary">Student</span>
-                        <span th:if="${ticket.submittedBy.role == 'ACADEMIC'}" class="badge bg-success">Academic</span>
-                        <span th:if="${ticket.submittedBy.role == 'ADMIN'}" class="badge bg-warning text-dark">Admin</span>
+                        <span class="badge bg-primary" th:text="${ticket.submittedBy.roleLabel}"></span>
                     </div>
                 </div>
                 <div class="detail-row">

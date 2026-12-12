@@ -1,9 +1,12 @@
 package com.uniconnect.helpdesk.strategy;
 
+import com.uniconnect.helpdesk.entity.SystemNote;
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.SystemNoteService;
+import com.uniconnect.helpdesk.service.TicketHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -31,6 +34,12 @@ public class AssignmentService {
     @Autowired
     private ManualAssignment manualAssignment;
 
+    @Autowired
+    private TicketHistoryService ticketHistoryService;
+
+    @Autowired
+    private SystemNoteService systemNoteService;
+
     // Manual or Timed Auto Assignment
     public void assignTicket(Ticket ticket, User staff, boolean isManual) {
         if (ticket == null) throw new IllegalArgumentException("Ticket cannot be null");
@@ -39,10 +48,17 @@ public class AssignmentService {
 
         // Manual assignment (staff action)
         if (isManual || age.toHours() < 24) {
+            if (ticket.getAssignedTo() != null) {
+                throw new IllegalStateException("This ticket is already assigned to " + ticket.getAssignedTo().getUsername() + ".");
+            }
+            if (!ticket.isHandledBy(staff)) {
+                throw new IllegalStateException("This type of ticket is handled by another team.");
+            }
             assignmentContext.setStrategy(manualAssignment);
             manualAssignment.assignByUser(staff, ticket);
             ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
             ticketRepository.save(ticket);
+            record(ticket, "Ticket Assigned", staff.getUsername() + " is now handling this ticket", staff);
             System.out.println("[ManualAssign] Ticket " + ticket.getTicketId() +
                     " assigned to " + staff.getUsername());
         }
@@ -50,7 +66,7 @@ public class AssignmentService {
         // Automatic Round-Robin (after 24h)
         else {
             assignmentContext.setStrategy(roundRobinAssignment);
-            List<Integer> staffIds = userRepository.findByRole("ACADEMIC").stream()
+            List<Integer> staffIds = userRepository.findByRole(ticket.getCategory().getStaffRole()).stream()
                     .map(u -> u.getId().intValue())
                     .collect(Collectors.toList());
 
@@ -61,12 +77,38 @@ public class AssignmentService {
                 ticket.setAssignedTo(assignedStaff);
                 ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
                 ticketRepository.save(ticket);
+                record(ticket, "Ticket Assigned",
+                        "Automatically assigned to " + assignedStaff.getUsername() + " after 24 hours", null);
                 System.out.println("[AutoAssign] Ticket " + ticket.getTicketId() +
                         " auto-assigned to " + assignedStaff.getUsername());
             } else {
                 System.out.println("[AutoAssign] No eligible staff found for " + ticket.getTicketId());
             }
         }
+    }
+
+    // Resolve
+    public void resolveTicket(Ticket ticket, User staff) {
+        ticket.setStatus(Ticket.TicketStatus.RESOLVED);
+        ticketRepository.save(ticket);
+        record(ticket, "Ticket Resolved", "Marked as resolved by " + staff.getUsername(), staff);
+    }
+
+    // Put a person's unfinished tickets back in the queue when they stop being staff
+    public void releaseTickets(User staff) {
+        for (Ticket ticket : ticketRepository.findByAssignedTo(staff)) {
+            if (ticket.getStatus() != Ticket.TicketStatus.IN_PROGRESS) continue;
+            ticket.setAssignedTo(null);
+            ticket.setStatus(Ticket.TicketStatus.OPEN);
+            ticketRepository.save(ticket);
+            record(ticket, "Ticket Released", "Waiting for another staff member", null);
+        }
+    }
+
+    // Show the change in the conversation and in the history (no actor means the system did it)
+    private void record(Ticket ticket, String action, String message, User actor) {
+        systemNoteService.createSystemNote(ticket, null, message, actor, SystemNote.NoteType.TICKET_STATUS);
+        ticketHistoryService.logHistory(ticket, action, actor == null ? "System" : actor.getUsername(), message);
     }
 
     // Background Auto Assignment Job

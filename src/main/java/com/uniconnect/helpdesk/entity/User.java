@@ -21,7 +21,7 @@ public class User {
     private String password;
 
     @Column(nullable = false)
-    private String role; // ADMIN, ACADEMIC, STUDENT
+    private String role; // ADMIN, ACADEMIC, SUPPORT, STUDENT
 
     @Column(unique = true, nullable = false)
     private String email;
@@ -70,6 +70,18 @@ public class User {
         if (!normalizedInput.startsWith("ROLE_")) normalizedInput = "ROLE_" + normalizedInput;
 
         return normalizedRole.equals(normalizedInput);
+    }
+
+    // Staff who answer tickets: support staff and academic staff
+    public boolean isStaff() {
+        return hasRole("SUPPORT") || hasRole("ACADEMIC");
+    }
+
+    public String getRoleLabel() {
+        if (hasRole("SUPPORT")) return "Support staff";
+        if (hasRole("ACADEMIC")) return "Academic staff";
+        if (hasRole("ADMIN")) return "Admin";
+        return "Student";
     }
 
     // Cleanup Hook: Before Deleting User

@@ -50,7 +50,7 @@ public class TicketController {
     // Ticket Submission
     @GetMapping("/submit")
     public String showTicketForm(Model model) {
-        if (!hasRole("STUDENT") && !hasRole("ACADEMIC")) return "redirect:/login";
+        if (!hasRole("STUDENT") && !hasRole("ACADEMIC") && !hasRole("SUPPORT")) return "redirect:/login";
         model.addAttribute("ticket", new Ticket());
         return "ticket-form";
     }
@@ -81,6 +81,7 @@ public class TicketController {
         if (userDetails == null) return "redirect:/login";
         User user = userRepository.findByUsername(userDetails.getUsername());
         model.addAttribute("tickets", ticketService.getUserTickets(user));
+        model.addAttribute("unread", replyService.countUnreadByTicket(user));
         return "my-tickets";
     }
 
