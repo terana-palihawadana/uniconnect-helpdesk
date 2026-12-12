@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UniConnect Help Desk - Student support</title>
-    <meta name="description" content="Send a support ticket, talk to university staff in one conversation, book a consultation, and follow your request until it is resolved.">
+    <meta name="description" content="Submit academic, IT and administrative enquiries to university staff, track their progress and book consultations with academic staff.">
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -18,8 +18,8 @@
     <section class="uc-hero">
         <div class="uc-wrap uc-hero-grid">
             <div>
-                <h1>Ask for help once. See it through to the answer.</h1>
-                <p class="uc-hero-lead">Send a ticket about your course, your account or your paperwork. University staff reply in one conversation, and you can check its progress at any time.</p>
+                <h1>Student support for academic, IT and administrative enquiries</h1>
+                <p class="uc-hero-lead">Submit a ticket to the relevant university team, correspond with staff and monitor the progress of your request until it is resolved.</p>
                 <div class="uc-hero-actions" sec:authorize="isAnonymous()">
                     <a th:href="@{/register}" class="uc-btn uc-btn-amber">Create a student account</a>
                     <a th:href="@{/login}" class="uc-btn uc-btn-line">Sign in</a>
@@ -40,32 +40,32 @@
     <!-- Quick tasks -->
     <nav class="uc-tasks" aria-label="Quick tasks">
         <ul class="uc-wrap">
-            <li><a th:href="@{/tickets/submit}"><i class="fas fa-pen-to-square" aria-hidden="true"></i><strong>Submit a ticket</strong><span>Report a problem or ask a question</span></a></li>
-            <li><a th:href="@{/tickets/tracking}"><i class="fas fa-list-check" aria-hidden="true"></i><strong>Track a ticket</strong><span>See its status and your notes</span></a></li>
-            <li><a th:href="@{/student/book-sessions}"><i class="fas fa-calendar-check" aria-hidden="true"></i><strong>Book a consultation</strong><span>Meet a lecturer about your coursework</span></a></li>
-            <li><a th:href="@{/student/feedback}"><i class="fas fa-star" aria-hidden="true"></i><strong>Leave feedback</strong><span>Rate the help you received</span></a></li>
+            <li><a th:href="@{/tickets/submit}"><i class="fas fa-pen-to-square" aria-hidden="true"></i><strong>Submit a ticket</strong><span>Report an issue or make an enquiry</span></a></li>
+            <li><a th:href="@{/tickets/tracking}"><i class="fas fa-list-check" aria-hidden="true"></i><strong>Track a ticket</strong><span>View status updates and personal notes</span></a></li>
+            <li><a th:href="@{/student/book-sessions}"><i class="fas fa-calendar-check" aria-hidden="true"></i><strong>Book a consultation</strong><span>Arrange a meeting with academic staff</span></a></li>
+            <li><a th:href="@{/student/feedback}"><i class="fas fa-star" aria-hidden="true"></i><strong>Provide feedback</strong><span>Rate the support you received</span></a></li>
         </ul>
     </nav>
 
     <!-- Topics -->
     <section id="topics" class="uc-section">
         <div class="uc-wrap">
-            <h2>What we help with</h2>
-            <p class="uc-intro">Choose one of three categories when you send a ticket. If you're not sure, pick the closest one and explain the problem in your own words.</p>
+            <h2>Support categories</h2>
+            <p class="uc-intro">Each ticket is submitted under one of three categories, which determines the team that responds. If you are unsure, select the closest match and describe your enquiry in full.</p>
             <div class="uc-topics">
                 <div class="uc-topic">
                     <i class="fas fa-book-open" aria-hidden="true"></i>
                     <h3>Academic</h3>
                     <div>
-                        <p>Questions about your modules, coursework and exams. Answered by academic staff.</p>
-                        <ul><li>Module content</li><li>Assignment deadlines</li><li>Exam timetable</li><li>Marks and results</li></ul>
+                        <p>Enquiries about modules, coursework and examinations. Handled by academic staff.</p>
+                        <ul><li>Module content</li><li>Assignment deadlines</li><li>Examination timetables</li><li>Marks and results</li></ul>
                     </div>
                 </div>
                 <div class="uc-topic">
                     <i class="fas fa-laptop" aria-hidden="true"></i>
                     <h3>IT Services</h3>
                     <div>
-                        <p>Trouble with the technology you use to study. Answered by support staff.</p>
+                        <p>Technical issues with university systems and equipment. Handled by support staff.</p>
                         <ul><li>Campus Wi-Fi</li><li>Student email</li><li>Learning portal access</li><li>Lab computers</li></ul>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                     <i class="fas fa-file-lines" aria-hidden="true"></i>
                     <h3>Administration</h3>
                     <div>
-                        <p>Your student records, documents and payments. Answered by support staff.</p>
+                        <p>Student records, official documents and payments. Handled by support staff.</p>
                         <ul><li>Enrolment</li><li>Student ID cards</li><li>Letters and transcripts</li><li>Course fees</li></ul>
                     </div>
                 </div>
@@ -84,28 +84,28 @@
     <!-- How it works -->
     <section id="how" class="uc-section uc-tinted">
         <div class="uc-wrap">
-            <h2>What happens to your ticket</h2>
-            <p class="uc-intro">Every ticket shows its current status, so you can see where it stands without having to ask.</p>
+            <h2>How the process works</h2>
+            <p class="uc-intro">The status of each ticket is displayed at every stage, from submission to resolution.</p>
             <ol class="uc-steps">
                 <li>
                     <span class="uc-status">Open</span>
-                    <h3>You send it</h3>
-                    <p>Give it a title, category and priority, describe the problem, and attach a screenshot or document.</p>
+                    <h3>Submission</h3>
+                    <p>Provide a title, category, priority and description, and attach any supporting documents.</p>
                 </li>
                 <li>
                     <span class="uc-status uc-status-progress">In progress</span>
-                    <h3>The right team picks it up</h3>
-                    <p>Support staff take IT and administration tickets, and academic staff take academic ones. If nobody has claimed yours after 24 hours, it's assigned automatically.</p>
+                    <h3>Assignment</h3>
+                    <p>A member of the relevant team takes responsibility for the ticket. Tickets not claimed within 24 hours are assigned automatically.</p>
                 </li>
                 <li>
                     <span class="uc-status uc-status-progress">In progress</span>
-                    <h3>You talk it through</h3>
-                    <p>Reply to each other and share files in one conversation that stays with the ticket.</p>
+                    <h3>Correspondence</h3>
+                    <p>You and the assigned staff member exchange messages and files within the ticket.</p>
                 </li>
                 <li>
                     <span class="uc-status uc-status-done">Resolved</span>
-                    <h3>It's sorted</h3>
-                    <p>Staff mark the ticket as resolved, and you can rate the help you got. Still stuck? Reply and the ticket reopens.</p>
+                    <h3>Resolution</h3>
+                    <p>Staff mark the ticket as resolved and you may provide feedback. If further assistance is required, replying will reopen the ticket.</p>
                 </li>
             </ol>
         </div>
@@ -115,16 +115,16 @@
     <section id="sessions" class="uc-section">
         <div class="uc-wrap uc-split">
             <div>
-                <h2>Some things are easier to talk through</h2>
-                <p>A ticket suits a problem that can be fixed in writing. For coursework or project advice, book a consultation with a lecturer. When they accept, they set a time and it appears in your bookings.</p>
-                <a th:href="@{/student/book-sessions}" class="uc-btn uc-btn-blue">Book a consultation</a>
+                <h2>Academic consultations</h2>
+                <p>Students may request a meeting with a member of academic staff to discuss coursework, projects or academic progress. Once a request is accepted, the scheduled time is displayed in your bookings.</p>
+                <a th:href="@{/student/book-sessions}" class="uc-btn uc-btn-blue">Request a consultation</a>
             </div>
             <figure class="uc-booking">
                 <table>
                     <thead><tr><th scope="col">Topic</th><th scope="col">Time</th><th scope="col">Status</th></tr></thead>
                     <tbody>
-                    <tr><td>Final project idea</td><td>Tue 10:30</td><td><span class="uc-status uc-status-done">Accepted</span></td></tr>
-                    <tr><td>Help with recursion</td><td>Not set yet</td><td><span class="uc-status uc-status-progress">Pending</span></td></tr>
+                    <tr><td>Final project proposal</td><td>Tue 10:30</td><td><span class="uc-status uc-status-done">Accepted</span></td></tr>
+                    <tr><td>Programming coursework</td><td>To be confirmed</td><td><span class="uc-status uc-status-progress">Pending</span></td></tr>
                     </tbody>
                 </table>
                 <figcaption>Example bookings</figcaption>
@@ -135,15 +135,15 @@
     <!-- Details -->
     <section class="uc-section uc-joined">
         <div class="uc-wrap">
-            <h2>Everything stays with the ticket</h2>
-            <p class="uc-intro">No searching through old emails to find what was said.</p>
+            <h2>Ticket features</h2>
+            <p class="uc-intro">All correspondence, documents and records relating to an enquiry are kept in one place.</p>
             <dl class="uc-details">
-                <div><dt>Attachments</dt><dd>Add images, PDFs and Word documents of up to 5MB each.</dd></div>
-                <div><dt>Personal notes</dt><dd>Keep your own reminders on a ticket, then search them to find it again.</dd></div>
-                <div><dt>Full history</dt><dd>Each ticket records when it was created, assigned, replied to and resolved.</dd></div>
-                <div><dt>Priorities</dt><dd>Mark a ticket low, medium or high so staff can see what's pressing.</dd></div>
-                <div><dt>No hidden changes</dt><dd>Nobody can edit your replies, and the conversation says when staff edit or remove their own.</dd></div>
-                <div><dt>Private from other students</dt><dd>They can't open your tickets, conversations or files.</dd></div>
+                <div><dt>Attachments</dt><dd>Images, PDF files and Word documents of up to 5MB each are accepted.</dd></div>
+                <div><dt>Personal notes</dt><dd>Add searchable notes to your tickets. These are visible only to you.</dd></div>
+                <div><dt>Ticket history</dt><dd>Submission, assignment, replies and resolution are recorded with the date and time.</dd></div>
+                <div><dt>Priority levels</dt><dd>Indicate the urgency of an enquiry as low, medium or high.</dd></div>
+                <div><dt>Transparent records</dt><dd>Any reply that is edited or removed is noted in the conversation.</dd></div>
+                <div><dt>Confidentiality</dt><dd>Tickets, conversations and attachments are not accessible to other students.</dd></div>
             </dl>
         </div>
     </section>
@@ -151,12 +151,12 @@
     <!-- Portals -->
     <section id="portals" class="uc-section uc-tinted">
         <div class="uc-wrap">
-            <h2>Find your way in</h2>
-            <p class="uc-intro">Each role has its own sign-in page and dashboard.</p>
+            <h2>Access the portal</h2>
+            <p class="uc-intro">Select the sign-in page that corresponds to your role at the university.</p>
             <div class="uc-portals">
                 <div class="uc-portal uc-portal-main">
                     <h3>Students</h3>
-                    <p>Submit and track tickets, talk to staff, book consultations and leave feedback. Sign up with your student ID and university email.</p>
+                    <p>Submit and track tickets, correspond with staff, request consultations and provide feedback. Registration requires your student ID and university email address.</p>
                     <div class="uc-portal-actions">
                         <a th:href="@{/register}" class="uc-btn uc-btn-amber">Create account</a>
                         <a th:href="@{/student/login}" class="uc-btn uc-btn-line">Student sign in</a>
@@ -164,12 +164,12 @@
                 </div>
                 <div class="uc-portal">
                     <h3>Staff</h3>
-                    <p>For support staff and academic staff. Claim tickets, reply to students and keep internal notes.</p>
+                    <p>For support and academic staff. Manage assigned tickets, respond to students and maintain internal notes.</p>
                     <div class="uc-portal-actions"><a th:href="@{/academic/login}" class="uc-btn uc-btn-quiet">Staff sign in</a></div>
                 </div>
                 <div class="uc-portal">
                     <h3>Administrators</h3>
-                    <p>Manage accounts and roles, oversee every ticket and review student feedback.</p>
+                    <p>Manage user accounts and roles, oversee tickets and review student feedback.</p>
                     <div class="uc-portal-actions"><a th:href="@{/admin/login}" class="uc-btn uc-btn-quiet">Admin sign in</a></div>
                 </div>
             </div>
@@ -180,29 +180,29 @@
     <section id="faq" class="uc-section">
         <div class="uc-wrap uc-faq-grid">
             <div>
-                <h2>Common questions</h2>
-                <p class="uc-intro">Can't find your answer? Email <a class="uc-text-link" href="mailto:support@uniconnect.edu">support@uniconnect.edu</a>.</p>
+                <h2>Frequently asked questions</h2>
+                <p class="uc-intro">For further information, please contact <a class="uc-text-link" href="mailto:support@uniconnect.edu">support@uniconnect.edu</a>.</p>
             </div>
             <div class="uc-faq">
                 <details open>
-                    <summary>How soon will someone pick up my ticket?</summary>
-                    <p>Staff can claim a ticket as soon as you send it. If it's still unclaimed after 24 hours, the system assigns it to someone on the right team.</p>
+                    <summary>When will my ticket be reviewed?</summary>
+                    <p>Tickets are available to staff immediately after submission. Any ticket not claimed within 24 hours is automatically assigned to a member of the relevant team.</p>
                 </details>
                 <details>
-                    <summary>Who can read my tickets?</summary>
-                    <p>You, the team that handles that type of ticket, and administrators. Other students can't see your tickets, conversations or attachments.</p>
+                    <summary>Who can view my tickets?</summary>
+                    <p>Your tickets are visible to you, the team responsible for the category and administrators. Other students cannot view your tickets, conversations or attachments.</p>
                 </details>
                 <details>
-                    <summary>Can I change a ticket after sending it?</summary>
-                    <p>Yes. Open it from My Tickets to edit its details, replace the attachment or delete it.</p>
+                    <summary>Can I amend a ticket after submission?</summary>
+                    <p>Yes. Tickets can be edited or deleted, and attachments replaced, from the My Tickets page.</p>
                 </details>
                 <details>
-                    <summary>Which files can I attach?</summary>
-                    <p>Images (JPG, PNG, GIF, WebP and BMP), PDFs and Word documents, up to 5MB per file.</p>
+                    <summary>Which file types are accepted?</summary>
+                    <p>Images (JPG, PNG, GIF, WebP and BMP), PDF files and Word documents are accepted, up to 5MB per file.</p>
                 </details>
                 <details>
-                    <summary>I'm a member of staff. How do I get an account?</summary>
-                    <p>Ask an administrator to create one for you. Only students can sign up on this site.</p>
+                    <summary>How do staff members obtain an account?</summary>
+                    <p>Staff accounts are created by an administrator. Online registration is available to students only.</p>
                 </details>
             </div>
         </div>

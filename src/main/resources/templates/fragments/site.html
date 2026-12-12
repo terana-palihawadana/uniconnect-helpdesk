@@ -15,10 +15,10 @@
         </button>
         <nav id="uc-menu" class="uc-menu" aria-label="Main">
             <span class="uc-menu-links">
-                <a th:href="@{/} + '#topics'">What we help with</a>
+                <a th:href="@{/} + '#topics'">Support categories</a>
                 <a th:href="@{/} + '#how'">How it works</a>
                 <a th:href="@{/} + '#sessions'">Consultations</a>
-                <a th:href="@{/} + '#faq'">Questions</a>
+                <a th:href="@{/} + '#faq'">FAQ</a>
             </span>
             <span class="uc-menu-actions">
                 <a sec:authorize="isAnonymous()" th:href="@{/login}" class="uc-btn uc-btn-quiet">Sign in</a>
@@ -40,7 +40,7 @@
                     <img th:src="@{/images/logo.svg}" alt="" width="40" height="40">
                     <span>UniConnect <b>Help Desk</b></span>
                 </a>
-                <p>One place for students to ask for help, and for staff to answer.</p>
+                <p>Academic, IT and administrative support for university students.</p>
                 <p><a href="mailto:support@uniconnect.edu"><i class="fas fa-envelope" aria-hidden="true"></i> support@uniconnect.edu</a></p>
             </div>
             <nav aria-label="For students">
@@ -48,7 +48,7 @@
                 <a th:href="@{/tickets/submit}">Submit a ticket</a>
                 <a th:href="@{/tickets/tracking}">Track a ticket</a>
                 <a th:href="@{/student/book-sessions}">Book a consultation</a>
-                <a th:href="@{/student/feedback}">Leave feedback</a>
+                <a th:href="@{/student/feedback}">Provide feedback</a>
             </nav>
             <nav aria-label="Accounts">
                 <h2>Accounts</h2>
@@ -59,9 +59,9 @@
             </nav>
             <nav aria-label="Help">
                 <h2>Help</h2>
-                <a th:href="@{/} + '#topics'">What we help with</a>
+                <a th:href="@{/} + '#topics'">Support categories</a>
                 <a th:href="@{/} + '#how'">How it works</a>
-                <a th:href="@{/} + '#faq'">Common questions</a>
+                <a th:href="@{/} + '#faq'">Frequently asked questions</a>
                 <a href="https://github.com/terana-palihawadana/uniconnect-helpdesk" target="_blank" rel="noopener">Source code on GitHub</a>
             </nav>
         </div>

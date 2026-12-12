@@ -136,7 +136,7 @@
                 <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
             </div>
             <div th:if="${ticket.status.name() == 'RESOLVED'}" class="alert alert-info">
-                This ticket is resolved. If you still need help, send a reply and it will be reopened.
+                This ticket has been resolved. If further assistance is required, sending a reply will reopen it.
             </div>
             <form th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
                 <!-- Subject field -->
