@@ -57,27 +57,8 @@ html { scroll-behavior: smooth; }
 .uc-hero h1 { font-size: clamp(2.3rem, 5vw, 3.7rem); font-weight: 800; letter-spacing: -.025em; margin: 0 0 20px; }
 .uc-hero-lead { font-size: 1.16rem; color: #d5e1fb; margin: 0 0 30px; max-width: 33em; }
 .uc-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.uc-hero-note { margin: 18px 0 0; color: #d5e1fb; font-size: .95rem; }
-.uc-hero-note a { color: #fff; }
 
-/* Example ticket */
-.uc-ticket { margin: 0; }
-.uc-ticket-card { background: #fff; color: var(--uc-ink); border-radius: 16px; overflow: hidden; }
-.uc-ticket-top { padding: 20px 22px 16px; border-bottom: 1px solid var(--uc-line); }
-.uc-ticket-title { font-weight: 700; font-size: 1.08rem; margin: 0 0 4px; line-height: 1.35; }
-.uc-ticket-meta { margin: 0; color: var(--uc-muted); font-size: .88rem; }
-.uc-track { display: flex; list-style: none; margin: 16px 0 0; padding: 0; gap: 6px; font-size: .82rem; font-weight: 600; color: var(--uc-muted); }
-.uc-track li { flex: 1; border-top: 4px solid var(--uc-line); padding-top: 7px; }
-.uc-track .is-done { border-color: var(--uc-blue); color: var(--uc-ink); }
-.uc-track .is-now { border-color: var(--uc-amber); color: var(--uc-ink); }
-.uc-thread { padding: 18px 22px 22px; background: var(--uc-tint); display: grid; gap: 12px; font-size: .95rem; }
-.uc-msg { justify-self: start; max-width: 88%; padding: 11px 15px; border-radius: 14px 14px 14px 4px; background: #fff; border: 1px solid var(--uc-line); }
-.uc-msg p { margin: 0; }
-.uc-msg b { display: block; font-size: .82rem; color: var(--uc-muted); }
-.uc-msg-me { justify-self: end; background: var(--uc-blue); border-color: var(--uc-blue); color: #fff; border-radius: 14px 14px 4px 14px; }
-.uc-msg-me b { color: #e8f0ff; }
-.uc-file { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; font-size: .85rem; font-weight: 600; }
-.uc-ticket figcaption { margin-top: 10px; font-size: .85rem; color: #d5e1fb; text-align: right; }
+.uc-hero-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 60% 50%; border-radius: 16px; }
 
 /* Quick tasks: overlap the hero */
 .uc-tasks { margin-top: -64px; position: relative; }
