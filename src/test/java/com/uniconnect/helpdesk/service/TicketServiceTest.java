@@ -1,23 +1,64 @@
 package com.uniconnect.helpdesk.service;
 
+import com.uniconnect.helpdesk.entity.InternalNote;
+import com.uniconnect.helpdesk.entity.PersonalNote;
+import com.uniconnect.helpdesk.entity.SessionBooking;
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.FeedbackRepository;
+import com.uniconnect.helpdesk.repository.InternalNoteRepository;
+import com.uniconnect.helpdesk.repository.PersonalNoteRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
+import jakarta.persistence.ManyToOne;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TicketServiceTest {
 
     @Mock private TicketRepository ticketRepository;
+    @Mock private InternalNoteRepository internalNoteRepository;
+    @Mock private PersonalNoteRepository personalNoteRepository;
+    @Mock private FeedbackRepository feedbackRepository;
     @InjectMocks private TicketService ticketService;
+
+    @Test
+    void deletingATicketRemovesItsNotesFirst() {
+        User student = new User();
+        student.setId(1L);
+        Ticket ticket = new Ticket();
+        ticket.setSubmittedBy(student);
+        List<InternalNote> staffNotes = List.of(new InternalNote());
+        List<PersonalNote> studentNotes = List.of(new PersonalNote());
+        when(ticketRepository.findById(5L)).thenReturn(Optional.of(ticket));
+        when(internalNoteRepository.findByTicketOrderByCreatedAtAsc(ticket)).thenReturn(staffNotes);
+        when(personalNoteRepository.findByTicket(ticket)).thenReturn(studentNotes);
+        when(feedbackRepository.findByTicket(ticket)).thenReturn(Optional.empty());
+
+        ticketService.deleteTicket(5L, student);
+
+        var order = inOrder(internalNoteRepository, personalNoteRepository, ticketRepository);
+        order.verify(internalNoteRepository).deleteAll(staffNotes);
+        order.verify(personalNoteRepository).deleteAll(studentNotes);
+        order.verify(ticketRepository).delete(ticket);
+    }
+
+    @Test
+    void deletingASessionBookingKeepsTheStudentAccount() throws Exception {
+        ManyToOne student = SessionBooking.class.getDeclaredField("student").getAnnotation(ManyToOne.class);
+        assertEquals(0, student.cascade().length);
+    }
 
     @Test
     void newTicketIgnoresFieldsThatAreNotOnTheForm() throws Exception {

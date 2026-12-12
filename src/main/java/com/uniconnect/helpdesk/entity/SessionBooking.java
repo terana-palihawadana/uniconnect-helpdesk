@@ -14,7 +14,7 @@ public class SessionBooking {
     private Long id;
 
     // If the student is deleted → delete their sessions
-    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.REMOVE)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id", nullable = false, foreignKey = @ForeignKey(name = "fk_session_student"))
     private User student;
 

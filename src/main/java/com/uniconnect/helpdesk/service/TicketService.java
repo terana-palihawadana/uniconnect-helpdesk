@@ -1,8 +1,12 @@
 package com.uniconnect.helpdesk.service;
 
+import com.uniconnect.helpdesk.entity.Attachment;
 import com.uniconnect.helpdesk.entity.PersonalNote;
+import com.uniconnect.helpdesk.entity.Reply;
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.FeedbackRepository;
+import com.uniconnect.helpdesk.repository.InternalNoteRepository;
 import com.uniconnect.helpdesk.repository.PersonalNoteRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
@@ -12,12 +16,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,6 +35,12 @@ public class TicketService {
 
     @Autowired
     private PersonalNoteRepository personalNoteRepository;
+
+    @Autowired
+    private InternalNoteRepository internalNoteRepository;
+
+    @Autowired
+    private FeedbackRepository feedbackRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -112,6 +124,7 @@ public class TicketService {
         return ticket;
     }
 
+    @Transactional
     public void deleteTicket(Long ticketId, User user) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
@@ -120,16 +133,31 @@ public class TicketService {
             throw new RuntimeException("Unauthorized to delete this ticket");
         }
 
+        List<Path> files = new ArrayList<>();
         if (ticket.getAttachmentPath() != null && !ticket.getAttachmentPath().isEmpty()) {
+            files.add(Paths.get(UPLOAD_DIR).resolve(ticket.getAttachmentPath()));
+        }
+        for (Reply reply : ticket.getReplies()) {
+            for (Attachment attachment : reply.getAttachments()) {
+                files.add(Paths.get(attachment.getFilePath()));
+            }
+        }
+
+        // Notes and feedback point at the ticket, so they have to go first
+        internalNoteRepository.deleteAll(internalNoteRepository.findByTicketOrderByCreatedAtAsc(ticket));
+        personalNoteRepository.deleteAll(personalNoteRepository.findByTicket(ticket));
+        feedbackRepository.findByTicket(ticket).ifPresent(feedbackRepository::delete);
+        ticketRepository.delete(ticket);
+        ticketRepository.flush();
+
+        // Remove the files only once the database has accepted the delete
+        for (Path file : files) {
             try {
-                Path filePath = Paths.get(UPLOAD_DIR).resolve(ticket.getAttachmentPath());
-                Files.deleteIfExists(filePath);
+                Files.deleteIfExists(file);
             } catch (IOException e) {
                 System.err.println("Failed to delete file: " + e.getMessage());
             }
         }
-
-        ticketRepository.delete(ticket);
     }
 
     @PostConstruct

@@ -224,9 +224,7 @@ public class TicketController {
                                RedirectAttributes redirectAttributes) {
         try {
             User user = userRepository.findByUsername(userDetails.getUsername());
-            Ticket ticket = ticketService.getTicketById(id, user);
             ticketService.deleteTicket(id, user);
-            ticketHistoryService.logHistory(ticket, "Ticket Deleted", user.getUsername(), "Ticket was deleted");
 
             redirectAttributes.addFlashAttribute("success", "Ticket deleted successfully!");
             return "redirect:/tickets/my-tickets";
