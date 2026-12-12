@@ -118,12 +118,12 @@ mvnw.cmd spring-boot:run
 
 On first start with an empty database, the app creates an admin account from the `app.admin.*` values in your local config file. Sign in with it at the admin login page.
 
-Students and academic staff register themselves:
+Students register themselves. Academic staff accounts are created by an admin:
 
 | Role | How the account is created |
 |------|----------------------------|
 | Student | http://localhost:8080/register |
-| Academic staff | http://localhost:8080/register?role=ACADEMIC |
+| Academic staff | Created by an admin from **Admin dashboard → Users** |
 | Admin | First admin from config; more admins from **Admin dashboard → Users** |
 
 After signing in, each user is sent to the dashboard for their role.
@@ -193,7 +193,8 @@ mvnw.cmd test
 |------------|--------|
 | `AssignmentStrategyTest` | Strategy Pattern context, round-robin rotation, manual assignment |
 | `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules per role |
-| `RegisterControllerTest` | Public registration, including blocking admin sign-up |
+| `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
+| `AdminControllerTest` | Admins creating academic staff accounts |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |
 | `UniconnectHelpdeskApplicationTests` | The full application context starts |
 

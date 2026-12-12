@@ -23,17 +23,14 @@ class RegisterControllerTest {
     @InjectMocks private RegisterController controller;
 
     @Test
-    void registrationFormDoesNotOfferAdminRole() {
+    void cannotRegisterAsAcademicStaff() {
         Model model = new ExtendedModelMap();
-        controller.registerForm("ADMIN", model);
-        assertEquals("STUDENT", model.getAttribute("selectedRole"));
-    }
 
-    @Test
-    void registrationFormOffersAcademicRole() {
-        Model model = new ExtendedModelMap();
-        controller.registerForm("ACADEMIC", model);
-        assertEquals("ACADEMIC", model.getAttribute("selectedRole"));
+        String view = controller.register("mallory", "secret123", "ACADEMIC", "mallory@example.com", model);
+
+        assertEquals("register", view);
+        assertNotNull(model.getAttribute("error"));
+        verify(userRepository, never()).save(any());
     }
 
     @Test
@@ -54,6 +51,6 @@ class RegisterControllerTest {
         String view = controller.register("alice", "secret123", "STUDENT", "alice@example.com", new ExtendedModelMap());
 
         assertEquals("redirect:/student/login?registered", view);
-        verify(userRepository).save(any());
+        verify(userRepository).save(argThat(user -> "STUDENT".equals(user.getRole())));
     }
 }
