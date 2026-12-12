@@ -30,7 +30,6 @@
                     <a sec:authorize="hasRole('ACADEMIC')" th:href="@{/academic/dashboard}" class="uc-btn uc-btn-amber">Open the staff dashboard</a>
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/home}" class="uc-btn uc-btn-amber">Open the admin dashboard</a>
                 </div>
-                <p class="uc-hero-note" sec:authorize="isAnonymous()">Academic staff: <a th:href="@{/academic/login}">sign in here</a>.</p>
             </div>
 
             <figure class="uc-ticket">

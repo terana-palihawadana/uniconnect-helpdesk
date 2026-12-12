@@ -101,8 +101,28 @@ public class Ticket {
         return submittedBy != null && submittedBy.getId().equals(currentUser.getId());
     }
 
-    // Enums
-    public enum TicketCategory { ACADEMIC, IT_SERVICES, ADMINISTRATION }
-    public enum TicketPriority { LOW, MEDIUM, HIGH }
-    public enum TicketStatus { OPEN, IN_PROGRESS, RESOLVED, CLOSED }
+    // Enums (the label is shown on pages, the name is stored in the database)
+    public enum TicketCategory {
+        ACADEMIC("Academic"), IT_SERVICES("IT Services"), ADMINISTRATION("Administration");
+
+        private final String label;
+        TicketCategory(String label) { this.label = label; }
+        public String getLabel() { return label; }
+    }
+
+    public enum TicketPriority {
+        LOW("Low"), MEDIUM("Medium"), HIGH("High");
+
+        private final String label;
+        TicketPriority(String label) { this.label = label; }
+        public String getLabel() { return label; }
+    }
+
+    public enum TicketStatus {
+        OPEN("Open"), IN_PROGRESS("In progress"), RESOLVED("Resolved"), CLOSED("Closed");
+
+        private final String label;
+        TicketStatus(String label) { this.label = label; }
+        public String getLabel() { return label; }
+    }
 }

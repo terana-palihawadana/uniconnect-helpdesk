@@ -30,6 +30,7 @@ import java.util.Optional;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -96,6 +97,20 @@ class TicketPrivacyTest {
     private void expectReplyFile(String name, String role, int expected) throws Exception {
         mvc.perform(get("/attachments/reply/20").with(as(name, role))).andExpect(status().is(expected));
         mvc.perform(get("/attachments/download/20").with(as(name, role))).andExpect(status().is(expected));
+    }
+
+    @Test
+    void deletePageShowsTheTicketAndTheLogoutButton() throws Exception {
+        ticket.setTicketId("TKT-1");
+        ticket.setCategory(Ticket.TicketCategory.IT_SERVICES);
+        ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
+        when(ticketService.getTicketById(eq(10L), any())).thenReturn(ticket);
+
+        mvc.perform(get("/tickets/delete/10").with(as("owner", "STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("TKT-1")))
+                .andExpect(content().string(containsString("In progress")))
+                .andExpect(content().string(containsString("action=\"/logout\" method=\"post\"")));
     }
 
     @Test

@@ -22,7 +22,7 @@ html { scroll-behavior: smooth; }
 .uc-page section[id] { scroll-margin-top: 73px; }
 
 /* Buttons */
-.uc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 2px solid transparent; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+.uc-btn { font: inherit; cursor: pointer; background: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 2px solid transparent; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color .15s, border-color .15s; }
 .uc-btn-blue { background: var(--uc-blue); color: #fff; }
 .uc-btn-blue:hover { background: var(--uc-deep); color: #fff; }
 .uc-btn-amber { background: var(--uc-amber); color: var(--uc-navy); }
@@ -34,15 +34,20 @@ html { scroll-behavior: smooth; }
 
 /* Header */
 .uc-header { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--uc-line); }
-.uc-header-row { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 24px; }
+.uc-header-row { display: flex; align-items: center; min-height: 76px; gap: 24px; padding-inline: clamp(20px, 4vw, 64px); }
 .uc-skip { position: absolute; left: -999px; }
 .uc-skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 14px; z-index: 30; }
 .uc-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--uc-navy); font-size: 1.12rem; text-decoration: none; white-space: nowrap; }
 .uc-brand:hover { color: var(--uc-blue); }
-.uc-menu { display: flex; align-items: center; gap: 26px; }
-.uc-menu > a { color: var(--uc-ink); text-decoration: none; font-weight: 500; }
-.uc-menu > a:hover { color: var(--uc-blue); }
-.uc-menu-actions { display: flex; gap: 10px; }
+.uc-menu { display: flex; align-items: center; flex: 1; gap: 24px; }
+.uc-menu-links { display: flex; gap: clamp(18px, 2.6vw, 44px); margin-inline: auto; }
+.uc-menu-links a { color: var(--uc-ink); text-decoration: none; font-weight: 500; padding: 6px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.uc-menu-links a:hover { color: var(--uc-blue); }
+.uc-menu-links a[aria-current] { color: var(--uc-blue); font-weight: 700; border-color: var(--uc-amber); }
+.uc-menu-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.uc-menu-links + .uc-menu-actions { margin-left: 0; }
+.uc-menu-actions form { margin: 0; }
+.uc-user { color: var(--uc-muted); font-size: .93rem; margin-right: 6px; white-space: nowrap; }
 .uc-menu-actions .uc-btn { padding: 8px 16px; }
 .uc-menu-btn { display: none; background: none; border: 2px solid var(--uc-line); border-radius: 8px; padding: 9px 14px; font: inherit; font-weight: 700; color: var(--uc-navy); cursor: pointer; white-space: nowrap; }
 
@@ -166,16 +171,26 @@ html { scroll-behavior: smooth; }
 .uc-role-banner { background: var(--uc-deep); color: #fff; padding: 44px 0; text-align: center; }
 .uc-role-banner h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; }
 .uc-role-banner p { margin: 0; color: #d5e1fb; font-size: 1.08rem; }
-.uc-role-icon { display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 92px; border-radius: 50%; margin-bottom: 16px; }
+.uc-role-icon { background: #e3ecfd; color: var(--uc-blue); display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 92px; border-radius: 50%; margin-bottom: 16px; }
 .uc-role-cards { max-width: 1184px; }
-.uc-role-admin { color: #8a6100; }
+.uc-role-cards .card { border: 1px solid var(--uc-line) !important; border-radius: 16px; box-shadow: none !important; color: var(--uc-ink); }
+.uc-role-cards .card-title { font-weight: 700; color: var(--uc-navy); }
+.uc-role-cards .card-footer { padding: 0 22px 22px; }
+.uc-role-cards .btn { border-radius: 8px; font-weight: 700; padding: 10px; }
+.uc-role-cards .btn-primary { background: var(--uc-blue); border-color: var(--uc-blue); }
+.uc-role-cards .btn-primary:hover { background: var(--uc-deep); border-color: var(--uc-deep); }
+.uc-role-cards .btn-outline-primary { border-color: #b9c8e2; color: var(--uc-deep); }
+.uc-role-cards .btn-outline-primary:hover { background: var(--uc-tint); border-color: var(--uc-blue); }
 
 @media (max-width: 960px) {
     .uc-menu-btn { display: block; }
     .uc-menu { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--uc-line); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; box-shadow: 0 14px 24px rgba(0, 31, 92, .12); }
     .uc-menu.is-open { display: flex; }
-    .uc-menu > a { padding: 13px 0; border-bottom: 1px solid var(--uc-line); }
-    .uc-menu-actions { margin-top: 18px; }
+    .uc-header-row { justify-content: space-between; }
+    .uc-menu-links { flex-direction: column; gap: 0; margin: 0; }
+    .uc-menu-links a, .uc-menu-links a[aria-current] { padding: 13px 0; border-bottom: 1px solid var(--uc-line); }
+    .uc-menu-actions { margin: 18px 0 0; flex-wrap: wrap; }
+    .uc-menu-actions form { flex: 1; display: flex; }
     .uc-menu-actions .uc-btn { flex: 1; padding: 12px; }
     .uc-hero { padding: 52px 0 110px; }
     .uc-hero-grid, .uc-split { grid-template-columns: 1fr; gap: 40px; }

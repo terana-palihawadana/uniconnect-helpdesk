@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <!-- Theme for every signed-in page; goes last in <head> so it wins over Bootstrap -->
+    <th:block th:fragment="theme">
+        <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+        <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" th:href="@{/css/site.css}">
+        <link rel="stylesheet" th:href="@{/css/app.css}">
+    </th:block>
+</head>
+<body>
+
+<!-- Menu for signed-in users. The links depend on the role. -->
+<header th:fragment="header" class="uc-header">
+    <div class="uc-header-row">
+        <a class="uc-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="" width="40" height="40">
+            <span>UniConnect <b>Help Desk</b></span>
+        </a>
+        <button class="uc-menu-btn" type="button" aria-expanded="false" aria-controls="uc-menu">
+            <i class="fas fa-bars" aria-hidden="true"></i> Menu
+        </button>
+        <nav id="uc-menu" class="uc-menu" aria-label="Main">
+            <span class="uc-menu-links" sec:authorize="hasRole('STUDENT')">
+                <a th:href="@{/student/dashboard}">Dashboard</a>
+                <a th:href="@{/tickets/submit}">Submit ticket</a>
+                <a th:href="@{/tickets/my-tickets}">My tickets</a>
+                <a th:href="@{/tickets/tracking}">Ticket tracking</a>
+                <a th:href="@{/student/book-sessions}">Book sessions</a>
+                <a th:href="@{/student/feedback}">Feedback</a>
+            </span>
+            <span class="uc-menu-links" sec:authorize="hasRole('ACADEMIC')">
+                <a th:href="@{/academic/dashboard}">All tickets</a>
+                <a th:href="@{/academic/my-assigned-tickets}">My assigned tickets</a>
+                <a th:href="@{/academic/sessions}">Sessions</a>
+            </span>
+            <span class="uc-menu-links" sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin/home}">Dashboard</a>
+                <a th:href="@{/admin/users}">Users</a>
+                <a th:href="@{/admin/tickets}">Tickets</a>
+                <a th:href="@{/admin/feedback}">Feedback</a>
+            </span>
+            <span class="uc-menu-actions">
+                <span class="uc-user" sec:authorize="isAuthenticated()"><i class="fas fa-user" aria-hidden="true"></i> <span sec:authentication="name"></span></span>
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                    <button type="submit" class="uc-btn uc-btn-quiet">Log out</button>
+                </form>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="uc-btn uc-btn-blue">Sign in</a>
+            </span>
+        </nav>
+    </div>
+    <script th:src="@{/js/menu.js}" defer></script>
+</header>
+
+<!-- Ticket status label -->
+<span th:fragment="status(value)" th:if="${value != null}" class="uc-status" th:classappend="'uc-status-' + ${value.name().toLowerCase()}" th:text="${value.label}">Open</span>
+
+</body>
+</html>
