@@ -10,6 +10,9 @@ import java.util.List;
 @Data
 public class User {
 
+    // Shown in place of the name once a staff member's account is deleted
+    public static final String FORMER_STAFF = "Former staff member";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -21,7 +24,7 @@ public class User {
     private String password;
 
     @Column(nullable = false)
-    private String role; // ADMIN, ACADEMIC, STUDENT
+    private String role; // ADMIN, ACADEMIC, SUPPORT, STUDENT
 
     @Column(unique = true, nullable = false)
     private String email;
@@ -36,12 +39,12 @@ public class User {
     @OneToMany(mappedBy = "assignedTo")
     private List<Ticket> assignedTickets = new ArrayList<>();
 
-    // Replies created by this user → delete when user deleted
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    // Replies created by this user → keep, set NULL (a student's replies go with their tickets)
+    @OneToMany(mappedBy = "user")
     private List<Reply> replies = new ArrayList<>();
 
-    // Internal notes created by this user → delete when user deleted
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    // Internal notes created by this user → keep for the next staff member, set NULL
+    @OneToMany(mappedBy = "user")
     private List<InternalNote> internalNotes = new ArrayList<>();
 
     // Personal notes created by this user → delete when user deleted
@@ -57,7 +60,7 @@ public class User {
     private List<SessionBooking> academicSessions = new ArrayList<>();
 
     // System notes triggered by this user → keep, set NULL
-    @OneToMany(mappedBy = "triggeredBy",cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "triggeredBy")
     private List<SystemNote> systemNotes = new ArrayList<>();
 
     // Helper Methods
@@ -72,6 +75,18 @@ public class User {
         return normalizedRole.equals(normalizedInput);
     }
 
+    // Staff who answer tickets: support staff and academic staff
+    public boolean isStaff() {
+        return hasRole("SUPPORT") || hasRole("ACADEMIC");
+    }
+
+    public String getRoleLabel() {
+        if (hasRole("SUPPORT")) return "Support staff";
+        if (hasRole("ACADEMIC")) return "Academic staff";
+        if (hasRole("ADMIN")) return "Admin";
+        return "Student";
+    }
+
     // Cleanup Hook: Before Deleting User
     @PreRemove
     private void preRemove() {
@@ -82,10 +97,31 @@ public class User {
             }
         }
 
-        // Nullify academic from session bookings, but don't delete them
+        // Keep their session bookings, without the academic
         if (academicSessions != null) {
             for (SessionBooking s : academicSessions) {
                 s.setAcademic(null);
+                // Nobody is left to answer these
+                if (s.getStatus() == SessionBooking.BookingStatus.PENDING) {
+                    s.setStatus(SessionBooking.BookingStatus.CANCELLED);
+                }
+            }
+        }
+
+        // Keep the conversations and notes complete for everyone else
+        if (replies != null) {
+            for (Reply r : replies) {
+                r.setUser(null);
+            }
+        }
+        if (internalNotes != null) {
+            for (InternalNote n : internalNotes) {
+                n.setUser(null);
+            }
+        }
+        if (systemNotes != null) {
+            for (SystemNote n : systemNotes) {
+                n.setTriggeredBy(null);
             }
         }
     }

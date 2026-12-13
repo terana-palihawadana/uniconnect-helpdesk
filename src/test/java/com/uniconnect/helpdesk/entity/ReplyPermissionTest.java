@@ -54,8 +54,24 @@ class ReplyPermissionTest {
     }
 
     @Test
-    void adminCanAlwaysEdit() {
-        assertTrue(replyBy(assignedStaff, 120).canEdit(admin));
+    void nobodyCanRewriteSomeoneElsesWords() {
+        assertFalse(replyBy(student, 1).canEdit(assignedStaff));
+        assertFalse(replyBy(student, 1).canEdit(admin));
+        assertFalse(replyBy(student, 1).canDelete(assignedStaff));
+    }
+
+    @Test
+    void adminCanRemoveARecentReply() {
+        assertTrue(replyBy(student, 30).canDelete(admin));
+        assertFalse(replyBy(student, 90).canDelete(admin));
+    }
+
+    @Test
+    void aReplyIsLockedOnceTheOtherPersonHasReadIt() {
+        Reply reply = replyBy(assignedStaff, 1);
+        reply.setViewed(true);
+        assertFalse(reply.canEdit(assignedStaff));
+        assertFalse(reply.canDelete(assignedStaff));
     }
 
     @Test

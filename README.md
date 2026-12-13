@@ -30,22 +30,30 @@
 
 ## Overview
 
-UniConnect Helpdesk is a web application for handling student support requests at a university. Students raise tickets, track their progress, and talk to staff in a conversation thread. Academic staff pick up and resolve tickets, keep private internal notes, and manage consultation session requests. Admins manage users, oversee every ticket and conversation, and review student feedback. Unclaimed tickets are assigned to staff automatically.
+UniConnect Helpdesk is a web application for handling student support requests at a university. Students raise tickets, track their progress, and talk to staff in a conversation thread. Support staff answer IT and administration tickets, and academic staff answer academic tickets and accept consultation requests. Both keep private internal notes. Admins manage users, oversee every ticket and conversation, and review student feedback. Unclaimed tickets are assigned to someone on the right team automatically.
 
 ## Features
 
-- Separate portals and logins for students, academic staff, and admins
-- Ticket submission with categories, priorities, and file attachments
+- Public landing page that explains the service and links to each portal
+- Separate portals for students, staff, and admins; each sign-in page only accepts its own accounts
+- Tickets go to the right team by category: support staff or academic staff
+- Ticket submission with categories, priorities, and file attachments (images, PDF, and Word documents up to 5MB)
 - Ticket tracking with status filters and personal notes for students
+- Tables list the newest first, with search, filters, and sortable column headings
 - Conversation threads between students and assigned staff, with attachments
-- Reply editing (within 15 minutes) and deletion (within 1 hour) for assigned staff
-- System notes that record every reply edit and deletion
+- Unread reply counts, and a "read" mark once the other person has opened a reply
+- Staff can edit (within 15 minutes) or delete (within 1 hour) their own replies until the student has read them
+- A student reply reopens a resolved ticket
+- System notes in the conversation for claims, resolutions, reopened tickets, and every reply edit or deletion
 - Private internal notes for the assigned staff member
+- Attachments open only for the student who owns the ticket, the team that handles it, and admins
 - Full ticket history: replies, edits, deletions, assignments, and status changes
 - Ticket assignment with the Strategy Pattern (manual or round-robin), plus automatic assignment of tickets left unclaimed for 24 hours
-- Consultation session booking: students request, academic staff accept or reject
+- Consultation booking: students request, academic staff accept or reject
 - Star ratings and comments on resolved tickets, with an admin feedback dashboard
 - Admin user management (create, update roles, delete) and ticket oversight
+- When a staff account is deleted, their replies and notes stay under "Former staff member" and their unfinished tickets return to the queue
+- Uploaded files are kept in a local folder, or in an S3-compatible bucket if one is configured
 - BCrypt password hashing, CSRF protection, and role-based access control with Spring Security
 
 ## Stack
@@ -55,6 +63,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 | Backend | Java 24, Spring Boot 3.5, Spring MVC, Spring Security, Spring Data JPA (Hibernate) |
 | Views | Thymeleaf, Bootstrap 5, Font Awesome 6 |
 | Database | Microsoft SQL Server |
+| File storage | Local `uploads/` folder by default; optional S3-compatible bucket (AWS SDK) |
 | Build | Maven (wrapper included), Lombok |
 | Tests | JUnit 5, Spring Boot Test, Spring Security Test |
 
@@ -110,7 +119,7 @@ mvnw.cmd spring-boot:run
 |------------|-----|
 | Home | http://localhost:8080 |
 | Student login | http://localhost:8080/student/login |
-| Academic login | http://localhost:8080/academic/login |
+| Staff login (support and academic) | http://localhost:8080/academic/login |
 | Admin login | http://localhost:8080/admin/login |
 | Register | http://localhost:8080/register |
 
@@ -118,12 +127,12 @@ mvnw.cmd spring-boot:run
 
 On first start with an empty database, the app creates an admin account from the `app.admin.*` values in your local config file. Sign in with it at the admin login page.
 
-Students and academic staff register themselves:
+Students register themselves. Staff accounts are created by an admin. Create at least one support staff and one academic staff account, so every type of ticket has someone to answer it:
 
 | Role | How the account is created |
 |------|----------------------------|
 | Student | http://localhost:8080/register |
-| Academic staff | http://localhost:8080/register?role=ACADEMIC |
+| Support staff, academic staff | Created by an admin from **Admin dashboard → Users** |
 | Admin | First admin from config; more admins from **Admin dashboard → Users** |
 
 After signing in, each user is sent to the dashboard for their role.
@@ -136,6 +145,7 @@ After signing in, each user is sent to the dashboard for their role.
 | Database username | `application-local.properties` or `DB_USERNAME` env variable | `sa` |
 | Database password | `application-local.properties` or `DB_PASSWORD` env variable | none (required) |
 | First admin account | `app.admin.username`, `app.admin.password`, `app.admin.email` in `application-local.properties`, or `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` env variables | none; used only when no admin exists |
+| Uploaded files | `app.storage.*` in `application-local.properties` | `uploads/` folder |
 | Server port | `application.properties` | `8080` |
 
 Credentials can come from either the local file or environment variables:
@@ -148,7 +158,44 @@ $env:DB_PASSWORD="your_password"
 export DB_PASSWORD=your_password
 ```
 
-Uploaded attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git.
+### Uploaded files
+
+By default, attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git, and needs no setup.
+
+To use a bucket instead, add these lines to `application-local.properties` and restart the app:
+
+```properties
+app.storage.bucket=your-bucket-name
+app.storage.endpoint=https://<account-id>.r2.cloudflarestorage.com
+app.storage.access-key=your_access_key
+app.storage.secret-key=your_secret_key
+```
+
+Any S3-compatible bucket works, such as Cloudflare R2, AWS S3 or Backblaze B2. For AWS S3, leave out the endpoint and set `app.storage.region`. Keep the bucket private: files are only sent through the app, which checks who may open them.
+
+Files are not copied when you switch, so attachments saved in one place do not open while the app uses the other.
+
+### Production settings
+
+Set `SPRING_PROFILES_ACTIVE=prod` to use `application-prod.properties`. It turns off SQL and debug logging, sends session cookies over HTTPS only, and reads its settings from environment variables. A bucket is required here, because many hosts erase local files when the app restarts:
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `DB_URL` | Yes | JDBC URL, e.g. `jdbc:sqlserver://host:1433;databaseName=uniconnect_db;encrypt=true` |
+| `DB_USERNAME`, `DB_PASSWORD` | Yes | Database login |
+| `STORAGE_BUCKET` | Yes | Name of the bucket for uploaded files |
+| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | Yes | Bucket access key, with permission to read, write and delete files |
+| `STORAGE_ENDPOINT` | Except on AWS S3 | The provider's S3 address, e.g. `https://<account-id>.r2.cloudflarestorage.com` |
+| `STORAGE_REGION` | Depends on the provider | Bucket region, e.g. `eu-west-1` on AWS (default `auto`, which suits Cloudflare R2) |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` | First start | First admin account |
+| `PORT` | No | Server port (default `8080`) |
+
+Build and run the packaged application:
+
+```bash
+./mvnw clean package
+java -jar target/helpdesk-0.0.1-SNAPSHOT.jar
+```
 
 ## Usage
 
@@ -167,16 +214,18 @@ Browser ──► Spring Security ──► Controllers ──► Services ─�
 
 | Role | What they can do |
 |------|------------------|
-| Student | Submit, edit, and track tickets; reply in conversations; keep personal notes; book sessions; leave feedback |
-| Academic staff | Claim and resolve tickets; reply, edit, and delete replies; keep internal notes; view ticket history; accept or reject sessions |
+| Student | Submit, edit, and track tickets; reply in conversations; keep personal notes; book consultations; leave feedback |
+| Support staff | Claim and resolve IT and administration tickets; reply to students; keep internal notes; view ticket history |
+| Academic staff | The same for academic tickets; accept or reject consultation requests |
 | Admin | Manage users and roles; view, inspect, and delete any ticket; read conversations and history; review and delete feedback |
 
 ### Ticket lifecycle
 
 ```text
-OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
-  │           ▲
-  └───────────┘  claimed by staff, assigned by an admin, or auto-assigned after 24 hours
+OPEN ──► IN_PROGRESS ──► RESOLVED
+     │        ▲               │
+     │        └───────────────┘  student replies again
+     └─ claimed by staff, or auto-assigned after 24 hours
 ```
 
 ## Testing
@@ -192,12 +241,25 @@ mvnw.cmd test
 | Test class | Covers |
 |------------|--------|
 | `AssignmentStrategyTest` | Strategy Pattern context, round-robin rotation, manual assignment |
-| `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules per role |
-| `RegisterControllerTest` | Public registration, including blocking admin sign-up |
+| `AssignmentServiceTest` | Tickets only go to the right team, and return to the queue when someone leaves |
+| `PortalLoginTest` | Each sign-in page only accepts accounts with the matching role |
+| `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules, and locking once read |
+| `ReplyServiceTest` | A student reply reopens a resolved ticket, and blank or too long replies are rejected |
+| `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
+| `AdminControllerTest` | Admins creating academic staff accounts |
+| `LandingPageTest` | Public landing page, and dashboard links for signed-in users |
+| `StaffTicketsPageTest` | The staff queue only shows the team's tickets and keeps the chosen filters |
+| `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history, and who can reply |
+| `TicketServiceTest` | New tickets only accept the fields on the form, and blank or too long ones are rejected |
+| `FormTextTest` | Required text and length limits on forms |
+| `StorageConfigTest` | Saving, opening and deleting files in a bucket and in the local folder |
+| `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |
+| `AdminFeedbackTest` | Ratings are shown out of five stars |
+| `DeletedAccountTest` | What stays and what is removed when an admin deletes an account |
 | `UniconnectHelpdeskApplicationTests` | The full application context starts |
 
-The unit tests run without a database. `UniconnectHelpdeskApplicationTests` starts the whole application, so it needs the database configured as in [Quick start](#quick-start).
+`UniconnectHelpdeskApplicationTests` starts the whole application, so it needs the database configured as in [Quick start](#quick-start). The other tests run without it; `DeletedAccountTest` uses a temporary in-memory database.
 
 ## Team
 

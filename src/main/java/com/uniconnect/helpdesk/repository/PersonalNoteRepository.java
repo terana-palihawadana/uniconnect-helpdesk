@@ -11,5 +11,6 @@ import java.util.List;
 @Repository
 public interface PersonalNoteRepository extends JpaRepository<PersonalNote, Long> {
     List<PersonalNote> findByTicketAndUser(Ticket ticket, User user);
+    List<PersonalNote> findByTicket(Ticket ticket);
     List<PersonalNote> findByUser(User user);
 }

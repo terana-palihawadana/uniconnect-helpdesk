@@ -2,23 +2,30 @@ package com.uniconnect.helpdesk.controller;
 
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.TicketHistoryRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.AccountService;
 import com.uniconnect.helpdesk.service.TicketService;
+import com.uniconnect.helpdesk.strategy.AssignmentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+
+    private static final Set<String> ROLES = Set.of("STUDENT", "SUPPORT", "ACADEMIC", "ADMIN");
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -29,9 +36,37 @@ public class AdminController {
     private TicketService ticketService;
 
     @Autowired
+    private AccountService accountService;
+
+    @Autowired
+    private AssignmentService assignmentService;
+
+    @Autowired
+    private TicketHistoryRepository ticketHistoryRepository;
+
+    @Autowired
     public AdminController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    // Dashboard
+    @GetMapping("/home")
+    public String dashboard(Model model) {
+        List<Ticket> tickets = ticketRepository.findAll();
+        long open = tickets.stream().filter(t -> t.getStatus() == Ticket.TicketStatus.OPEN).count();
+        long inProgress = tickets.stream().filter(t -> t.getStatus() == Ticket.TicketStatus.IN_PROGRESS).count();
+        long finished = tickets.size() - open - inProgress;
+
+        model.addAttribute("totalUsers", userRepository.count());
+        model.addAttribute("openTickets", open);
+        model.addAttribute("inProgressTickets", inProgress);
+        model.addAttribute("resolvedPercent", tickets.isEmpty() ? 0 : Math.round(finished * 100.0 / tickets.size()));
+        model.addAttribute("activity", ticketHistoryRepository.findTop10ByOrderByCreatedAtDesc());
+        // Without support staff nobody can answer IT and administration tickets
+        model.addAttribute("noSupportStaff", userRepository.findByRole("SUPPORT").isEmpty());
+        model.addAttribute("noAcademicStaff", userRepository.findByRole("ACADEMIC").isEmpty());
+        return "admin-dashboard";
     }
 
     // Display all users
@@ -45,13 +80,6 @@ public class AdminController {
             }
 
             List<User> users = userRepository.findAll();
-
-            System.out.println("=== Loading users for admin: " + authentication.getName() + " ===");
-            System.out.println("Total users found: " + users.size());
-            for (User user : users) {
-                System.out.println("- " + user.getUsername() + " (" + user.getRole() + ") - " + user.getEmail());
-            }
-            System.out.println("===========================================");
 
             model.addAttribute("users", users);
             model.addAttribute("currentUser", authentication.getName());
@@ -139,7 +167,7 @@ public class AdminController {
                 return "redirect:/admin/users";
             }
 
-            if (role == null || !("STUDENT".equals(role) || "ACADEMIC".equals(role) || "ADMIN".equals(role))) {
+            if (role == null || !ROLES.contains(role)) {
                 redirectAttributes.addFlashAttribute("error", "Valid role is required");
                 return "redirect:/admin/users";
             }
@@ -197,11 +225,8 @@ public class AdminController {
                 return "redirect:/login";
             }
 
-            // Get all tickets from the repository
-            List<Ticket> tickets = ticketRepository.findAll(); // You'll need to inject TicketRepository
-
-            System.out.println("=== Loading tickets for admin: " + authentication.getName() + " ===");
-            System.out.println("Total tickets found: " + tickets.size());
+            // All tickets, newest first
+            List<Ticket> tickets = ticketRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
 
             model.addAttribute("tickets", tickets);
             model.addAttribute("currentUser", authentication.getName());
@@ -302,7 +327,7 @@ public class AdminController {
             }
 
             // Validate new role
-            if (!"STUDENT".equals(newRole) && !"ACADEMIC".equals(newRole) && !"ADMIN".equals(newRole)) {
+            if (!ROLES.contains(newRole)) {
                 redirectAttributes.addFlashAttribute("error", "Invalid role: " + newRole);
                 return "redirect:/admin/users";
             }
@@ -323,6 +348,9 @@ public class AdminController {
             String oldRole = targetUser.getRole();
             targetUser.setRole(newRole);
             userRepository.save(targetUser);
+            if (!targetUser.isStaff()) {
+                assignmentService.releaseTickets(targetUser);
+            }
 
             redirectAttributes.addFlashAttribute("success",
                     "User '" + targetUser.getUsername() + "' role changed from " + oldRole + " to " + newRole + "!");
@@ -384,7 +412,7 @@ public class AdminController {
             String role = targetUser.getRole();
 
             // Delete user
-            userRepository.delete(targetUser);
+            accountService.deleteAccount(targetUser);
 
             redirectAttributes.addFlashAttribute("success",
                     "User '" + username + "' (" + role + ") deleted successfully!");

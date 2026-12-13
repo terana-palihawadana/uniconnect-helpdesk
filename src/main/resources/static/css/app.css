@@ -1,0 +1,216 @@
+/* Signed-in pages: applies the UniConnect theme on top of Bootstrap. Colours are defined in site.css. */
+.uc-app { background: var(--uc-tint) !important; min-height: 100vh; padding-bottom: 56px; }
+.uc-app > .container { max-width: 1320px; margin-top: 36px !important; }
+.uc-app > .uc-narrow { max-width: 860px; }
+.uc-app > .container > h2 { margin-bottom: 20px; }
+.uc-app h1, .uc-app h2 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.015em; color: var(--uc-navy); }
+.uc-app h3, .uc-app h4, .uc-app h5, .uc-app h6 { font-weight: 700; color: var(--uc-navy); }
+.uc-app h1 > i, .uc-app h2 > i, .uc-app h5 > i, .uc-app h6 > i { color: var(--uc-blue) !important; }
+.uc-app .text-primary { color: var(--uc-blue) !important; }
+.uc-app .text-success { color: var(--uc-green) !important; }
+.uc-app .text-muted { color: var(--uc-muted) !important; }
+
+/* Menu: dark blue, like the banner of the landing page */
+.uc-app .uc-header { background: var(--uc-navy); border-bottom: 0; }
+.uc-app .uc-header-row { width: min(1296px, 100% - 24px); }
+@media (min-width: 1201px) {
+    .uc-app .uc-menu-links { gap: clamp(16px, 2vw, 30px); margin-right: 0; }
+}
+.uc-app .uc-header .uc-brand, .uc-app .uc-menu-links a { color: #fff; }
+.uc-app .uc-header .uc-brand img { background: #fff; border-radius: 10px; padding: 3px; }
+.uc-app .uc-menu-links a:hover { border-color: rgba(255, 255, 255, .5); }
+.uc-app .uc-menu-links a[aria-current] { border-color: var(--uc-amber); }
+.uc-app .uc-user { display: grid; max-width: 150px; line-height: 1.25; color: #fff; font-weight: 600; text-align: right; }
+.uc-app .uc-user > * { overflow: hidden; text-overflow: ellipsis; }
+.uc-app .uc-user small { color: #c5d3f0; font-size: .8rem; font-weight: 500; }
+.uc-app .uc-header :is(.uc-btn, .uc-menu-btn) { color: #fff; border-color: rgba(255, 255, 255, .5); }
+.uc-app .uc-header :is(.uc-btn, .uc-menu-btn):hover { border-color: #fff; background: rgba(255, 255, 255, .1); }
+
+.uc-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+.uc-page-head h1 { margin: 0; }
+
+/* Cards */
+.uc-app .card { border: 1px solid var(--uc-line) !important; border-radius: 14px; box-shadow: none !important; overflow: hidden; margin-bottom: 24px; }
+.uc-app .card-header { background: #dfe9fb !important; color: var(--uc-navy) !important; border-bottom: 1px solid #c7d8f5; padding: 16px 22px; font-weight: 700; }
+.uc-app .card-body { padding: 22px; overflow-x: auto; }
+
+/* Tables */
+.uc-app .table { margin-bottom: 0; color: var(--uc-ink); }
+.uc-app .table > thead th { background: #eaf1fd; color: var(--uc-navy); border-bottom: 1px solid #c7d8f5; font-size: .86rem; font-weight: 700; white-space: nowrap; }
+.uc-app .table > :not(caption) > * > * { padding: 12px 14px; border-bottom-color: var(--uc-line); vertical-align: middle; }
+.uc-app .table > :not(:first-child) { border-top: 0; }
+.uc-app .table { --bs-table-striped-bg: var(--uc-tint); }
+.uc-app .text-truncate { max-width: 170px; }
+.uc-app .truncate-id { max-width: 120px; }
+.uc-actions { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.uc-actions form { margin: 0; }
+.uc-app .table .uc-actions .btn { padding: 5px 10px; }
+.uc-app .table .uc-actions .btn i { display: none; }
+/* Same width with or without an unread count, and room for the count on the corner of Notes */
+.uc-actions .uc-action-conversation { min-width: 174px; }
+.uc-actions .uc-action-notes { margin-right: 10px; }
+/* Ticket tables: the ticket column takes the space that is left and shortens long titles, so the buttons always fit */
+.uc-app .uc-table-tight > :not(caption) > * > * { padding-inline: 8px; white-space: nowrap; }
+.uc-app .uc-table-tight td:has(> .uc-ticket) { width: 100%; min-width: 150px; max-width: 0; }
+
+/* Ticket title with its ID underneath */
+.uc-ticket > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uc-ticket small, .uc-when small { color: var(--uc-muted); }
+.uc-when small { display: block; }
+
+/* Filter card and sortable headings (tables.js) */
+.uc-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.uc-app .uc-filter label { flex: 1 1 170px; margin: 0; color: var(--uc-muted); font-weight: 700; }
+.uc-app .uc-filter .uc-filter-search { flex-grow: 2; }
+.uc-app .uc-filter .btn { min-height: 48px; }
+.uc-app .uc-filter :is(.form-control, .form-select) { margin-top: 8px; font-weight: 400; }
+.uc-filter-empty { margin: 0; color: var(--uc-muted); }
+.uc-filter-empty:not(:empty) { padding: 20px 14px 4px; }
+.uc-sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }
+.uc-sort:hover { color: var(--uc-blue); }
+.uc-sort::after { content: "\2195"; margin-left: 5px; opacity: .4; }
+[aria-sort="ascending"] > .uc-sort::after { content: "\2191"; opacity: 1; }
+[aria-sort="descending"] > .uc-sort::after { content: "\2193"; opacity: 1; }
+
+/* Buttons: blue for the main action, outlined for the rest, red for deleting */
+.uc-app .btn { border-radius: 8px; font-weight: 600; padding: 9px 18px; }
+.uc-app .btn-sm { padding: 5px 12px; font-size: .88rem; }
+.uc-app .btn-primary, .uc-app .btn-success { background: var(--uc-blue); border-color: var(--uc-blue); color: #fff; }
+.uc-app .btn-primary:hover, .uc-app .btn-success:hover { background: var(--uc-deep); border-color: var(--uc-deep); }
+/* Yellow is only for the main action at the top of a page */
+.uc-app .uc-page-head .btn-primary { background: var(--uc-amber); border-color: var(--uc-amber); color: var(--uc-navy); }
+.uc-app .uc-page-head .btn-primary:hover { background: #ffd24d; border-color: #ffd24d; }
+.uc-app .btn-secondary, .uc-app .btn-warning, .uc-app .btn-info,
+.uc-app .btn-outline-primary, .uc-app .btn-outline-secondary, .uc-app .btn-outline-warning, .uc-app .btn-outline-success { background: #fff; border: 1px solid #b9c8e2; color: var(--uc-deep) !important; }
+.uc-app .btn-secondary:hover, .uc-app .btn-warning:hover, .uc-app .btn-info:hover,
+.uc-app .btn-outline-primary:hover, .uc-app .btn-outline-secondary:hover, .uc-app .btn-outline-warning:hover, .uc-app .btn-outline-success:hover { background: var(--uc-tint); border-color: var(--uc-blue); }
+.uc-app .btn-danger, .uc-app .btn-outline-danger, .uc-app .btn-delete { background: #fff; border: 1px solid #e3b4b4; color: #b42318; }
+.uc-app .btn-danger:hover, .uc-app .btn-outline-danger:hover, .uc-app .btn-delete:hover { background: #b42318; border-color: #b42318; color: #fff; }
+.uc-app .btn:focus, .uc-app .form-control:focus, .uc-app .form-select:focus { border-color: var(--uc-blue); box-shadow: 0 0 0 3px rgba(26, 102, 224, .2); }
+
+/* Forms */
+.uc-app .form-control, .uc-app .form-select,
+.uc-app .form-group input:not([type=hidden]), .uc-app .form-group select, .uc-app .form-group textarea { width: 100%; padding: 10px 13px; border: 1px solid #b9c8e2; border-radius: 8px; background-color: #fff; color: var(--uc-ink); font: inherit; }
+.uc-app .form-control-sm { padding: 6px 10px; font-size: .9rem; }
+.uc-app .form-select { padding-right: 36px; }
+.uc-app input[type=file].form-control { line-height: 1.5; }
+.uc-app label, .uc-app .form-label { font-weight: 600; color: var(--uc-ink); margin-bottom: 6px; }
+.uc-app .form-group { margin-bottom: 20px; }
+.uc-app textarea { min-height: 120px; resize: vertical; }
+.uc-app .form-text, .uc-app .file-info { color: var(--uc-muted); font-size: .9rem; margin-top: 5px; }
+.uc-app .input-group > .form-control { width: 1%; flex: 1 1 auto; }
+.uc-app form + form { margin-top: 8px; }
+.uc-app .d-inline + .d-inline, .uc-app .uc-actions form { margin-top: 0; }
+
+/* Labels */
+.uc-app .uc-status { margin: 0; white-space: nowrap; }
+.uc-status-in_progress, .status-pending { background: #fff0c2; color: #6b4e00; }
+.uc-status-resolved, .status-accepted { background: #d5f0e0; color: #135c34; }
+.uc-status-closed, .status-cancelled { background: #e4e8ef; color: #3f4a60; }
+.status-rejected { background: #fbe0de; color: #8f1d14; }
+.status-badge { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: .84rem; font-weight: 700; text-transform: lowercase; }
+.status-badge::first-letter { text-transform: uppercase; }
+.uc-app .badge { background: #dce8ff !important; color: var(--uc-deep) !important; border-radius: 6px; font-weight: 700; padding: .4em .7em; }
+.uc-app .badge.bg-success { background: #d5f0e0 !important; color: #135c34 !important; }
+.uc-app .badge.bg-warning { background: #fff0c2 !important; color: #6b4e00 !important; }
+.uc-app .badge.bg-danger { background: #fbe0de !important; color: #8f1d14 !important; }
+.uc-app .badge.bg-secondary { background: #e4e8ef !important; color: #3f4a60 !important; }
+
+/* Messages */
+.uc-app .alert { border-radius: 10px; border: 1px solid; }
+.uc-app .alert-success { background: #e8f7ee; border-color: #b4dfc5; color: #135c34; }
+.uc-app .alert-danger { background: #fdeceb; border-color: #f0c0bc; color: #8f1d14; }
+.uc-app .alert-warning { background: #fff7df; border-color: #f0dc9a; color: #6b4e00; }
+.uc-app .alert-info, .uc-app .debug-info { background: #fff; border-color: var(--uc-line); color: var(--uc-ink); }
+.empty-state { text-align: center; padding: 32px 12px; color: var(--uc-muted); }
+.empty-state i { font-size: 2rem; color: #b9c8e2; margin-bottom: 12px; }
+
+/* Ticket details */
+.uc-app .detail-section { background: #fff; border: 1px solid var(--uc-line); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+.detail-row { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--uc-line); }
+.detail-row:last-child { border-bottom: 0; }
+.detail-label { flex: 0 0 170px; font-weight: 600; color: var(--uc-muted); }
+.detail-value { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.description, .message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.current-attachment { background: var(--uc-tint); border-radius: 10px; padding: 14px 16px; margin-top: 12px; overflow-wrap: anywhere; }
+.edit-form { background: #fff; border: 1px solid var(--uc-line); border-radius: 14px; padding: 28px; }
+.btn-group-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+/* Conversations */
+.reply-card { border: 1px solid var(--uc-line); border-left: 4px solid var(--uc-blue); border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; background: #fff; }
+.reply-student { background: var(--uc-tint); }
+.reply-staff { border-left-color: var(--uc-amber); }
+.reply-admin { border-left-color: var(--uc-navy); }
+.system-note { font-size: .9rem; color: var(--uc-muted); margin: 10px 0; text-align: right; }
+.attachment-badge { display: inline-block; background: #fff; border: 1px solid var(--uc-line); border-radius: 8px; padding: 7px 11px; margin: 0 8px 6px 0; max-width: 100%; overflow-wrap: anywhere; }
+.notes-container { max-width: 900px; }
+.uc-app .note-card { background: var(--uc-tint); }
+
+/* Dashboards */
+.dashboard-header { background: var(--uc-deep); color: #fff; border-radius: 14px; padding: 28px 30px; margin-bottom: 24px; }
+.uc-app .dashboard-header h2, .uc-app .dashboard-header h2 > i { color: #fff !important; }
+.dashboard-header .lead { margin: 0; font-size: 1.08rem; color: #d5e1fb; }
+.date-badge { color: #d5e1fb; }
+.stat-card .card-body > i { color: var(--uc-blue); }
+.uc-app .stat-card h5 { font-size: 1rem; color: var(--uc-muted); }
+.uc-app .stat-card h2 { font-size: 2.2rem; margin: 0; }
+.stats-number { font-size: 2.2rem; font-weight: 800; color: var(--uc-navy) !important; }
+.admin-card .fa-3x { font-size: 2.2rem; color: var(--uc-blue) !important; }
+.admin-card .card-body { display: flex; flex-direction: column; }
+.admin-card .btn { margin-top: auto; }
+
+/* Unread replies */
+.uc-unread { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: var(--uc-amber); color: var(--uc-navy); font-size: .75rem; font-weight: 700; }
+
+/* Feedback stars */
+.star-rating { display: flex; gap: 5px; margin-bottom: 10px; }
+.star-rating input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.uc-app .star-rating label { margin: 0; color: #c3cde0; font-size: 1.5rem; cursor: pointer; }
+.error-text { color: #b42318; font-size: .9rem; }
+
+/* Session requests */
+.action-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.action-form .form-control { flex: 1 1 180px; min-width: 0; }
+.validation-message { display: none; color: #b42318; font-size: .9rem; margin-top: 6px; }
+
+/* Sign-in and registration */
+.uc-auth { background: var(--uc-tint); }
+.uc-auth .login-container { display: flex; justify-content: center; padding: 56px 20px 72px; }
+.uc-auth .login-card { width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--uc-line); border-radius: 16px; overflow: hidden; }
+.uc-auth .login-card .card-header { background: var(--uc-deep); color: #fff; text-align: center; padding: 28px 24px; border: 0; }
+.uc-auth .logo-icon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 255, 255, .14); color: var(--uc-amber); font-size: 1.6rem; margin-bottom: 12px; }
+.uc-auth .portal-title { margin: 0 0 4px; font-size: 1.6rem; font-weight: 800; }
+.uc-auth .brand-text { margin: 0; color: #d5e1fb; }
+.uc-auth .login-card .card-body { padding: 28px; }
+.uc-auth .login-title { font-weight: 700; text-align: center; margin-bottom: 22px; color: var(--uc-navy); }
+.uc-auth .form-label { font-weight: 600; }
+.uc-auth .form-label i, .uc-auth .login-title i { color: var(--uc-blue) !important; margin-right: 4px; }
+.uc-auth .form-control { padding: 11px 14px; border: 1px solid #b9c8e2; border-radius: 8px; }
+.uc-auth .form-control:focus { border-color: var(--uc-blue); box-shadow: 0 0 0 3px rgba(26, 102, 224, .2); }
+.uc-auth .btn-login, .uc-auth .btn-primary { background: var(--uc-blue); border-color: var(--uc-blue); color: #fff; border-radius: 8px; font-weight: 700; padding: 11px; }
+.uc-auth .btn-login:hover, .uc-auth .btn-primary:hover { background: var(--uc-deep); border-color: var(--uc-deep); color: #fff; }
+.uc-auth .links-section { text-align: center; margin-top: 22px; }
+.uc-auth .links-section p { margin: 0 0 6px; color: var(--uc-muted); }
+.uc-auth .links-section a { color: var(--uc-blue); font-weight: 600; }
+.uc-auth .registration-card { border: 1px solid var(--uc-line); border-radius: 16px; overflow: hidden; }
+.uc-auth .registration-card .card-header { padding: 18px; border-color: var(--uc-line); }
+.uc-auth .registration-card h4 { font-size: 1.25rem; font-weight: 700; color: var(--uc-navy); }
+.uc-auth .registration-card i { color: var(--uc-blue); }
+.uc-auth .registration-card .btn-primary i { color: inherit; }
+.uc-auth .btn-outline-primary, .uc-auth .btn-outline-secondary { border-color: #b9c8e2; border-radius: 8px; color: var(--uc-deep); background: #fff; font-weight: 600; }
+.uc-auth .btn-outline-primary:hover, .uc-auth .btn-outline-secondary:hover { border-color: var(--uc-blue); color: var(--uc-blue); }
+.uc-auth .alert-info { background: var(--uc-tint); border-color: var(--uc-line); color: var(--uc-ink); }
+
+@media (max-width: 1200px) {
+    .uc-app .uc-menu { background: var(--uc-navy); }
+    .uc-app .uc-menu-links a, .uc-app .uc-menu-links a[aria-current] { border-bottom: 1px solid rgba(255, 255, 255, .16); }
+    .uc-app .uc-menu-links a[aria-current] { color: var(--uc-amber); }
+    .uc-app .uc-user { text-align: left; }
+}
+
+@media (max-width: 600px) {
+    .uc-app .card-body, .edit-form { padding: 16px; }
+    .detail-row { flex-direction: column; gap: 2px; }
+    .detail-label { flex-basis: auto; }
+    .dashboard-header { padding: 22px; }
+}

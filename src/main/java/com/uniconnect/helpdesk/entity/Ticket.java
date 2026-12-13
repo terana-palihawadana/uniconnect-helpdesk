@@ -89,8 +89,59 @@ public class Ticket {
         this.updatedAt = LocalDateTime.now();
     }
 
-    // Enums
-    public enum TicketCategory { ACADEMIC, IT_SERVICES, ADMINISTRATION }
-    public enum TicketPriority { LOW, MEDIUM, HIGH }
-    public enum TicketStatus { OPEN, IN_PROGRESS, RESOLVED, CLOSED }
+    // Permission Helpers
+
+    // Conversation, history and attachments: the submitter, the staff who handle this type of ticket and admins
+    public boolean canView(User currentUser) {
+        if (currentUser == null) return false;
+        return isSubmittedBy(currentUser) || isAssignedTo(currentUser) || isHandledBy(currentUser)
+                || currentUser.hasRole("ADMIN");
+    }
+
+    // A conversation is between the submitter and the assigned staff member; everyone else only reads
+    public boolean canReply(User currentUser) {
+        return currentUser != null && (isSubmittedBy(currentUser) || isAssignedTo(currentUser));
+    }
+
+    // Support staff take IT and administration tickets, academic staff take academic ones
+    public boolean isHandledBy(User staff) {
+        return staff != null && category != null && staff.hasRole(category.getStaffRole());
+    }
+
+    public boolean isAssignedTo(User currentUser) {
+        return currentUser != null && assignedTo != null && assignedTo.getId().equals(currentUser.getId());
+    }
+
+    public boolean isSubmittedBy(User currentUser) {
+        return submittedBy != null && submittedBy.getId().equals(currentUser.getId());
+    }
+
+    // Enums (the label is shown on pages, the name is stored in the database)
+    public enum TicketCategory {
+        ACADEMIC("Academic", "ACADEMIC"),
+        IT_SERVICES("IT Services", "SUPPORT"),
+        ADMINISTRATION("Administration", "SUPPORT");
+
+        private final String label;
+        private final String staffRole; // role that answers this type of ticket
+        TicketCategory(String label, String staffRole) { this.label = label; this.staffRole = staffRole; }
+        public String getLabel() { return label; }
+        public String getStaffRole() { return staffRole; }
+    }
+
+    public enum TicketPriority {
+        LOW("Low"), MEDIUM("Medium"), HIGH("High");
+
+        private final String label;
+        TicketPriority(String label) { this.label = label; }
+        public String getLabel() { return label; }
+    }
+
+    public enum TicketStatus {
+        OPEN("Open"), IN_PROGRESS("In progress"), RESOLVED("Resolved"), CLOSED("Closed");
+
+        private final String label;
+        TicketStatus(String label) { this.label = label; }
+        public String getLabel() { return label; }
+    }
 }

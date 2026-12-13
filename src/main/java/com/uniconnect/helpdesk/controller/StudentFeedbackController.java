@@ -6,6 +6,7 @@ import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.FeedbackRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.FormText;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -83,7 +84,7 @@ public class StudentFeedbackController {
             feedback.setTicket(ticket);
             feedback.setStudent(student);
             feedback.setRating(rating);
-            feedback.setComment(comment);
+            feedback.setComment(FormText.optional("Comment", comment, 1000));
             feedbackRepository.save(feedback);
 
             redirectAttributes.addFlashAttribute("success", "Feedback submitted successfully!");
@@ -114,7 +115,7 @@ public class StudentFeedbackController {
             }
 
             feedback.setRating(rating);
-            feedback.setComment(comment);
+            feedback.setComment(FormText.optional("Comment", comment, 1000));
             feedbackRepository.save(feedback);
 
             redirectAttributes.addFlashAttribute("success", "Feedback updated successfully!");

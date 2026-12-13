@@ -20,20 +20,7 @@ public class RegisterController {
     private PasswordEncoder passwordEncoder;
 
     @GetMapping("/register")
-    public String registerForm(@RequestParam(required = false) String role, Model model) {
-        // Proper role validation and default handling
-        String selectedRole = "STUDENT"; // Default role
-
-        if (role != null) {
-            // Clean the role parameter (remove any encoding issues)
-            role = role.trim();
-            // Admin accounts are created by an existing admin, not through public registration
-            if ("ACADEMIC".equals(role)) {
-                selectedRole = role;
-            }
-        }
-
-        model.addAttribute("selectedRole", selectedRole);
+    public String registerForm(Model model) {
         model.addAttribute("username", "");
         model.addAttribute("email", "");
 
@@ -43,19 +30,13 @@ public class RegisterController {
     @PostMapping("/register")
     public String register(@RequestParam String username,
                            @RequestParam String password,
-                           @RequestParam String role,
+                           @RequestParam(defaultValue = "STUDENT") String role,
                            @RequestParam String email,
                            Model model) {
 
-        // Clean role parameter
-        if (role != null) {
-            role = role.trim();
-        }
-
-        // Validate role (admins are created from the admin dashboard)
-        if (!"STUDENT".equals(role) && !"ACADEMIC".equals(role)) {
-            model.addAttribute("error", "Invalid role selected. Please choose a valid role.");
-            model.addAttribute("selectedRole", "STUDENT");
+        // Only students register themselves; staff and admin accounts are created by an admin
+        if (!"STUDENT".equals(role.trim())) {
+            model.addAttribute("error", "Only student accounts can be registered here. Staff accounts are created by an administrator.");
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";
@@ -64,7 +45,6 @@ public class RegisterController {
         // Validate required fields
         if (username == null || username.trim().isEmpty()) {
             model.addAttribute("error", "Username is required.");
-            model.addAttribute("selectedRole", role);
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";
@@ -72,7 +52,6 @@ public class RegisterController {
 
         if (password == null || password.length() < 6) {
             model.addAttribute("error", "Password must be at least 6 characters long.");
-            model.addAttribute("selectedRole", role);
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";
@@ -80,7 +59,6 @@ public class RegisterController {
 
         if (email == null || email.trim().isEmpty() || !email.contains("@")) {
             model.addAttribute("error", "Valid email address is required.");
-            model.addAttribute("selectedRole", role);
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";
@@ -93,7 +71,6 @@ public class RegisterController {
         // Check for duplicate username
         if (userRepository.findByUsername(username) != null) {
             model.addAttribute("error", "Username '" + username + "' already exists. Please choose a different username.");
-            model.addAttribute("selectedRole", role);
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";
@@ -102,7 +79,6 @@ public class RegisterController {
         // Check for duplicate email
         if (userRepository.findByEmail(email) != null) {
             model.addAttribute("error", "Email '" + email + "' is already registered. Please use a different email.");
-            model.addAttribute("selectedRole", role);
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";
@@ -113,20 +89,14 @@ public class RegisterController {
             User user = new User();
             user.setUsername(username);
             user.setPassword(passwordEncoder.encode(password));
-            user.setRole(role);
+            user.setRole("STUDENT");
             user.setEmail(email);
             userRepository.save(user);
 
-            // Success - redirect to appropriate login page
-            if ("ACADEMIC".equals(role)) {
-                return "redirect:/academic/login?registered";
-            } else {
-                return "redirect:/student/login?registered";
-            }
+            return "redirect:/student/login?registered";
 
         } catch (Exception e) {
             model.addAttribute("error", "Registration failed. Please try again. Error: " + e.getMessage());
-            model.addAttribute("selectedRole", role);
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";

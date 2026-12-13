@@ -6,6 +6,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 @Configuration
 public class SecurityConfig {
@@ -20,40 +21,38 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         // Public access
-                        .requestMatchers("/", "/login", "/student/login", "/academic/login", "/admin/login",
+                        .requestMatchers("/", "/home", "/login", "/student/login", "/academic/login", "/admin/login",
                                 "/register", "/register**", "/css/**", "/js/**", "/images/**", "/error").permitAll()
 
                         // Role-based access
                         .requestMatchers("/student/**").hasRole("STUDENT")
-                        .requestMatchers("/academic/**").hasRole("ACADEMIC")
+                        // Consultations are with lecturers only; the rest is shared by all staff
+                        .requestMatchers("/academic/sessions/**").hasRole("ACADEMIC")
+                        .requestMatchers("/academic/**").hasAnyRole("ACADEMIC", "SUPPORT")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
                         // Tickets & Replies (must be logged in)
                         .requestMatchers("/tickets/**").authenticated()
-                        .requestMatchers("/replies/**").hasAnyRole("STUDENT", "ACADEMIC", "ADMIN")
+                        .requestMatchers("/replies/**").hasAnyRole("STUDENT", "ACADEMIC", "SUPPORT", "ADMIN")
 
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .failureUrl("/login?error")
+                        .failureHandler((request, response, exception) -> {
+                            Portal portal = Portal.of(request);
+                            response.sendRedirect(portal == null ? "/login" : portal.loginPage + "?error");
+                        })
                         .successHandler((request, response, authentication) -> {
-                            if (authentication != null) {
-                                String role = authentication.getAuthorities().iterator().next().getAuthority();
-
-                                if ("ROLE_ADMIN".equals(role)) {
-                                    response.sendRedirect("/admin/home");
-                                } else if ("ROLE_ACADEMIC".equals(role)) {
-                                    response.sendRedirect("/academic/home");
-                                } else if ("ROLE_STUDENT".equals(role)) {
-                                    response.sendRedirect("/student/dashboard");
-                                } else {
-                                    response.sendRedirect("/login?error=unauthorized");
-                                }
-                            } else {
-                                response.sendRedirect("/login?error=unauthorized");
+                            Portal portal = Portal.of(request);
+                            if (portal != null && portal.accepts(authentication)) {
+                                response.sendRedirect(portal.dashboard);
+                                return;
                             }
+                            // Correct password, but the wrong sign-in page: end the session again
+                            new SecurityContextLogoutHandler().logout(request, response, authentication);
+                            response.sendRedirect(portal == null ? "/login" : portal.loginPage + "?wrongPortal");
                         })
                         .permitAll()
                 )

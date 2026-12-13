@@ -23,7 +23,7 @@ public class InternalNoteService {
     @Transactional
     public InternalNote createInternalNote(String content, Ticket ticket, User user) {
         InternalNote note = new InternalNote();
-        note.setContent(content);
+        note.setContent(FormText.required("Note", content, 2000));
         note.setTicket(ticket);
         note.setUser(user);
         note.setCreatedAt(LocalDateTime.now());
@@ -51,7 +51,7 @@ public class InternalNoteService {
             throw new IllegalStateException("You cannot edit someone else's note.");
         }
 
-        note.setContent(newContent);
+        note.setContent(FormText.required("Note", newContent, 2000));
         note.setEdited(true);
         note.setUpdatedAt(LocalDateTime.now());
 

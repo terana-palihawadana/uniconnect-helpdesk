@@ -12,4 +12,7 @@ public interface TicketHistoryRepository extends JpaRepository<TicketHistory, Lo
 
     // Fetch all history entries for a ticket, ordered by createdAt ascending
     List<TicketHistory> findByTicketOrderByCreatedAtAsc(Ticket ticket);
+
+    // Latest activity across all tickets
+    List<TicketHistory> findTop10ByOrderByCreatedAtDesc();
 }

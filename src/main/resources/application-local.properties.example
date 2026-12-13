@@ -8,3 +8,10 @@ spring.datasource.password=your_password_here
 app.admin.username=admin
 app.admin.password=change_me
 app.admin.email=admin@example.com
+
+# Optional: keep uploaded files in an S3-compatible bucket instead of the uploads folder.
+# Remove the # signs and fill in your values.
+#app.storage.bucket=your-bucket-name
+#app.storage.endpoint=https://<account-id>.r2.cloudflarestorage.com
+#app.storage.access-key=your_access_key
+#app.storage.secret-key=your_secret_key

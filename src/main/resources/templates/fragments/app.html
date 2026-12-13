@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <!-- Theme for every signed-in page; goes last in <head> so it wins over Bootstrap -->
+    <th:block th:fragment="theme">
+        <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+        <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" th:href="@{/css/site.css}">
+        <link rel="stylesheet" th:href="@{/css/app.css}">
+    </th:block>
+</head>
+<body>
+
+<!-- Menu for signed-in users. The links depend on the role. -->
+<header th:fragment="header" class="uc-header">
+    <div class="uc-header-row">
+        <a class="uc-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="" width="40" height="40">
+            <span>UniConnect <b>Help Desk</b></span>
+        </a>
+        <button class="uc-menu-btn" type="button" aria-expanded="false" aria-controls="uc-menu">
+            <i class="fas fa-bars" aria-hidden="true"></i> Menu
+        </button>
+        <nav id="uc-menu" class="uc-menu" aria-label="Main">
+            <span class="uc-menu-links" sec:authorize="hasRole('STUDENT')">
+                <a th:href="@{/student/dashboard}">Dashboard</a>
+                <a th:href="@{/tickets/submit}">Submit ticket</a>
+                <a th:href="@{/tickets/my-tickets}">My tickets</a>
+                <a th:href="@{/tickets/tracking}">Ticket tracking</a>
+                <a th:href="@{/student/book-sessions}">Consultations</a>
+                <a th:href="@{/student/feedback}">Feedback</a>
+            </span>
+            <span class="uc-menu-links" sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')">
+                <a th:href="@{/academic/dashboard}">Ticket queue</a>
+                <a th:href="@{/academic/my-assigned-tickets}">My assigned tickets</a>
+                <a sec:authorize="hasRole('ACADEMIC')" th:href="@{/academic/sessions}">Consultations</a>
+            </span>
+            <span class="uc-menu-links" sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin/home}">Dashboard</a>
+                <a th:href="@{/admin/users}">Users</a>
+                <a th:href="@{/admin/tickets}">Tickets</a>
+                <a th:href="@{/admin/feedback}">Feedback</a>
+            </span>
+            <span class="uc-menu-actions">
+                <span class="uc-user" sec:authorize="isAuthenticated()">
+                    <span sec:authentication="name"></span>
+                    <small sec:authorize="hasRole('STUDENT')">Student</small>
+                    <small sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')">Staff</small>
+                    <small sec:authorize="hasRole('ADMIN')">Admin</small>
+                </span>
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                    <button type="submit" class="uc-btn uc-btn-quiet">Log out</button>
+                </form>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="uc-btn uc-btn-blue">Sign in</a>
+            </span>
+        </nav>
+    </div>
+    <script th:src="@{/js/menu.js}" defer></script>
+    <script th:src="@{/js/tables.js}" defer></script>
+</header>
+
+<!-- Number of replies the signed-in person has not opened yet -->
+<span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread" th:text="${count} + ' new'">1 new</span>
+
+<!-- Ticket title with its ID underneath -->
+<div th:fragment="ticketName(ticket)" class="uc-ticket">
+    <span th:text="${ticket.title}" th:title="${ticket.title}">Title</span>
+    <small th:text="${ticket.ticketId}" th:title="${ticket.ticketId}">TKT-1</small>
+</div>
+
+<!-- Date with the time underneath -->
+<div th:fragment="when(date)" class="uc-when">
+    <span th:text="${#temporals.format(date, 'yyyy-MM-dd')}">2025-01-31</span>
+    <small th:text="${#temporals.format(date, 'HH:mm')}">09:30</small>
+</div>
+
+<!-- Number of tickets in each status -->
+<div th:fragment="ticketStats(total, open, inProgress, resolved)" class="row text-center">
+    <div class="col-6 col-md">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">Total Tickets</h6>
+            <h2 class="fw-bold" th:text="${total}">0</h2>
+        </div></div>
+    </div>
+    <div class="col-6 col-md" th:if="${open != null}">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">Open</h6>
+            <h2 class="fw-bold" th:text="${open}">0</h2>
+        </div></div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">In Progress</h6>
+            <h2 class="fw-bold" th:text="${inProgress}">0</h2>
+        </div></div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">Resolved</h6>
+            <h2 class="fw-bold" th:text="${resolved}">0</h2>
+        </div></div>
+    </div>
+</div>
+
+<!-- Ticket status label -->
+<span th:fragment="status(value)" th:if="${value != null}" class="uc-status" th:classappend="'uc-status-' + ${value.name().toLowerCase()}" th:text="${value.label}">Open</span>
+
+</body>
+</html>

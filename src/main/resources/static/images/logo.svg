@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="UniConnect Helpdesk">
+  <defs>
+    <linearGradient id="navy" gradientUnits="userSpaceOnUse" x1="120" y1="40" x2="400" y2="440">
+      <stop offset="0" stop-color="#1a66e0"/>
+      <stop offset="1" stop-color="#001f5c"/>
+    </linearGradient>
+    <!-- Clear gap around the large star -->
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M256.0 314.0 L278.9 360.4 L330.2 367.9 L293.1 404.1 L301.8 455.1 L256.0 431.0 L210.2 455.1 L218.9 404.1 L181.8 367.9 L233.1 360.4 Z" fill="#000" stroke="#000" stroke-width="30" stroke-linejoin="round"/>
+    </mask>
+    <!-- Clear gap between the shoulders and the arc -->
+    <mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <circle cx="256" cy="236" r="174" fill="#fff"/>
+    </mask>
+  </defs>
+  <!-- Shoulders and the arc that holds the stars -->
+  <g mask="url(#gap)">
+    <path mask="url(#edge)" d="M122 420 V384 C122 304 174 264 256 264 C338 264 390 304 390 384 V420 Z" fill="url(#navy)"/>
+    <path d="M63.0 270.0 A196 196 0 0 0 256.0 432.0 L256.0 432.0 A196 196 0 0 0 449.0 270.0" fill="none" stroke="#001f5c" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <!-- Head and headset -->
+  <g fill="url(#navy)"><path d="M256 26 L392 80 L256 134 L120 80 Z"/><path d="M196 116 V160 A60 66 0 0 0 316 160 V116 L256 141 Z"/></g><path d="M392 80 V128" stroke="#ffc107" stroke-width="10" stroke-linecap="round"/><circle cx="392" cy="138" r="12" fill="#ffc107"/>
+  
+  <g fill="#1a66e0"><rect x="158" y="134" width="30" height="62" rx="14"/><rect x="324" y="134" width="30" height="62" rx="14"/></g><path d="M339 196 C339 226 318 238 290 238" fill="none" stroke="#1a66e0" stroke-width="10" stroke-linecap="round"/><rect x="268" y="229" width="30" height="18" rx="9" fill="#1a66e0"/>
+  <!-- Stars -->
+  <g fill="#ffc107" stroke="#ffc107" stroke-width="10" stroke-linejoin="round">
+    <path d="M256.0 314.0 L278.9 360.4 L330.2 367.9 L293.1 404.1 L301.8 455.1 L256.0 431.0 L210.2 455.1 L218.9 404.1 L181.8 367.9 L233.1 360.4 Z"/>
+    <path d="M62.7 154.6 L79.2 177.1 L107.1 176.3 L90.8 198.9 L100.2 225.2 L73.6 216.7 L51.6 233.7 L51.5 205.9 L28.4 190.2 L54.9 181.4 Z"/>
+    <path d="M449.3 154.6 L457.1 181.4 L483.6 190.2 L460.5 205.9 L460.4 233.7 L438.4 216.7 L411.8 225.2 L421.2 198.9 L404.9 176.3 L432.8 177.1 Z"/>
+  </g>
+</svg>

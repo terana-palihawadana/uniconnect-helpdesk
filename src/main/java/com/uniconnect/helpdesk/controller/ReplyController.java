@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -43,11 +44,17 @@ public class ReplyController {
     // Staff View Thread
     @GetMapping("/replies/ticket/{ticketId}")
     public String viewTicketThread(@PathVariable Long ticketId,
+                                   @AuthenticationPrincipal UserDetails userDetails,
                                    Model model,
                                    RedirectAttributes redirectAttributes) {
         try {
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+            User currentUser = userRepository.findByUsername(userDetails.getUsername());
+            requireAccess(ticket, currentUser);
+            if (ticket.isAssignedTo(currentUser)) {
+                replyService.markRead(ticket, currentUser);
+            }
 
             List<Object> timeline = buildTimeline(ticket);
 
@@ -56,9 +63,11 @@ public class ReplyController {
             model.addAttribute("newReply", new Reply());
 
             return "ticket-replies"; // staff template
+        } catch (AccessDeniedException e) {
+            throw e;
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/tickets/my-assigned-tickets";
+            return "redirect:/academic/my-assigned-tickets";
         }
     }
 
@@ -76,8 +85,9 @@ public class ReplyController {
             // Student can only view their own tickets
             if (!ticket.getSubmittedBy().getId().equals(currentUser.getId())) {
                 redirectAttributes.addFlashAttribute("error", "You cannot view another student's ticket.");
-                return "redirect:/student/my-tickets";
+                return "redirect:/tickets/my-tickets";
             }
+            replyService.markRead(ticket, currentUser);
 
             List<Object> timeline = buildTimeline(ticket);
 
@@ -88,7 +98,7 @@ public class ReplyController {
             return "ticket-replies-student-view"; // student template
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/student/my-tickets";
+            return "redirect:/tickets/my-tickets";
         }
     }
 
@@ -100,25 +110,26 @@ public class ReplyController {
                            @RequestParam(required = false) MultipartFile[] files,
                            @AuthenticationPrincipal UserDetails userDetails,
                            RedirectAttributes redirectAttributes) {
+        User currentUser = userRepository.findByUsername(userDetails.getUsername());
+        // Students and staff have separate conversation pages
+        String conversationPage = (currentUser.hasRole("STUDENT") ? "redirect:/student/replies/ticket/" : "redirect:/replies/ticket/") + ticketId;
         try {
-            User currentUser = userRepository.findByUsername(userDetails.getUsername());
             Ticket ticket = ticketRepository.findById(ticketId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+            if (!ticket.canReply(currentUser)) {
+                throw new AccessDeniedException("Only the student and the assigned staff member can reply.");
+            }
 
             replyService.createReply(content, subject, ticket, currentUser, files);
 
             redirectAttributes.addFlashAttribute("success", "Reply added successfully!");
+            return conversationPage;
 
-            // Redirect based on role (student vs staff)
-            if (ticket.getSubmittedBy().getId().equals(currentUser.getId())) {
-                return "redirect:/student/replies/ticket/" + ticketId;
-            } else {
-                return "redirect:/replies/ticket/" + ticketId;
-            }
-
+        } catch (AccessDeniedException e) {
+            throw e;
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Failed to add reply: " + e.getMessage());
-            return "redirect:/student/replies/ticket/" + ticketId;
+            return conversationPage;
         }
     }
 
@@ -162,7 +173,14 @@ public class ReplyController {
 
         return (ticketId != null)
                 ? "redirect:/replies/ticket/" + ticketId
-                : "redirect:/tickets/my-assigned-tickets";
+                : "redirect:/academic/my-assigned-tickets";
+    }
+
+    // Helper : see Ticket.canView for who may read a conversation
+    private void requireAccess(Ticket ticket, User currentUser) {
+        if (!ticket.canView(currentUser)) {
+            throw new AccessDeniedException("You cannot access this ticket.");
+        }
     }
 
     // Helper : Build Timeline

@@ -5,6 +5,7 @@ import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -16,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -49,7 +49,7 @@ public class TicketController {
     // Ticket Submission
     @GetMapping("/submit")
     public String showTicketForm(Model model) {
-        if (!hasRole("STUDENT") && !hasRole("ACADEMIC")) return "redirect:/login";
+        if (!hasRole("STUDENT") && !hasRole("ACADEMIC") && !hasRole("SUPPORT")) return "redirect:/login";
         model.addAttribute("ticket", new Ticket());
         return "ticket-form";
     }
@@ -66,8 +66,6 @@ public class TicketController {
             ticketHistoryService.logHistory(savedTicket, "Ticket Created", user.getUsername(), "New ticket submitted");
             redirectAttributes.addFlashAttribute("success", "Ticket submitted successfully!");
             return "redirect:/tickets/my-tickets";
-        } catch (IOException e) {
-            redirectAttributes.addFlashAttribute("error", "File upload failed: " + e.getMessage());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Ticket submission failed: " + e.getMessage());
         }
@@ -80,6 +78,7 @@ public class TicketController {
         if (userDetails == null) return "redirect:/login";
         User user = userRepository.findByUsername(userDetails.getUsername());
         model.addAttribute("tickets", ticketService.getUserTickets(user));
+        model.addAttribute("unread", replyService.countUnreadByTicket(user));
         return "my-tickets";
     }
 
@@ -223,9 +222,7 @@ public class TicketController {
                                RedirectAttributes redirectAttributes) {
         try {
             User user = userRepository.findByUsername(userDetails.getUsername());
-            Ticket ticket = ticketService.getTicketById(id, user);
             ticketService.deleteTicket(id, user);
-            ticketHistoryService.logHistory(ticket, "Ticket Deleted", user.getUsername(), "Ticket was deleted");
 
             redirectAttributes.addFlashAttribute("success", "Ticket deleted successfully!");
             return "redirect:/tickets/my-tickets";
@@ -310,9 +307,15 @@ public class TicketController {
 
     // Ticket History
     @GetMapping("/history/{id}")
-    public String viewTicketHistory(@PathVariable Long id, Model model) {
+    public String viewTicketHistory(@PathVariable Long id,
+                                    @AuthenticationPrincipal UserDetails userDetails,
+                                    Model model) {
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid ticket ID"));
+
+        if (!ticket.canView(userRepository.findByUsername(userDetails.getUsername()))) {
+            throw new AccessDeniedException("You cannot access this ticket.");
+        }
 
         model.addAttribute("ticket", ticket);
         model.addAttribute("history", ticketHistoryService.getHistoryForTicket(ticket));
