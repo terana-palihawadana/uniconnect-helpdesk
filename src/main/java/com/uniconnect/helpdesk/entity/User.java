@@ -97,10 +97,14 @@ public class User {
             }
         }
 
-        // Nullify academic from session bookings, but don't delete them
+        // Keep their session bookings, without the academic
         if (academicSessions != null) {
             for (SessionBooking s : academicSessions) {
                 s.setAcademic(null);
+                // Nobody is left to answer these
+                if (s.getStatus() == SessionBooking.BookingStatus.PENDING) {
+                    s.setStatus(SessionBooking.BookingStatus.CANCELLED);
+                }
             }
         }
 

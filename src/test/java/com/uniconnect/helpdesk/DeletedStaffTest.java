@@ -1,5 +1,6 @@
 package com.uniconnect.helpdesk;
 
+import com.uniconnect.helpdesk.entity.SessionBooking;
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketRepository;
@@ -88,6 +89,20 @@ class DeletedStaffTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("About the exam")))
                 .andExpect(content().string(containsString("Former staff member")));
+    }
+
+    @Test
+    void requestsNobodyCanAnswerAreCancelled() throws Exception {
+        Long waiting = bookingService.createBooking(lecturer.getId(), "Waiting", student).getId();
+        Long rejected = bookingService.createBooking(lecturer.getId(), "Rejected", student).getId();
+        bookingService.rejectBooking(rejected, lecturer);
+        deleteLecturer();
+
+        assertEquals(SessionBooking.BookingStatus.CANCELLED, bookingService.getBookingById(waiting).getStatus());
+        assertEquals(SessionBooking.BookingStatus.REJECTED, bookingService.getBookingById(rejected).getStatus());
+        mvc.perform(get("/student/book-sessions").with(user("student").roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(containsString("status-cancelled"), containsString("Cancelled"))));
     }
 
     // A ticket the lecturer claimed and answered

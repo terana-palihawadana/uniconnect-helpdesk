@@ -106,7 +106,7 @@
 .uc-app .uc-status { margin: 0; white-space: nowrap; }
 .uc-status-in_progress, .status-pending { background: #fff0c2; color: #6b4e00; }
 .uc-status-resolved, .status-accepted { background: #d5f0e0; color: #135c34; }
-.uc-status-closed { background: #e4e8ef; color: #3f4a60; }
+.uc-status-closed, .status-cancelled { background: #e4e8ef; color: #3f4a60; }
 .status-rejected { background: #fbe0de; color: #8f1d14; }
 .status-badge { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: .84rem; font-weight: 700; text-transform: lowercase; }
 .status-badge::first-letter { text-transform: uppercase; }
