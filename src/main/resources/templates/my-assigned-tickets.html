@@ -30,32 +30,61 @@
         </div>
     </div>
 
+    <!-- Assigned tickets are never open, so that count is left out -->
+    <div th:if="${tickets != null and !tickets.isEmpty()}">
+        <div th:replace="~{fragments/app :: ticketStats(${tickets.size()}, null, ${tickets.?[status.name() == 'IN_PROGRESS'].size()}, ${tickets.?[status.name() == 'RESOLVED'].size()})}"></div>
+    </div>
+
     <!-- Tickets Table -->
     <div class="card shadow-sm border-0">
         <div class="card-body">
-            <table class="table table-hover align-middle"
+            <table class="table table-hover align-middle uc-table-tight" data-table="filter" data-filter-title="Filter Tickets"
                    th:if="${tickets != null and !tickets.isEmpty()}">
                 <thead>
                 <tr>
-                    <th class="text-truncate">ID</th>
-                    <th class="text-truncate">Title</th>
-                    <th>Category</th>
-                    <th>Status</th>
-                    <th>Priority</th>
+                    <th>Ticket</th>
+                    <th data-filter="All categories">Category</th>
+                    <th data-filter="All statuses">Status</th>
+                    <th data-filter="All priorities">Priority</th>
                     <th>Submitted By</th>
-                    <th class="text-center">Actions</th>
+                    <th data-sorted="desc">Date Submitted</th>
+                    <th class="text-center" data-plain>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="ticket : ${tickets}">
-                    <td class="text-truncate" th:text="${ticket.ticketId}" th:title="${ticket.ticketId}"></td>
-                    <td class="text-truncate" th:text="${ticket.title}" th:title="${ticket.title}"></td>
+                    <td><div th:replace="~{fragments/app :: ticketName(${ticket})}"></div></td>
                     <td th:text="${ticket.category?.label}"></td>
-                    <td><span th:replace="~{fragments/app :: status(${ticket.status})}"></span></td>
-                    <td th:text="${ticket.priority?.label}"></td>
+                    <td th:data-sort="${ticket.status.ordinal()}"><span th:replace="~{fragments/app :: status(${ticket.status})}"></span></td>
+                    <td th:data-sort="${ticket.priority?.ordinal()}" th:text="${ticket.priority?.label}"></td>
                     <td th:text="${ticket.submittedBy.username}"></td>
+                    <td th:data-sort="${ticket.createdAt}"><div th:replace="~{fragments/app :: when(${ticket.createdAt})}"></div></td>
                     <td>
                         <div class="uc-actions">
+
+                            <!-- Conversation -->
+                            <a th:href="@{'/replies/ticket/' + ${ticket.id}}"
+                               class="btn btn-sm btn-warning uc-action-conversation">
+                                <i class="fas fa-envelope-open"></i> Conversation
+                                <span th:replace="~{fragments/app :: unread(${unread[ticket.id]})}"></span>
+                            </a>
+
+                            <!-- Notes -->
+                            <a sec:authorize="isAuthenticated()"
+                               th:if="${ticket.assignedTo != null and ticket.assignedTo.username == #authentication.principal.username}"
+                               th:href="@{'/internal-notes/ticket/' + ${ticket.id}}"
+                               class="btn btn-sm btn-secondary position-relative uc-action-notes">
+                                <i class="fas fa-sticky-note"></i> Notes
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark"
+                                      th:if="${notesCountMap[ticket.id] != null and notesCountMap[ticket.id] > 0}"
+                                      th:text="${notesCountMap[ticket.id]}">0</span>
+                            </a>
+
+                            <!-- History -->
+                            <a th:href="@{'/tickets/history/' + ${ticket.id}}"
+                               class="btn btn-sm btn-info">
+                                <i class="fas fa-history"></i> History
+                            </a>
 
                             <!-- Resolve -->
                             <th:block th:if="${ticket.status.name() != 'RESOLVED'}">
@@ -65,29 +94,6 @@
                                     </button>
                                 </form>
                             </th:block>
-
-                            <!-- Conversation -->
-                            <a th:href="@{'/replies/ticket/' + ${ticket.id}}"
-                               class="btn btn-sm btn-warning">
-                                <i class="fas fa-envelope-open"></i> Conversation
-                                <span th:replace="~{fragments/app :: unread(${unread[ticket.id]})}"></span>
-                            </a>
-
-                            <!-- Notes -->
-                            <a sec:authorize="isAuthenticated()"
-                               th:if="${ticket.assignedTo != null and ticket.assignedTo.username == #authentication.principal.username}"
-                               th:href="@{'/internal-notes/ticket/' + ${ticket.id}}"
-                               class="btn btn-sm btn-secondary position-relative">
-                                <i class="fas fa-sticky-note"></i> Notes
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark"
-                                      th:text="${notesCountMap[ticket.id]}">0</span>
-                            </a>
-
-                            <!-- History -->
-                            <a th:href="@{'/tickets/history/' + ${ticket.id}}"
-                               class="btn btn-sm btn-info">
-                                <i class="fas fa-history"></i> History
-                            </a>
 
                         </div>
                     </td>

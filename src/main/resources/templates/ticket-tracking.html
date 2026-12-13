@@ -35,22 +35,20 @@
 
     <div th:unless="${tickets.isEmpty()}">
         <div class="card"><div class="card-body table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover uc-table-tight" data-table="filter" data-filter-title="Filter Tickets">
             <thead>
             <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Status</th>
-                <th>Created</th>
-                <th>Actions</th>
+                <th>Ticket</th>
+                <th data-filter="All statuses">Status</th>
+                <th data-sorted="desc">Date Submitted</th>
+                <th data-plain>Actions</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="ticket : ${tickets}">
-                <td th:text="${ticket.ticketId}"></td>
-                <td th:text="${ticket.title}"></td>
-                <td><span th:replace="~{fragments/app :: status(${ticket.status})}"></span></td>
-                <td th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}"></td>
+            <tr th:each="ticket : ${tickets}" th:data-linked="${'notes-' + ticket.id}">
+                <td><div th:replace="~{fragments/app :: ticketName(${ticket})}"></div></td>
+                <td th:data-sort="${ticket.status.ordinal()}"><span th:replace="~{fragments/app :: status(${ticket.status})}"></span></td>
+                <td th:data-sort="${ticket.createdAt}"><div th:replace="~{fragments/app :: when(${ticket.createdAt})}"></div></td>
                 <td>
                     <!-- Form to add note -->
                     <form th:action="@{/tickets/add-note/{ticketId}(ticketId=${ticket.id})}" method="post" class="d-inline">
@@ -64,7 +62,7 @@
         </div></div>
 
         <!-- Display notes per ticket -->
-        <div th:each="ticket : ${tickets}">
+        <div th:each="ticket : ${tickets}" th:id="${'notes-' + ticket.id}">
             <div class="card mt-3">
                 <div class="card-header">
                     Notes for Ticket: <span th:text="${ticket.ticketId}"></span>

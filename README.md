@@ -39,6 +39,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 - Tickets go to the right team by category: support staff or academic staff
 - Ticket submission with categories, priorities, and file attachments
 - Ticket tracking with status filters and personal notes for students
+- Tables list the newest first, with search, filters, and sortable column headings
 - Conversation threads between students and assigned staff, with attachments
 - Unread reply counts, and a "read" mark once the other person has opened a reply
 - Staff can edit (within 15 minutes) or delete (within 1 hour) their own replies until the student has read them

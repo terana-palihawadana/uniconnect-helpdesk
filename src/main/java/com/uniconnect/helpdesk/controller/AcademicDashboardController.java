@@ -84,7 +84,7 @@ public class AcademicDashboardController {
         User currentUser = userRepository.findByUsername(userDetails.getUsername());
         model.addAttribute("currentUser", currentUser);
 
-        List<Ticket> tickets = ticketRepository.findByAssignedTo(currentUser);
+        List<Ticket> tickets = ticketRepository.findByAssignedToOrderByCreatedAtDesc(currentUser);
 
         Map<Long, Long> notesCountMap = new HashMap<>();
         for (Ticket t : tickets) {

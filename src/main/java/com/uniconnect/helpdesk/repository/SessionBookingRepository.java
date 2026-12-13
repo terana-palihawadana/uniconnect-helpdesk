@@ -10,9 +10,10 @@ import java.util.List;
 @Repository
 public interface SessionBookingRepository extends JpaRepository<SessionBooking, Long> {
 
-    List<SessionBooking> findByStudent(User student);
+    List<SessionBooking> findByStudentOrderByRequestedAtDesc(User student);
 
-    List<SessionBooking> findByAcademic(User academic);
+    List<SessionBooking> findByAcademicOrderByRequestedAtDesc(User academic);
 
-    List<SessionBooking> findByAcademicAndStatus(User academic, SessionBooking.BookingStatus status);
+    // Oldest first, so whoever has waited longest is seen first
+    List<SessionBooking> findByAcademicAndStatusOrderByRequestedAtAsc(User academic, SessionBooking.BookingStatus status);
 }

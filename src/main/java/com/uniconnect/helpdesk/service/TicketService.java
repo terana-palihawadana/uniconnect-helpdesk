@@ -117,7 +117,7 @@ public class TicketService {
     }
 
     public List<Ticket> getUserTickets(User user) {
-        return ticketRepository.findBySubmittedBy(user);
+        return ticketRepository.findUserTicketsOrderByDate(user);
     }
 
     public Ticket getTicketById(Long id, User user) {

@@ -22,6 +22,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     // Tickets assigned to a specific staff user
     List<Ticket> findByAssignedTo(User user);
 
+    // The same tickets, newest first
+    List<Ticket> findByAssignedToOrderByCreatedAtDesc(User user);
+
     // User-specific tickets ordered by date
     @Query("SELECT t FROM Ticket t WHERE t.submittedBy = :user ORDER BY t.createdAt DESC")
     List<Ticket> findUserTicketsOrderByDate(@Param("user") User user);

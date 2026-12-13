@@ -26,16 +26,16 @@
             <h5 class="mb-0"><i class="fas fa-list"></i> All Feedbacks</h5>
         </div>
         <div class="card-body">
-            <table class="table table-hover" th:if="${!feedbacks.isEmpty()}">
+            <table class="table table-hover" data-table="filter" data-filter-title="Filter Feedback" th:if="${!feedbacks.isEmpty()}">
                 <thead>
                 <tr>
                     <th>ID</th>
                     <th>Ticket ID</th>
                     <th>Student</th>
-                    <th>Rating</th>
+                    <th data-filter="All ratings">Rating</th>
                     <th>Comment</th>
-                    <th>Created</th>
-                    <th>Actions</th>
+                    <th data-sorted="desc">Created</th>
+                    <th data-plain>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -43,7 +43,7 @@
                     <td th:text="${feedback.id}"></td>
                     <td th:text="${feedback.ticket.ticketId}"></td>
                     <td th:text="${feedback.student.username}"></td>
-                    <td>
+                    <td th:data-sort="${feedback.rating}" th:data-text="${feedback.rating + (feedback.rating == 1 ? ' star' : ' stars')}">
                         <span th:each="i : ${#numbers.sequence(1, feedback.rating)}" class="fas fa-star text-warning"></span>
                         <span th:each="i : ${#numbers.sequence(feedback.rating + 1, 5)}" class="far fa-star text-muted"></span>
                     </td>

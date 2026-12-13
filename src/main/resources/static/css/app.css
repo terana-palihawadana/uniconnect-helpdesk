@@ -46,6 +46,31 @@
 .uc-actions form { margin: 0; }
 .uc-app .table .uc-actions .btn { padding: 5px 10px; }
 .uc-app .table .uc-actions .btn i { display: none; }
+/* Same width with or without an unread count, and room for the count on the corner of Notes */
+.uc-actions .uc-action-conversation { min-width: 174px; }
+.uc-actions .uc-action-notes { margin-right: 10px; }
+/* Ticket tables: the ticket column takes the space that is left and shortens long titles, so the buttons always fit */
+.uc-app .uc-table-tight > :not(caption) > * > * { padding-inline: 8px; white-space: nowrap; }
+.uc-app .uc-table-tight td:has(> .uc-ticket) { width: 100%; min-width: 150px; max-width: 0; }
+
+/* Ticket title with its ID underneath */
+.uc-ticket > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uc-ticket small, .uc-when small { color: var(--uc-muted); }
+.uc-when small { display: block; }
+
+/* Filter card and sortable headings (tables.js) */
+.uc-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.uc-app .uc-filter label { flex: 1 1 170px; margin: 0; color: var(--uc-muted); font-weight: 700; }
+.uc-app .uc-filter .uc-filter-search { flex-grow: 2; }
+.uc-app .uc-filter .btn { min-height: 48px; }
+.uc-app .uc-filter :is(.form-control, .form-select) { margin-top: 8px; font-weight: 400; }
+.uc-filter-empty { margin: 0; color: var(--uc-muted); }
+.uc-filter-empty:not(:empty) { padding: 20px 14px 4px; }
+.uc-sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }
+.uc-sort:hover { color: var(--uc-blue); }
+.uc-sort::after { content: "\2195"; margin-left: 5px; opacity: .4; }
+[aria-sort="ascending"] > .uc-sort::after { content: "\2191"; opacity: 1; }
+[aria-sort="descending"] > .uc-sort::after { content: "\2193"; opacity: 1; }
 
 /* Buttons: blue for the main action, outlined for the rest, red for deleting */
 .uc-app .btn { border-radius: 8px; font-weight: 600; padding: 9px 18px; }

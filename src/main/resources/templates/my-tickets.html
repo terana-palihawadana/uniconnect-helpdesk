@@ -28,29 +28,28 @@
 
     <!-- If tickets exist -->
     <div th:if="${tickets != null and !tickets.empty}">
+        <div th:replace="~{fragments/app :: ticketStats(${tickets.size()}, ${tickets.?[status.name() == 'OPEN'].size()}, ${tickets.?[status.name() == 'IN_PROGRESS'].size()}, ${tickets.?[status.name() == 'RESOLVED'].size()})}"></div>
         <div class="card"><div class="card-body">
-        <table class="table table-hover">
+        <table class="table table-hover uc-table-tight" data-table="filter" data-filter-title="Filter Tickets">
             <thead>
             <tr>
-                <th>Ticket ID</th>
-                <th>Title</th>
-                <th>Category</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Date Submitted</th>
-                <th>Actions</th>
+                <th>Ticket</th>
+                <th data-filter="All categories">Category</th>
+                <th data-filter="All priorities">Priority</th>
+                <th data-filter="All statuses">Status</th>
+                <th data-sorted="desc">Date Submitted</th>
+                <th data-plain>Actions</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="ticket : ${tickets}">
-                <td th:text="${ticket.ticketId}"></td>
-                <td th:text="${ticket.title}"></td>
+                <td><div th:replace="~{fragments/app :: ticketName(${ticket})}"></div></td>
                 <td th:text="${ticket.category?.label}"></td>
-                <td th:text="${ticket.priority?.label}"></td>
-                <td>
+                <td th:data-sort="${ticket.priority?.ordinal()}" th:text="${ticket.priority?.label}"></td>
+                <td th:data-sort="${ticket.status.ordinal()}">
                     <span th:replace="~{fragments/app :: status(${ticket.status})}"></span>
                 </td>
-                <td th:text="${#temporals.format(ticket.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:data-sort="${ticket.createdAt}"><div th:replace="~{fragments/app :: when(${ticket.createdAt})}"></div></td>
                 <td><div class="uc-actions">
                     <a th:href="@{/tickets/details/{id}(id=${ticket.id})}" class="btn btn-sm btn-primary">View</a>
                     <a th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-sm btn-outline-primary">Edit</a>

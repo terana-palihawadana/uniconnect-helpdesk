@@ -56,10 +56,51 @@
         </nav>
     </div>
     <script th:src="@{/js/menu.js}" defer></script>
+    <script th:src="@{/js/tables.js}" defer></script>
 </header>
 
 <!-- Number of replies the signed-in person has not opened yet -->
 <span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread" th:text="${count} + ' new'">1 new</span>
+
+<!-- Ticket title with its ID underneath -->
+<div th:fragment="ticketName(ticket)" class="uc-ticket">
+    <span th:text="${ticket.title}" th:title="${ticket.title}">Title</span>
+    <small th:text="${ticket.ticketId}" th:title="${ticket.ticketId}">TKT-1</small>
+</div>
+
+<!-- Date with the time underneath -->
+<div th:fragment="when(date)" class="uc-when">
+    <span th:text="${#temporals.format(date, 'yyyy-MM-dd')}">2025-01-31</span>
+    <small th:text="${#temporals.format(date, 'HH:mm')}">09:30</small>
+</div>
+
+<!-- Number of tickets in each status -->
+<div th:fragment="ticketStats(total, open, inProgress, resolved)" class="row text-center">
+    <div class="col-6 col-md">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">Total Tickets</h6>
+            <h2 class="fw-bold" th:text="${total}">0</h2>
+        </div></div>
+    </div>
+    <div class="col-6 col-md" th:if="${open != null}">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">Open</h6>
+            <h2 class="fw-bold" th:text="${open}">0</h2>
+        </div></div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">In Progress</h6>
+            <h2 class="fw-bold" th:text="${inProgress}">0</h2>
+        </div></div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card"><div class="card-body">
+            <h6 class="text-muted">Resolved</h6>
+            <h2 class="fw-bold" th:text="${resolved}">0</h2>
+        </div></div>
+    </div>
+</div>
 
 <!-- Ticket status label -->
 <span th:fragment="status(value)" th:if="${value != null}" class="uc-status" th:classappend="'uc-status-' + ${value.name().toLowerCase()}" th:text="${value.label}">Open</span>

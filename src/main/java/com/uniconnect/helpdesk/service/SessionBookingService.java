@@ -78,15 +78,15 @@ public class SessionBookingService {
     }
 
     public List<SessionBooking> getStudentBookings(User student) {
-        return bookingRepository.findByStudent(student);
+        return bookingRepository.findByStudentOrderByRequestedAtDesc(student);
     }
 
     public List<SessionBooking> getAcademicPendingBookings(User academic) {
-        return bookingRepository.findByAcademicAndStatus(academic, SessionBooking.BookingStatus.PENDING);
+        return bookingRepository.findByAcademicAndStatusOrderByRequestedAtAsc(academic, SessionBooking.BookingStatus.PENDING);
     }
 
     public List<SessionBooking> getAcademicBookings(User academic) {
-        return bookingRepository.findByAcademic(academic);
+        return bookingRepository.findByAcademicOrderByRequestedAtDesc(academic);
     }
 
     public SessionBooking getBookingById(Long id) {

@@ -61,15 +61,15 @@
         </div>
         <div class="card-body">
             <div th:if="${!bookings.isEmpty()}">
-                <table class="table table-hover">
+                <table class="table table-hover" data-table="filter" data-filter-title="Filter Booking Requests">
                     <thead>
                     <tr>
                         <th>Academic</th>
-                        <th>Status</th>
-                        <th>Requested At</th>
+                        <th data-filter="All statuses">Status</th>
+                        <th data-sorted="desc">Requested At</th>
                         <th>Assigned Time</th>
                         <th>Note</th>
-                        <th>Actions</th>
+                        <th data-plain>Actions</th>
                     </tr>
                     </thead>
                     <tbody>

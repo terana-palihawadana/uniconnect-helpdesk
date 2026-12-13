@@ -79,7 +79,7 @@ class StaffTicketsPageTest {
         staff.setUsername("support");
         staff.setRole("SUPPORT");
         when(userRepository.findByUsername("support")).thenReturn(staff);
-        when(ticketRepository.findByAssignedTo(staff)).thenReturn(List.of(
+        when(ticketRepository.findByAssignedToOrderByCreatedAtDesc(staff)).thenReturn(List.of(
                 ticket(1, Ticket.TicketStatus.IN_PROGRESS, staff), ticket(2, Ticket.TicketStatus.RESOLVED, staff)));
         when(replyService.countUnreadByTicket(staff)).thenReturn(Map.of(1L, 2L));
 
