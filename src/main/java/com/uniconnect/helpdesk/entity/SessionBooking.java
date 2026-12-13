@@ -49,6 +49,10 @@ public class SessionBooking {
         CANCELLED
     }
 
+    public String getAcademicName() {
+        return academic == null ? User.FORMER_STAFF : academic.getUsername();
+    }
+
     public boolean canEditOrDelete(User user) {
         return this.status == BookingStatus.PENDING &&
                 this.student != null &&

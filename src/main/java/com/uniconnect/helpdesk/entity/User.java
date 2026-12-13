@@ -10,6 +10,9 @@ import java.util.List;
 @Data
 public class User {
 
+    // Shown in place of the name once a staff member's account is deleted
+    public static final String FORMER_STAFF = "Former staff member";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

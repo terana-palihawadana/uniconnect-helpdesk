@@ -74,7 +74,7 @@
                     </thead>
                     <tbody>
                     <tr th:each="booking : ${bookings}">
-                        <td th:text="${booking.academic.username}"></td>
+                        <td th:text="${booking.academicName}"></td>
                         <td>
                             <span th:classappend="'status-badge status-' + ${booking.status.name().toLowerCase()}"
                                   th:text="${#strings.capitalize(booking.status.name().toLowerCase())}"></span>
