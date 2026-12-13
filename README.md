@@ -37,7 +37,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 - Public landing page that explains the service and links to each portal
 - Separate portals for students, staff, and admins; each sign-in page only accepts its own accounts
 - Tickets go to the right team by category: support staff or academic staff
-- Ticket submission with categories, priorities, and file attachments
+- Ticket submission with categories, priorities, and file attachments (images, PDF, and Word documents up to 5MB)
 - Ticket tracking with status filters and personal notes for students
 - Tables list the newest first, with search, filters, and sortable column headings
 - Conversation threads between students and assigned staff, with attachments
@@ -52,6 +52,8 @@ UniConnect Helpdesk is a web application for handling student support requests a
 - Consultation booking: students request, academic staff accept or reject
 - Star ratings and comments on resolved tickets, with an admin feedback dashboard
 - Admin user management (create, update roles, delete) and ticket oversight
+- When a staff account is deleted, their replies and notes stay under "Former staff member" and their unfinished tickets return to the queue
+- Uploaded files are kept in a local folder, or in an S3-compatible bucket if one is configured
 - BCrypt password hashing, CSRF protection, and role-based access control with Spring Security
 
 ## Stack
@@ -61,6 +63,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 | Backend | Java 24, Spring Boot 3.5, Spring MVC, Spring Security, Spring Data JPA (Hibernate) |
 | Views | Thymeleaf, Bootstrap 5, Font Awesome 6 |
 | Database | Microsoft SQL Server |
+| File storage | Local `uploads/` folder by default; optional S3-compatible bucket (AWS SDK) |
 | Build | Maven (wrapper included), Lombok |
 | Tests | JUnit 5, Spring Boot Test, Spring Security Test |
 
@@ -116,7 +119,7 @@ mvnw.cmd spring-boot:run
 |------------|-----|
 | Home | http://localhost:8080 |
 | Student login | http://localhost:8080/student/login |
-| Academic login | http://localhost:8080/academic/login |
+| Staff login (support and academic) | http://localhost:8080/academic/login |
 | Admin login | http://localhost:8080/admin/login |
 | Register | http://localhost:8080/register |
 
@@ -142,6 +145,7 @@ After signing in, each user is sent to the dashboard for their role.
 | Database username | `application-local.properties` or `DB_USERNAME` env variable | `sa` |
 | Database password | `application-local.properties` or `DB_PASSWORD` env variable | none (required) |
 | First admin account | `app.admin.username`, `app.admin.password`, `app.admin.email` in `application-local.properties`, or `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` env variables | none; used only when no admin exists |
+| Uploaded files | `app.storage.*` in `application-local.properties` | `uploads/` folder |
 | Server port | `application.properties` | `8080` |
 
 Credentials can come from either the local file or environment variables:
@@ -154,11 +158,26 @@ $env:DB_PASSWORD="your_password"
 export DB_PASSWORD=your_password
 ```
 
-On your own computer, uploaded attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git. The deployed app stores them in a bucket instead (see below).
+### Uploaded files
+
+By default, attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git, and needs no setup.
+
+To use a bucket instead, add these lines to `application-local.properties` and restart the app:
+
+```properties
+app.storage.bucket=your-bucket-name
+app.storage.endpoint=https://<account-id>.r2.cloudflarestorage.com
+app.storage.access-key=your_access_key
+app.storage.secret-key=your_secret_key
+```
+
+Any S3-compatible bucket works, such as Cloudflare R2, AWS S3 or Backblaze B2. For AWS S3, leave out the endpoint and set `app.storage.region`. Keep the bucket private: files are only sent through the app, which checks who may open them.
+
+Files are not copied when you switch, so attachments saved in one place do not open while the app uses the other.
 
 ### Production settings
 
-Set `SPRING_PROFILES_ACTIVE=prod` to use `application-prod.properties`. It turns off SQL and debug logging, sends session cookies over HTTPS only, and reads its settings from environment variables:
+Set `SPRING_PROFILES_ACTIVE=prod` to use `application-prod.properties`. It turns off SQL and debug logging, sends session cookies over HTTPS only, and reads its settings from environment variables. A bucket is required here, because many hosts erase local files when the app restarts:
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
@@ -177,8 +196,6 @@ Build and run the packaged application:
 ./mvnw clean package
 java -jar target/helpdesk-0.0.1-SNAPSHOT.jar
 ```
-
-Any S3-compatible bucket works, such as Cloudflare R2, AWS S3 or Backblaze B2. Keep the bucket private: files are only sent through the app, which checks who may open them.
 
 ## Usage
 
@@ -231,6 +248,7 @@ mvnw.cmd test
 | `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
 | `AdminControllerTest` | Admins creating academic staff accounts |
 | `LandingPageTest` | Public landing page, and dashboard links for signed-in users |
+| `StaffTicketsPageTest` | The staff queue only shows the team's tickets and keeps the chosen filters |
 | `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history, and who can reply |
 | `TicketServiceTest` | New tickets only accept the fields on the form, and blank or too long ones are rejected |
 | `FormTextTest` | Required text and length limits on forms |
@@ -258,7 +276,7 @@ Developed as a 2nd-year Software Engineering group project (2025-Y2-S1-MLB-B6G2-
 
 ## Contributing
 
-1. Branch from `main` for each change.
+1. Branch from `master` for each change.
 2. Match existing project structure and coding patterns.
 3. Keep secrets out of version control; put credentials in `application-local.properties`, never in `application.properties`.
 4. Run the application and the tests before opening a pull request.
