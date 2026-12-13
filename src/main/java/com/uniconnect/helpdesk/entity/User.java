@@ -43,8 +43,8 @@ public class User {
     @OneToMany(mappedBy = "user")
     private List<Reply> replies = new ArrayList<>();
 
-    // Internal notes created by this user → delete when user deleted
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    // Internal notes created by this user → keep for the next staff member, set NULL
+    @OneToMany(mappedBy = "user")
     private List<InternalNote> internalNotes = new ArrayList<>();
 
     // Personal notes created by this user → delete when user deleted
@@ -104,10 +104,15 @@ public class User {
             }
         }
 
-        // Keep the conversations complete for the students
+        // Keep the conversations and notes complete for everyone else
         if (replies != null) {
             for (Reply r : replies) {
                 r.setUser(null);
+            }
+        }
+        if (internalNotes != null) {
+            for (InternalNote n : internalNotes) {
+                n.setUser(null);
             }
         }
         if (systemNotes != null) {

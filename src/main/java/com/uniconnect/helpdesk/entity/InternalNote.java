@@ -21,7 +21,7 @@ public class InternalNote {
     @JoinColumn(name = "ticket_id", nullable = false, foreignKey = @ForeignKey(name = "fk_internal_ticket"))
     private Ticket ticket;
 
-    // Belongs to a user — delete note when user is deleted
+    // Belongs to a user — keep the note when the user is deleted, set user = NULL
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", foreignKey = @ForeignKey(name = "fk_internal_user"))
     private User user;
@@ -40,10 +40,8 @@ public class InternalNote {
         this.createdAt = LocalDateTime.now();
     }
 
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
-        this.edited = true;
+    public String getAuthorName() {
+        return user == null ? User.FORMER_STAFF : user.getUsername();
     }
 
     // Permission Helpers

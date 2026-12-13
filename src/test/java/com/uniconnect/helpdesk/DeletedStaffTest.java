@@ -4,6 +4,7 @@ import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.InternalNoteService;
 import com.uniconnect.helpdesk.service.ReplyService;
 import com.uniconnect.helpdesk.service.SessionBookingService;
 import com.uniconnect.helpdesk.service.TicketService;
@@ -50,6 +51,7 @@ class DeletedStaffTest {
     @Autowired private SessionBookingService bookingService;
     @Autowired private TicketService ticketService;
     @Autowired private ReplyService replyService;
+    @Autowired private InternalNoteService internalNoteService;
     @Autowired private AssignmentService assignmentService;
 
     private User student;
@@ -97,6 +99,7 @@ class DeletedStaffTest {
         Ticket ticket = ticketService.createTicket(form, student, null);
         assignmentService.assignTicket(ticket, lecturer, true);
         replyService.createReply("The exam is on Monday", null, ticket, lecturer, new MockMultipartFile[0]);
+        internalNoteService.createInternalNote("Check the timetable first", ticket, lecturer);
         return ticket;
     }
 
@@ -119,6 +122,20 @@ class DeletedStaffTest {
         mvc.perform(get("/student/replies/ticket/" + ticket.getId()).with(user("student").roles("STUDENT")))
                 .andExpect(status().isOk()).andExpect(showsTheReply);
         assertEquals(Map.of(), replyService.countUnreadByTicket(student));
+    }
+
+    @Test
+    void theNextStaffMemberStillSeesTheirInternalNotes() throws Exception {
+        Ticket ticket = answeredTicket();
+        User colleague = account("colleague", "ACADEMIC");
+        deleteLecturer();
+        assignmentService.assignTicket(ticketRepository.findById(ticket.getId()).orElseThrow(), colleague, true);
+
+        mvc.perform(get("/internal-notes/ticket/" + ticket.getId()).with(user("colleague").roles("ACADEMIC")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("Check the timetable first"), containsString("Former staff member"),
+                        not(containsString("Edited:")))));
     }
 
     @Test

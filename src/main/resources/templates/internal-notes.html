@@ -69,7 +69,7 @@
             <div th:each="note : ${notes}" class="note-card card shadow-sm border-0 mb-3">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
-                        <strong th:text="${note.user.username}"></strong>
+                        <strong th:text="${note.authorName}"></strong>
                         <span class="badge bg-success ms-2">Internal</span>
                     </div>
                     <small class="text-muted">
@@ -106,7 +106,7 @@
                     </form>
 
                     <!-- Actions -->
-                    <div th:if="${#authentication.principal.username == note.user.username
+                    <div th:if="${#authentication.principal.username == note.user?.username
                                  and note.id != editingNoteId}"
                          class="d-flex justify-content-end">
                         <a th:href="@{/internal-notes/ticket/{ticketId}(ticketId=${ticket.id}, edit=${note.id})}"
