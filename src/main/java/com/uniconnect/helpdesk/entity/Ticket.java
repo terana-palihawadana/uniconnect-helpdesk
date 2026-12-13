@@ -71,10 +71,6 @@ public class Ticket {
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SystemNote> systemNotes = new ArrayList<>();
 
-    // Internal notes
-    @OneToMany(mappedBy = "ticket", cascade = CascadeType.REMOVE)
-    private List<InternalNote> internalNotes = new ArrayList<>();
-
     // Transient (not persisted)
     @Transient
     private List<PersonalNote> personalNotes = new ArrayList<>();

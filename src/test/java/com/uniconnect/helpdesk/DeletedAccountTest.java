@@ -1,14 +1,17 @@
 package com.uniconnect.helpdesk;
 
+import com.uniconnect.helpdesk.entity.Feedback;
 import com.uniconnect.helpdesk.entity.SessionBooking;
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.FeedbackRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.InternalNoteService;
 import com.uniconnect.helpdesk.service.ReplyService;
 import com.uniconnect.helpdesk.service.SessionBookingService;
 import com.uniconnect.helpdesk.service.TicketService;
+import com.uniconnect.helpdesk.storage.FileStorage;
 import com.uniconnect.helpdesk.strategy.AssignmentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -26,15 +30,16 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// What students still see after an admin deletes a staff member. Runs the whole app on an in-memory database.
+// What stays and what goes when an admin deletes an account. Runs the whole app on an in-memory database.
 @SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:deleted-staff;MODE=MSSQLServer",
+        "spring.datasource.url=jdbc:h2:mem:deleted-account;MODE=MSSQLServer",
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
@@ -44,11 +49,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-class DeletedStaffTest {
+class DeletedAccountTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private UserRepository userRepository;
     @Autowired private TicketRepository ticketRepository;
+    @Autowired private FeedbackRepository feedbackRepository;
+    @MockitoBean private FileStorage fileStorage;
     @Autowired private SessionBookingService bookingService;
     @Autowired private TicketService ticketService;
     @Autowired private ReplyService replyService;
@@ -111,7 +118,8 @@ class DeletedStaffTest {
         form.setTitle("Exam date");
         form.setDescription("When is the exam?");
         form.setCategory(Ticket.TicketCategory.ACADEMIC);
-        Ticket ticket = ticketService.createTicket(form, student, null);
+        Ticket ticket = ticketService.createTicket(form, student,
+                new MockMultipartFile("attachment", "timetable.pdf", "application/pdf", new byte[1]));
         assignmentService.assignTicket(ticket, lecturer, true);
         replyService.createReply("The exam is on Monday", null, ticket, lecturer, new MockMultipartFile[0]);
         internalNoteService.createInternalNote("Check the timetable first", ticket, lecturer);
@@ -161,5 +169,25 @@ class DeletedStaffTest {
         mvc.perform(post("/admin/users/delete/" + student.getId()).with(csrf()).with(user("admin").roles("ADMIN")))
                 .andExpect(flash().attributeExists("success"));
         assertEquals(List.of(), ticketRepository.findAll());
+    }
+
+    @Test
+    void aStudentsTicketsFeedbackNotesAndFilesGoWithTheAccount() throws Exception {
+        Ticket ticket = answeredTicket();
+        ticketService.addPersonalNote("Ask again on Friday", ticket, student);
+        Feedback feedback = new Feedback();
+        feedback.setTicket(ticket);
+        feedback.setStudent(student);
+        feedback.setRating(5);
+        feedbackRepository.save(feedback);
+
+        mvc.perform(post("/admin/users/delete/" + student.getId()).with(csrf()).with(user("admin").roles("ADMIN")))
+                .andExpect(flash().attributeExists("success"));
+
+        assertFalse(userRepository.existsById(student.getId()));
+        assertTrue(userRepository.existsById(lecturer.getId()));
+        assertEquals(List.of(), ticketRepository.findAll());
+        assertEquals(List.of(), feedbackRepository.findAll());
+        verify(fileStorage).delete(ticket.getAttachmentPath());
     }
 }

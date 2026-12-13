@@ -5,6 +5,7 @@ import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketHistoryRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.AccountService;
 import com.uniconnect.helpdesk.service.TicketService;
 import com.uniconnect.helpdesk.strategy.AssignmentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,9 @@ public class AdminController {
 
     @Autowired
     private TicketService ticketService;
+
+    @Autowired
+    private AccountService accountService;
 
     @Autowired
     private AssignmentService assignmentService;
@@ -408,8 +412,7 @@ public class AdminController {
             String role = targetUser.getRole();
 
             // Delete user
-            assignmentService.releaseTickets(targetUser);
-            userRepository.delete(targetUser);
+            accountService.deleteAccount(targetUser);
 
             redirectAttributes.addFlashAttribute("success",
                     "User '" + username + "' (" + role + ") deleted successfully!");

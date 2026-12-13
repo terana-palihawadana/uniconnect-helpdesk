@@ -236,10 +236,10 @@ mvnw.cmd test
 | `StorageConfigTest` | Saving, opening and deleting files in a bucket and in the local folder |
 | `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |
-| `DeletedStaffTest` | What students still see after a staff member's account is deleted |
+| `DeletedAccountTest` | What stays and what is removed when an admin deletes an account |
 | `UniconnectHelpdeskApplicationTests` | The full application context starts |
 
-`UniconnectHelpdeskApplicationTests` starts the whole application, so it needs the database configured as in [Quick start](#quick-start). The other tests run without it; `DeletedStaffTest` uses a temporary in-memory database.
+`UniconnectHelpdeskApplicationTests` starts the whole application, so it needs the database configured as in [Quick start](#quick-start). The other tests run without it; `DeletedAccountTest` uses a temporary in-memory database.
 
 ## Team
 
