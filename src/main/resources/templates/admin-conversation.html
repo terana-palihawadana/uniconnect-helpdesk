@@ -98,16 +98,16 @@
                 <!-- Reply -->
                 <div th:if="${item instanceof T(com.uniconnect.helpdesk.entity.Reply)}"
                      class="reply-card"
-                     th:classappend="${item.user.role == 'ADMIN'} ? 'reply-admin' :
-                                    (${item.user.id == ticket.submittedBy.id} ? 'reply-student' : 'reply-staff')">
+                     th:classappend="${item.user?.role == 'ADMIN'} ? 'reply-admin' :
+                                    (${item.fromStudent} ? 'reply-student' : 'reply-staff')">
 
                     <div class="d-flex justify-content-between">
                         <div>
-                            <strong th:text="${item.user.username}"></strong>
-                            <span th:classappend="${item.user.role == 'ADMIN'} ? 'badge bg-warning text-dark ms-2' :
-                                                (${item.user.id == ticket.submittedBy.id} ? 'badge bg-primary ms-2' : 'badge bg-success ms-2')"
-                                  th:text="${item.user.role == 'ADMIN'} ? 'Admin' :
-                                          (${item.user.id == ticket.submittedBy.id} ? 'Student' : 'Staff')"></span>
+                            <strong th:text="${item.authorName}"></strong>
+                            <span th:classappend="${item.user?.role == 'ADMIN'} ? 'badge bg-warning text-dark ms-2' :
+                                                (${item.fromStudent} ? 'badge bg-primary ms-2' : 'badge bg-success ms-2')"
+                                  th:text="${item.user?.role == 'ADMIN'} ? 'Admin' :
+                                          (${item.fromStudent} ? 'Student' : 'Staff')"></span>
                         </div>
                         <small class="text-muted"
                                th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}"></small>

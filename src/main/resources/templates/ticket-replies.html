@@ -87,13 +87,13 @@
                 <!-- Reply -->
                 <div th:if="${item instanceof T(com.uniconnect.helpdesk.entity.Reply)}"
                      class="reply-card"
-                     th:classappend="${item.user.id == ticket.submittedBy.id} ? ' reply-student' : ' reply-staff'">
+                     th:classappend="${item.fromStudent} ? ' reply-student' : ' reply-staff'">
 
                     <div class="d-flex justify-content-between">
                         <div>
-                            <strong th:text="${item.user.username}"></strong>
-                            <span th:classappend="${item.user.id == ticket.submittedBy.id} ? 'badge bg-primary ms-2' : 'badge bg-success ms-2'"
-                                  th:text="${item.user.id == ticket.submittedBy.id} ? 'Student' : 'Staff'"></span>
+                            <strong th:text="${item.authorName}"></strong>
+                            <span th:classappend="${item.fromStudent} ? 'badge bg-primary ms-2' : 'badge bg-success ms-2'"
+                                  th:text="${item.fromStudent} ? 'Student' : 'Staff'"></span>
                         </div>
                         <small class="text-muted"
                                th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
@@ -124,7 +124,7 @@
 
                         <!-- Edit/Delete Buttons -->
                         <div class="mt-2"
-                             th:if="${item.user.username == #authentication.principal.username and !item.viewed
+                             th:if="${item.user?.username == #authentication.principal.username and !item.viewed
                                      and ticket.assignedTo != null and ticket.assignedTo.id == item.user.id}">
                             <button type="button" class="btn btn-sm btn-outline-primary me-2"
                                     th:if="${item.createdAt.isAfter(T(java.time.LocalDateTime).now().minusMinutes(15))}"
@@ -144,7 +144,7 @@
                             </form>
                         </div>
 
-                        <small th:if="${item.viewed and item.user.username == #authentication.principal.username}" class="text-muted">
+                        <small th:if="${item.viewed and item.user?.username == #authentication.principal.username}" class="text-muted">
                             <i class="fas fa-check"></i> Read by the student
                         </small>
                     </div>

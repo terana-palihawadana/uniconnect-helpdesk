@@ -57,10 +57,13 @@ public class Reply {
         }
     }
 
-    @PreUpdate
-    public void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
-        this.edited = true;
+    // The author is empty once a staff member's account is deleted
+    public String getAuthorName() {
+        return user == null ? User.FORMER_STAFF : user.getUsername();
+    }
+
+    public boolean isFromStudent() {
+        return user != null && ticket.isSubmittedBy(user);
     }
 
     // Permission Helpers

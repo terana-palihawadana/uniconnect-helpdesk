@@ -1,17 +1,28 @@
 package com.uniconnect.helpdesk;
 
+import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.ReplyService;
 import com.uniconnect.helpdesk.service.SessionBookingService;
+import com.uniconnect.helpdesk.service.TicketService;
+import com.uniconnect.helpdesk.strategy.AssignmentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+import java.util.Map;
+
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -35,7 +46,11 @@ class DeletedStaffTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private UserRepository userRepository;
+    @Autowired private TicketRepository ticketRepository;
     @Autowired private SessionBookingService bookingService;
+    @Autowired private TicketService ticketService;
+    @Autowired private ReplyService replyService;
+    @Autowired private AssignmentService assignmentService;
 
     private User student;
     private User lecturer;
@@ -71,5 +86,48 @@ class DeletedStaffTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("About the exam")))
                 .andExpect(content().string(containsString("Former staff member")));
+    }
+
+    // A ticket the lecturer claimed and answered
+    private Ticket answeredTicket() {
+        Ticket form = new Ticket();
+        form.setTitle("Exam date");
+        form.setDescription("When is the exam?");
+        form.setCategory(Ticket.TicketCategory.ACADEMIC);
+        Ticket ticket = ticketService.createTicket(form, student, null);
+        assignmentService.assignTicket(ticket, lecturer, true);
+        replyService.createReply("The exam is on Monday", null, ticket, lecturer, new MockMultipartFile[0]);
+        return ticket;
+    }
+
+    @Test
+    void theirRepliesStayInTheConversation() throws Exception {
+        Ticket ticket = answeredTicket();
+        User colleague = account("colleague", "ACADEMIC");
+        deleteLecturer();
+
+        var showsTheReply = content().string(allOf(
+                containsString("The exam is on Monday"), containsString("Former staff member"),
+                containsString("lecturer is now handling this ticket"), not(containsString("Edited"))));
+        mvc.perform(get("/admin/conversation/ticket/" + ticket.getId()).with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk()).andExpect(showsTheReply);
+        mvc.perform(get("/replies/ticket/" + ticket.getId()).with(user(colleague.getUsername()).roles("ACADEMIC")))
+                .andExpect(status().isOk()).andExpect(showsTheReply);
+
+        // Still counted as unread until the student opens the conversation
+        assertEquals(Map.of(ticket.getId(), 1L), replyService.countUnreadByTicket(student));
+        mvc.perform(get("/student/replies/ticket/" + ticket.getId()).with(user("student").roles("STUDENT")))
+                .andExpect(status().isOk()).andExpect(showsTheReply);
+        assertEquals(Map.of(), replyService.countUnreadByTicket(student));
+    }
+
+    @Test
+    void theStudentsAccountAndTicketCanStillBeDeletedAfterwards() throws Exception {
+        answeredTicket();
+        deleteLecturer();
+
+        mvc.perform(post("/admin/users/delete/" + student.getId()).with(csrf()).with(user("admin").roles("ADMIN")))
+                .andExpect(flash().attributeExists("success"));
+        assertEquals(List.of(), ticketRepository.findAll());
     }
 }

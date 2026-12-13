@@ -39,8 +39,8 @@ public class User {
     @OneToMany(mappedBy = "assignedTo")
     private List<Ticket> assignedTickets = new ArrayList<>();
 
-    // Replies created by this user → delete when user deleted
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    // Replies created by this user → keep, set NULL (a student's replies go with their tickets)
+    @OneToMany(mappedBy = "user")
     private List<Reply> replies = new ArrayList<>();
 
     // Internal notes created by this user → delete when user deleted
@@ -60,7 +60,7 @@ public class User {
     private List<SessionBooking> academicSessions = new ArrayList<>();
 
     // System notes triggered by this user → keep, set NULL
-    @OneToMany(mappedBy = "triggeredBy",cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "triggeredBy")
     private List<SystemNote> systemNotes = new ArrayList<>();
 
     // Helper Methods
@@ -101,6 +101,18 @@ public class User {
         if (academicSessions != null) {
             for (SessionBooking s : academicSessions) {
                 s.setAcademic(null);
+            }
+        }
+
+        // Keep the conversations complete for the students
+        if (replies != null) {
+            for (Reply r : replies) {
+                r.setUser(null);
+            }
+        }
+        if (systemNotes != null) {
+            for (SystemNote n : systemNotes) {
+                n.setTriggeredBy(null);
             }
         }
     }
