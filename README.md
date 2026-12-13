@@ -236,6 +236,7 @@ mvnw.cmd test
 | `StorageConfigTest` | Saving, opening and deleting files in a bucket and in the local folder |
 | `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |
+| `AdminFeedbackTest` | Ratings are shown out of five stars |
 | `DeletedAccountTest` | What stays and what is removed when an admin deletes an account |
 | `UniconnectHelpdeskApplicationTests` | The full application context starts |
 

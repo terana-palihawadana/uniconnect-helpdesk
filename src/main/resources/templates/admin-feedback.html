@@ -44,8 +44,8 @@
                     <td th:text="${feedback.ticket.ticketId}"></td>
                     <td th:text="${feedback.student.username}"></td>
                     <td th:data-sort="${feedback.rating}" th:data-text="${feedback.rating + (feedback.rating == 1 ? ' star' : ' stars')}">
-                        <span th:each="i : ${#numbers.sequence(1, feedback.rating)}" class="fas fa-star text-warning"></span>
-                        <span th:each="i : ${#numbers.sequence(feedback.rating + 1, 5)}" class="far fa-star text-muted"></span>
+                        <span th:each="i : ${#numbers.sequence(1, 5)}"
+                              th:class="${i <= feedback.rating} ? 'fas fa-star text-warning' : 'far fa-star text-muted'"></span>
                     </td>
                     <td th:text="${feedback.comment} ?: 'No comment'"></td>
                     <td th:text="${#temporals.format(feedback.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
