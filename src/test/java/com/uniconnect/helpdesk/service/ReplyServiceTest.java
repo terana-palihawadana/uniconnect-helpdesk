@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -54,6 +55,22 @@ class ReplyServiceTest {
         verify(ticketRepository).save(ticket);
         verify(systemNoteService).createSystemNote(eq(ticket), isNull(), contains("reopened"), eq(student),
                 eq(SystemNote.NoteType.TICKET_STATUS));
+    }
+
+    @Test
+    void blankOrTooLongRepliesAreNotSaved() {
+        for (String content : new String[]{"  \r\n", "x".repeat(2001)}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> replyService.createReply(content, null, ticket, student, null));
+        }
+        verifyNoInteractions(replyRepository);
+    }
+
+    @Test
+    void theDefaultSubjectFitsEvenForTheLongestTitle() {
+        ticket.setTitle("x".repeat(255));
+        replyService.createReply("Hello", null, ticket, staff, null);
+        verify(replyRepository).save(argThat(reply -> reply.getSubject().length() == 255));
     }
 
     @Test

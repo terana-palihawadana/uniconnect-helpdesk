@@ -33,7 +33,7 @@ public class SessionBookingService {
         SessionBooking booking = new SessionBooking();
         booking.setStudent(student);
         booking.setAcademic(academic);
-        booking.setNote(note);
+        booking.setNote(FormText.required("Note", note, 1000));
         return bookingRepository.save(booking);
     }
 
@@ -43,7 +43,7 @@ public class SessionBookingService {
         if (!booking.canEditOrDelete(user)) {
             throw new IllegalStateException("Cannot update note");
         }
-        booking.setNote(newNote);
+        booking.setNote(FormText.required("Note", newNote, 1000));
         return bookingRepository.save(booking);
     }
 

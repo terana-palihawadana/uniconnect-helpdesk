@@ -52,7 +52,7 @@
                         </div>
                     </div>
                     <div class="mb-3">
-                        <textarea class="form-control" name="comment" rows="3" th:text="${feedback.comment}" placeholder="Update your comment..."></textarea>
+                        <textarea class="form-control" name="comment" rows="3" maxlength="1000" th:text="${feedback.comment}" placeholder="Update your comment..."></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary me-2"><i class="fas fa-save"></i> Update Feedback</button>
                 </form>
@@ -83,7 +83,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Comment (optional)</label>
-                        <textarea class="form-control" name="comment" rows="3" placeholder="Share your thoughts..."></textarea>
+                        <textarea class="form-control" name="comment" rows="3" maxlength="1000" placeholder="Share your thoughts..."></textarea>
                     </div>
                     <button type="submit" class="btn btn-success"><i class="fas fa-star"></i> Submit Feedback</button>
                 </form>

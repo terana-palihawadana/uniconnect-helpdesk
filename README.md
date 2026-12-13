@@ -227,12 +227,13 @@ mvnw.cmd test
 | `AssignmentServiceTest` | Tickets only go to the right team, and return to the queue when someone leaves |
 | `PortalLoginTest` | Each sign-in page only accepts accounts with the matching role |
 | `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules, and locking once read |
-| `ReplyServiceTest` | A student reply reopens a resolved ticket |
+| `ReplyServiceTest` | A student reply reopens a resolved ticket, and blank or too long replies are rejected |
 | `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |
 | `AdminControllerTest` | Admins creating academic staff accounts |
 | `LandingPageTest` | Public landing page, and dashboard links for signed-in users |
 | `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history, and who can reply |
-| `TicketServiceTest` | New tickets only accept the fields on the form |
+| `TicketServiceTest` | New tickets only accept the fields on the form, and blank or too long ones are rejected |
+| `FormTextTest` | Required text and length limits on forms |
 | `StorageConfigTest` | Saving, opening and deleting files in a bucket and in the local folder |
 | `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |

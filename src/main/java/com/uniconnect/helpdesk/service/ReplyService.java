@@ -43,7 +43,8 @@ public class ReplyService {
                              User user,
                              MultipartFile[] files) {
 
-        // Check every file before anything is saved
+        // Check the text and every file before anything is saved
+        String text = FormText.required("Reply", content, 2000);
         if (files != null) {
             for (MultipartFile file : files) {
                 if (file != null && !file.isEmpty()) FileUploads.validate(file);
@@ -53,10 +54,8 @@ public class ReplyService {
         Reply reply = new Reply();
         reply.setTicket(ticket);
         reply.setUser(user);
-        reply.setContent(content);
-        reply.setSubject((subject == null || subject.isBlank())
-                ? "Re: " + ticket.getTitle()
-                : subject);
+        reply.setContent(text);
+        reply.setSubject(subjectOrDefault(subject, ticket));
 
         // First save the reply
         Reply saved = replyRepository.save(reply);
@@ -115,10 +114,8 @@ public class ReplyService {
             throw new IllegalStateException("You do not have permission to edit this reply.");
         }
 
-        reply.setSubject((newSubject == null || newSubject.isBlank())
-                ? "Re: " + reply.getTicket().getTitle()
-                : newSubject);
-        reply.setContent(newContent);
+        reply.setContent(FormText.required("Reply", newContent, 2000));
+        reply.setSubject(subjectOrDefault(newSubject, reply.getTicket()));
         reply.setEdited(true);
         reply.setUpdatedAt(LocalDateTime.now());
 
@@ -193,6 +190,12 @@ public class ReplyService {
     }
 
     // Helpers
+    // "Re: " can push a long ticket title over the limit, so the subject is cut instead of rejected
+    private String subjectOrDefault(String subject, Ticket ticket) {
+        String text = (subject == null || subject.isBlank()) ? "Re: " + ticket.getTitle() : subject.strip();
+        return text.length() > 255 ? text.substring(0, 255) : text;
+    }
+
     private Reply addAttachments(Reply reply, MultipartFile[] files) {
         for (MultipartFile file : files) {
             if (file != null && !file.isEmpty()) {

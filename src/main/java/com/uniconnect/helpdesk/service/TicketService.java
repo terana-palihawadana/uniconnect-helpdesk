@@ -54,10 +54,7 @@ public class TicketService {
     public Ticket createTicket(Ticket submitted, User user, MultipartFile file) {
         // Copy only the form fields, so a request cannot set the id, owner or attachment path
         Ticket ticket = new Ticket();
-        ticket.setTitle(submitted.getTitle());
-        ticket.setDescription(submitted.getDescription());
-        ticket.setCategory(submitted.getCategory());
-        ticket.setPriority(submitted.getPriority());
+        copyForm(submitted, ticket);
 
         String ticketId = "TKT-" + System.currentTimeMillis() + "-" +
                 UUID.randomUUID().toString().substring(0, 8).toUpperCase();
@@ -83,10 +80,7 @@ public class TicketService {
         }
 
         boolean categoryChanged = existingTicket.getCategory() != updatedTicket.getCategory();
-        existingTicket.setTitle(updatedTicket.getTitle());
-        existingTicket.setDescription(updatedTicket.getDescription());
-        existingTicket.setCategory(updatedTicket.getCategory());
-        existingTicket.setPriority(updatedTicket.getPriority());
+        copyForm(updatedTicket, existingTicket);
         // A ticket moved to another team goes back to the queue, so the right people pick it up
         if (categoryChanged && existingTicket.getStatus() == Ticket.TicketStatus.IN_PROGRESS
                 && !existingTicket.isHandledBy(existingTicket.getAssignedTo())) {
@@ -106,6 +100,16 @@ public class TicketService {
         // The old file goes last, so a rejected upload or a failed save keeps it
         deleteFile(replacedFile);
         return saved;
+    }
+
+    private void copyForm(Ticket form, Ticket ticket) {
+        String title = FormText.required("Title", form.getTitle(), 255);
+        String description = FormText.required("Description", form.getDescription(), 1000);
+        if (form.getCategory() == null) throw new IllegalArgumentException("Please select a category.");
+        ticket.setTitle(title);
+        ticket.setDescription(description);
+        ticket.setCategory(form.getCategory());
+        ticket.setPriority(form.getPriority() == null ? Ticket.TicketPriority.MEDIUM : form.getPriority());
     }
 
     public List<Ticket> getUserTickets(User user) {

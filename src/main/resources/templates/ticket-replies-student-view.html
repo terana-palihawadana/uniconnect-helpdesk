@@ -143,7 +143,7 @@
                 <input type="text" class="form-control mb-2" name="subject"
                        th:value="|Re: ${ticket.title}|" required>
                 <!-- Content field -->
-                <textarea class="form-control mb-2" name="content" rows="15"
+                <textarea class="form-control mb-2" name="content" rows="15" maxlength="2000"
                           placeholder="Type your reply here..." required></textarea>
                 <!-- Attachments -->
                 <input type="file" name="files" multiple class="form-control mb-1"

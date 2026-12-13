@@ -22,6 +22,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -58,6 +59,20 @@ class TicketServiceTest {
     void deletingASessionBookingKeepsTheStudentAccount() throws Exception {
         ManyToOne student = SessionBooking.class.getDeclaredField("student").getAnnotation(ManyToOne.class);
         assertEquals(0, student.cascade().length);
+    }
+
+    @Test
+    void blankOrTooLongTicketsAreNotSaved() {
+        Ticket form = new Ticket();
+        form.setTitle("   ");
+        form.setDescription("No signal");
+        form.setCategory(Ticket.TicketCategory.IT_SERVICES);
+        assertThrows(IllegalArgumentException.class, () -> ticketService.createTicket(form, new User(), null));
+
+        form.setTitle("Wifi");
+        form.setDescription("x".repeat(1001));
+        assertThrows(IllegalArgumentException.class, () -> ticketService.createTicket(form, new User(), null));
+        verifyNoInteractions(ticketRepository);
     }
 
     @Test
