@@ -1,12 +1,9 @@
 package com.uniconnect.helpdesk.service;
 
+import com.uniconnect.helpdesk.storage.FileStorage;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -41,13 +38,10 @@ public final class FileUploads {
     }
 
     // Saves the file under a random name and returns that name
-    public static String store(MultipartFile file, Path directory, String prefix) throws IOException {
+    public static String store(MultipartFile file, FileStorage storage, String prefix) {
         validate(file);
-        Files.createDirectories(directory);
         String name = prefix + UUID.randomUUID() + "." + extension(file.getOriginalFilename());
-        try (InputStream in = file.getInputStream()) {
-            Files.copy(in, directory.resolve(name));
-        }
+        storage.save(name, file);
         return name;
     }
 

@@ -3,13 +3,12 @@ package com.uniconnect.helpdesk.service;
 import com.uniconnect.helpdesk.entity.*;
 import com.uniconnect.helpdesk.repository.ReplyRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
+import com.uniconnect.helpdesk.storage.FileStorage;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -22,17 +21,18 @@ public class ReplyService {
     private final SystemNoteService systemNoteService;
     private final TicketHistoryService ticketHistoryService;
     private final TicketRepository ticketRepository;
-
-    private static final String UPLOAD_DIR = "uploads/replies/";
+    private final FileStorage fileStorage;
 
     public ReplyService(ReplyRepository replyRepository,
                         SystemNoteService systemNoteService,
                         TicketHistoryService ticketHistoryService,
-                        TicketRepository ticketRepository) {
+                        TicketRepository ticketRepository,
+                        FileStorage fileStorage) {
         this.replyRepository = replyRepository;
         this.systemNoteService = systemNoteService;
         this.ticketHistoryService = ticketHistoryService;
         this.ticketRepository = ticketRepository;
+        this.fileStorage = fileStorage;
     }
 
     // Create Reply
@@ -41,7 +41,7 @@ public class ReplyService {
                              String subject,
                              Ticket ticket,
                              User user,
-                             MultipartFile[] files) throws IOException {
+                             MultipartFile[] files) {
 
         // Check every file before anything is saved
         if (files != null) {
@@ -193,19 +193,16 @@ public class ReplyService {
     }
 
     // Helpers
-    private Reply addAttachments(Reply reply, MultipartFile[] files) throws IOException {
-        Path uploadPath = Paths.get(UPLOAD_DIR);
-
+    private Reply addAttachments(Reply reply, MultipartFile[] files) {
         for (MultipartFile file : files) {
             if (file != null && !file.isEmpty()) {
                 String originalName = StringUtils.getFilename(StringUtils.cleanPath(file.getOriginalFilename()));
-                Path filePath = uploadPath.resolve(FileUploads.store(file, uploadPath, "reply_"));
 
                 Attachment attachment = new Attachment();
                 attachment.setFileName(originalName);
                 attachment.setFileType(FileUploads.contentType(originalName));
                 attachment.setFileSize(file.getSize());
-                attachment.setFilePath(filePath.toString());
+                attachment.setFilePath(FileUploads.store(file, fileStorage, "replies/reply_"));
                 attachment.setReply(reply);
 
                 reply.getAttachments().add(attachment);

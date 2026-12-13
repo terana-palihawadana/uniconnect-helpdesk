@@ -1,5 +1,6 @@
 package com.uniconnect.helpdesk.service;
 
+import com.uniconnect.helpdesk.storage.LocalFileStorage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,8 +42,9 @@ class FileUploadsTest {
 
     @Test
     void filesWithTheSameNameDoNotOverwriteEachOther() throws Exception {
-        String first = FileUploads.store(file("a.png", 1), dir, "reply_");
-        String second = FileUploads.store(file("a.png", 2), dir, "reply_");
+        LocalFileStorage storage = new LocalFileStorage(dir);
+        String first = FileUploads.store(file("a.png", 1), storage, "reply_");
+        String second = FileUploads.store(file("a.png", 2), storage, "reply_");
         assertNotEquals(first, second);
         assertEquals(1, Files.size(dir.resolve(first)));
         assertEquals(2, Files.size(dir.resolve(second)));

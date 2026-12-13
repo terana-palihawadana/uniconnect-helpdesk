@@ -12,18 +12,17 @@ import com.uniconnect.helpdesk.service.ReplyService;
 import com.uniconnect.helpdesk.service.SystemNoteService;
 import com.uniconnect.helpdesk.service.TicketHistoryService;
 import com.uniconnect.helpdesk.service.TicketService;
+import com.uniconnect.helpdesk.storage.FileStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,7 +51,7 @@ class TicketPrivacyTest {
     @MockitoBean private TicketHistoryService ticketHistoryService;
     @MockitoBean private TicketService ticketService;
 
-    @TempDir Path dir;
+    @MockitoBean private FileStorage fileStorage;
 
     private Ticket ticket;
 
@@ -75,11 +74,13 @@ class TicketPrivacyTest {
         when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
         when(ticketRepository.findByAttachmentPath("attachment_1.pdf")).thenReturn(List.of(ticket));
 
+        when(fileStorage.load(any())).thenReturn(Optional.of(new ByteArrayResource("data".getBytes())));
+
         Reply reply = new Reply();
         reply.setTicket(ticket);
         Attachment attachment = new Attachment();
         attachment.setFileName("notes.pdf");
-        attachment.setFilePath(Files.writeString(dir.resolve("notes.pdf"), "data").toString());
+        attachment.setFilePath("replies/notes.pdf");
         attachment.setReply(reply);
         when(attachmentRepository.findById(20L)).thenReturn(Optional.of(attachment));
     }
@@ -130,6 +131,16 @@ class TicketPrivacyTest {
     void ticketFilesAreBlockedForOtherStudents() throws Exception {
         mvc.perform(get("/uploads/attachment_1.pdf").with(as("stranger", "STUDENT"))).andExpect(status().isForbidden());
         mvc.perform(get("/uploads/unknown.pdf").with(as("admin", "ADMIN"))).andExpect(status().isNotFound());
+        mvc.perform(get("/uploads/attachment_1.pdf").with(as("owner", "STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(content().string("data"));
+    }
+
+    @Test
+    void aFileMissingFromStorageIsNotFound() throws Exception {
+        when(fileStorage.load(any())).thenReturn(Optional.empty());
+        expectReplyFile("owner", "STUDENT", 404);
+        mvc.perform(get("/uploads/attachment_1.pdf").with(as("owner", "STUDENT"))).andExpect(status().isNotFound());
     }
 
     @Test
@@ -152,7 +163,7 @@ class TicketPrivacyTest {
     void filesThatAreNotImagesOrPdfsAreDownloadedInsteadOfOpened() throws Exception {
         Attachment page = new Attachment();
         page.setFileName("page.html");
-        page.setFilePath(Files.writeString(dir.resolve("page.html"), "<script></script>").toString());
+        page.setFilePath("replies/page.html");
         Reply reply = new Reply();
         reply.setTicket(ticket);
         page.setReply(reply);

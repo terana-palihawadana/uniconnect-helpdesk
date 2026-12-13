@@ -154,7 +154,7 @@ $env:DB_PASSWORD="your_password"
 export DB_PASSWORD=your_password
 ```
 
-Uploaded attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git.
+On your own computer, uploaded attachments are stored in an `uploads/` folder in the project directory. It is created at runtime and ignored by Git. The deployed app stores them in a bucket instead (see below).
 
 ### Production settings
 
@@ -164,6 +164,10 @@ Set `SPRING_PROFILES_ACTIVE=prod` to use `application-prod.properties`. It turns
 |----------|----------|---------|
 | `DB_URL` | Yes | JDBC URL, e.g. `jdbc:sqlserver://host:1433;databaseName=uniconnect_db;encrypt=true` |
 | `DB_USERNAME`, `DB_PASSWORD` | Yes | Database login |
+| `STORAGE_BUCKET` | Yes | Name of the bucket for uploaded files |
+| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | Yes | Bucket access key, with permission to read, write and delete files |
+| `STORAGE_ENDPOINT` | Except on AWS S3 | The provider's S3 address, e.g. `https://<account-id>.r2.cloudflarestorage.com` |
+| `STORAGE_REGION` | Depends on the provider | Bucket region, e.g. `eu-west-1` on AWS (default `auto`, which suits Cloudflare R2) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` | First start | First admin account |
 | `PORT` | No | Server port (default `8080`) |
 
@@ -174,7 +178,7 @@ Build and run the packaged application:
 java -jar target/helpdesk-0.0.1-SNAPSHOT.jar
 ```
 
-The `uploads/` folder is created in the directory the app is started from. Keep it on permanent storage, or attachments are lost when the app is redeployed.
+Any S3-compatible bucket works, such as Cloudflare R2, AWS S3 or Backblaze B2. Keep the bucket private: files are only sent through the app, which checks who may open them.
 
 ## Usage
 
@@ -229,6 +233,7 @@ mvnw.cmd test
 | `LandingPageTest` | Public landing page, and dashboard links for signed-in users |
 | `TicketPrivacyTest` | Who can open attachments, conversations, and ticket history, and who can reply |
 | `TicketServiceTest` | New tickets only accept the fields on the form |
+| `StorageConfigTest` | Saving, opening and deleting files in a bucket and in the local folder |
 | `FileUploadsTest` | Allowed file types, the 5MB limit, and unique file names |
 | `AdminAccountInitializerTest` | Creating the first admin account from config |
 | `UniconnectHelpdeskApplicationTests` | The full application context starts |

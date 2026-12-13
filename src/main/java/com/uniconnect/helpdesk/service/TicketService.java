@@ -10,18 +10,15 @@ import com.uniconnect.helpdesk.repository.InternalNoteRepository;
 import com.uniconnect.helpdesk.repository.PersonalNoteRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.storage.FileStorage;
+import com.uniconnect.helpdesk.storage.StorageException;
 import com.uniconnect.helpdesk.strategy.AssignmentContext;
 import com.uniconnect.helpdesk.strategy.RoundRobinAssignment;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,10 +48,10 @@ public class TicketService {
     @Autowired
     private AssignmentContext assignmentContext;
 
-    // Define upload directory
-    private static final String UPLOAD_DIR = "uploads/";
+    @Autowired
+    private FileStorage fileStorage;
 
-    public Ticket createTicket(Ticket submitted, User user, MultipartFile file) throws IOException {
+    public Ticket createTicket(Ticket submitted, User user, MultipartFile file) {
         // Copy only the form fields, so a request cannot set the id, owner or attachment path
         Ticket ticket = new Ticket();
         ticket.setTitle(submitted.getTitle());
@@ -71,14 +68,13 @@ public class TicketService {
         ticket.setStatus(Ticket.TicketStatus.OPEN);
 
         if (file != null && !file.isEmpty()) {
-            String fileName = FileUploads.store(file, Paths.get(UPLOAD_DIR), "attachment_");
-            ticket.setAttachmentPath(fileName);
+            ticket.setAttachmentPath(FileUploads.store(file, fileStorage, "attachment_"));
         }
 
         return ticketRepository.save(ticket);
     }
 
-    public Ticket updateTicket(Long ticketId, Ticket updatedTicket, MultipartFile file, User user) throws IOException {
+    public Ticket updateTicket(Long ticketId, Ticket updatedTicket, MultipartFile file, User user) {
         Ticket existingTicket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
 
@@ -99,21 +95,17 @@ public class TicketService {
         }
         existingTicket.setUpdatedAt(LocalDateTime.now());
 
+        String replacedFile = null;
         if (file != null && !file.isEmpty()) {
-            // Store the new file first, so a rejected upload keeps the old one
-            String fileName = FileUploads.store(file, Paths.get(UPLOAD_DIR), "attachment_");
-            if (existingTicket.getAttachmentPath() != null && !existingTicket.getAttachmentPath().isEmpty()) {
-                try {
-                    Path oldFilePath = Paths.get(UPLOAD_DIR).resolve(existingTicket.getAttachmentPath());
-                    Files.deleteIfExists(oldFilePath);
-                } catch (IOException e) {
-                    System.err.println("Failed to delete old file: " + e.getMessage());
-                }
-            }
+            String fileName = FileUploads.store(file, fileStorage, "attachment_");
+            replacedFile = existingTicket.getAttachmentPath();
             existingTicket.setAttachmentPath(fileName);
         }
 
-        return ticketRepository.save(existingTicket);
+        Ticket saved = ticketRepository.save(existingTicket);
+        // The old file goes last, so a rejected upload or a failed save keeps it
+        deleteFile(replacedFile);
+        return saved;
     }
 
     public List<Ticket> getUserTickets(User user) {
@@ -140,13 +132,11 @@ public class TicketService {
             throw new RuntimeException("Unauthorized to delete this ticket");
         }
 
-        List<Path> files = new ArrayList<>();
-        if (ticket.getAttachmentPath() != null && !ticket.getAttachmentPath().isEmpty()) {
-            files.add(Paths.get(UPLOAD_DIR).resolve(ticket.getAttachmentPath()));
-        }
+        List<String> files = new ArrayList<>();
+        files.add(ticket.getAttachmentPath());
         for (Reply reply : ticket.getReplies()) {
             for (Attachment attachment : reply.getAttachments()) {
-                files.add(Paths.get(attachment.getFilePath()));
+                files.add(attachment.getFilePath());
             }
         }
 
@@ -158,21 +148,16 @@ public class TicketService {
         ticketRepository.flush();
 
         // Remove the files only once the database has accepted the delete
-        for (Path file : files) {
-            try {
-                Files.deleteIfExists(file);
-            } catch (IOException e) {
-                System.err.println("Failed to delete file: " + e.getMessage());
-            }
-        }
+        files.forEach(this::deleteFile);
     }
 
-    @PostConstruct
-    public void init() {
+    // A file that cannot be deleted is only left over, so it does not stop the request
+    private void deleteFile(String name) {
+        if (name == null || name.isEmpty()) return;
         try {
-            Files.createDirectories(Paths.get(UPLOAD_DIR));
-        } catch (IOException e) {
-            throw new RuntimeException("Could not create upload directory");
+            fileStorage.delete(name);
+        } catch (StorageException e) {
+            System.err.println("Failed to delete file " + name + ": " + e.getCause().getMessage());
         }
     }
 

@@ -5,9 +5,9 @@ import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.AttachmentRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.FileUploads;
+import com.uniconnect.helpdesk.storage.FileStorage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -20,10 +20,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.net.MalformedURLException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 @Controller
 @RequestMapping("/attachments")
@@ -35,59 +32,35 @@ public class AttachmentController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private FileStorage fileStorage;
+
     // View Inline (for browser preview)
     @GetMapping("/reply/{id}")
     public ResponseEntity<Resource> viewReplyAttachment(@PathVariable Long id,
                                                         @AuthenticationPrincipal UserDetails userDetails) {
         Attachment attachment = findViewableAttachment(id, userDetails);
-
-        try {
-            Path path = Paths.get(attachment.getFilePath());
-            Resource resource = new UrlResource(path.toUri());
-
-            if (!resource.exists() || !resource.isReadable()) {
-                throw new RuntimeException("File not found or not readable: " + attachment.getFileName());
-            }
-
-            String fileName = attachment.getFileName();
-            ContentDisposition.Builder disposition = FileUploads.canOpenInBrowser(fileName)
-                    ? ContentDisposition.inline()
-                    : ContentDisposition.attachment();
-
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION,
-                            disposition.filename(fileName, StandardCharsets.UTF_8).build().toString())
-                    .contentType(MediaType.parseMediaType(FileUploads.contentType(fileName)))
-                    .body(resource);
-
-        } catch (MalformedURLException e) {
-            throw new RuntimeException("Error while reading file: " + attachment.getFileName(), e);
-        }
+        return send(attachment, FileUploads.canOpenInBrowser(attachment.getFileName())
+                ? ContentDisposition.inline()
+                : ContentDisposition.attachment());
     }
 
     // Download (forced download)
     @GetMapping("/download/{id}")
     public ResponseEntity<Resource> downloadAttachment(@PathVariable Long id,
                                                        @AuthenticationPrincipal UserDetails userDetails) {
-        Attachment attachment = findViewableAttachment(id, userDetails);
+        return send(findViewableAttachment(id, userDetails), ContentDisposition.attachment());
+    }
 
-        try {
-            Path path = Paths.get(attachment.getFilePath());
-            Resource resource = new UrlResource(path.toUri());
-
-            if (!resource.exists() || !resource.isReadable()) {
-                throw new RuntimeException("File not found or not readable: " + attachment.getFileName());
-            }
-
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION,
-                            ContentDisposition.attachment()
-                                    .filename(attachment.getFileName(), StandardCharsets.UTF_8).build().toString())
-                    .body(resource);
-
-        } catch (MalformedURLException e) {
-            throw new RuntimeException("Error while reading file: " + attachment.getFileName(), e);
-        }
+    private ResponseEntity<Resource> send(Attachment attachment, ContentDisposition.Builder disposition) {
+        Resource file = fileStorage.load(attachment.getFilePath())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found"));
+        String fileName = attachment.getFileName();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        disposition.filename(fileName, StandardCharsets.UTF_8).build().toString())
+                .contentType(MediaType.parseMediaType(FileUploads.contentType(fileName)))
+                .body(file);
     }
 
     private Attachment findViewableAttachment(Long id, UserDetails userDetails) {

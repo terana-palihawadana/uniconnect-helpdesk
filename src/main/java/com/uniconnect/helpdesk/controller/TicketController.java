@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -67,8 +66,6 @@ public class TicketController {
             ticketHistoryService.logHistory(savedTicket, "Ticket Created", user.getUsername(), "New ticket submitted");
             redirectAttributes.addFlashAttribute("success", "Ticket submitted successfully!");
             return "redirect:/tickets/my-tickets";
-        } catch (IOException e) {
-            redirectAttributes.addFlashAttribute("error", "File upload failed: " + e.getMessage());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Ticket submission failed: " + e.getMessage());
         }

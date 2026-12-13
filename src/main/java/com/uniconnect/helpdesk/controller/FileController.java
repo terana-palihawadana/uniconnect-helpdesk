@@ -4,9 +4,11 @@ import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.FileUploads;
+import com.uniconnect.helpdesk.storage.FileStorage;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,9 +18,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.net.MalformedURLException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 @Controller
@@ -26,10 +25,13 @@ public class FileController {
 
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
+    private final FileStorage fileStorage;
 
-    public FileController(TicketRepository ticketRepository, UserRepository userRepository) {
+    public FileController(TicketRepository ticketRepository, UserRepository userRepository,
+                          FileStorage fileStorage) {
         this.ticketRepository = ticketRepository;
         this.userRepository = userRepository;
+        this.fileStorage = fileStorage;
     }
 
     @GetMapping("/uploads/{filename:.+}")
@@ -47,19 +49,11 @@ public class FileController {
             throw new AccessDeniedException("You cannot open this file.");
         }
 
-        try {
-            Path file = Paths.get("uploads").resolve(filename);
-            Resource resource = new UrlResource(file.toUri());
-
-            if (resource.exists() || resource.isReadable()) {
-                return ResponseEntity.ok()
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
-                        .body(resource);
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (MalformedURLException e) {
-            return ResponseEntity.notFound().build();
-        }
+        return fileStorage.load(filename)
+                .map(file -> ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                        .contentType(MediaType.parseMediaType(FileUploads.contentType(filename)))
+                        .body(file))
+                .orElse(ResponseEntity.notFound().build());
     }
 }
