@@ -9,17 +9,34 @@
 .uc-app .text-primary { color: var(--uc-blue) !important; }
 .uc-app .text-success { color: var(--uc-green) !important; }
 .uc-app .text-muted { color: var(--uc-muted) !important; }
+
+/* Menu: dark blue, like the banner of the landing page */
+.uc-app .uc-header { background: var(--uc-navy); border-bottom: 0; }
+.uc-app .uc-header-row { width: min(1296px, 100% - 24px); }
+@media (min-width: 1201px) {
+    .uc-app .uc-menu-links { gap: clamp(16px, 2vw, 30px); margin-right: 0; }
+}
+.uc-app .uc-header .uc-brand, .uc-app .uc-menu-links a { color: #fff; }
+.uc-app .uc-header .uc-brand img { background: #fff; border-radius: 10px; padding: 3px; }
+.uc-app .uc-menu-links a:hover { border-color: rgba(255, 255, 255, .5); }
+.uc-app .uc-menu-links a[aria-current] { border-color: var(--uc-amber); }
+.uc-app .uc-user { display: grid; max-width: 150px; line-height: 1.25; color: #fff; font-weight: 600; text-align: right; }
+.uc-app .uc-user > * { overflow: hidden; text-overflow: ellipsis; }
+.uc-app .uc-user small { color: #c5d3f0; font-size: .8rem; font-weight: 500; }
+.uc-app .uc-header :is(.uc-btn, .uc-menu-btn) { color: #fff; border-color: rgba(255, 255, 255, .5); }
+.uc-app .uc-header :is(.uc-btn, .uc-menu-btn):hover { border-color: #fff; background: rgba(255, 255, 255, .1); }
+
 .uc-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
 .uc-page-head h1 { margin: 0; }
 
 /* Cards */
 .uc-app .card { border: 1px solid var(--uc-line) !important; border-radius: 14px; box-shadow: none !important; overflow: hidden; margin-bottom: 24px; }
-.uc-app .card-header { background: #fff !important; color: var(--uc-navy) !important; border-bottom: 1px solid var(--uc-line); padding: 16px 22px; font-weight: 700; }
+.uc-app .card-header { background: #dfe9fb !important; color: var(--uc-navy) !important; border-bottom: 1px solid #c7d8f5; padding: 16px 22px; font-weight: 700; }
 .uc-app .card-body { padding: 22px; overflow-x: auto; }
 
 /* Tables */
 .uc-app .table { margin-bottom: 0; color: var(--uc-ink); }
-.uc-app .table > thead th { background: var(--uc-tint); color: var(--uc-muted); border-bottom: 1px solid var(--uc-line); font-size: .86rem; font-weight: 700; white-space: nowrap; }
+.uc-app .table > thead th { background: #eaf1fd; color: var(--uc-navy); border-bottom: 1px solid #c7d8f5; font-size: .86rem; font-weight: 700; white-space: nowrap; }
 .uc-app .table > :not(caption) > * > * { padding: 12px 14px; border-bottom-color: var(--uc-line); vertical-align: middle; }
 .uc-app .table > :not(:first-child) { border-top: 0; }
 .uc-app .table { --bs-table-striped-bg: var(--uc-tint); }
@@ -35,6 +52,9 @@
 .uc-app .btn-sm { padding: 5px 12px; font-size: .88rem; }
 .uc-app .btn-primary, .uc-app .btn-success { background: var(--uc-blue); border-color: var(--uc-blue); color: #fff; }
 .uc-app .btn-primary:hover, .uc-app .btn-success:hover { background: var(--uc-deep); border-color: var(--uc-deep); }
+/* Yellow is only for the main action at the top of a page */
+.uc-app .uc-page-head .btn-primary { background: var(--uc-amber); border-color: var(--uc-amber); color: var(--uc-navy); }
+.uc-app .uc-page-head .btn-primary:hover { background: #ffd24d; border-color: #ffd24d; }
 .uc-app .btn-secondary, .uc-app .btn-warning, .uc-app .btn-info,
 .uc-app .btn-outline-primary, .uc-app .btn-outline-secondary, .uc-app .btn-outline-warning, .uc-app .btn-outline-success { background: #fff; border: 1px solid #b9c8e2; color: var(--uc-deep) !important; }
 .uc-app .btn-secondary:hover, .uc-app .btn-warning:hover, .uc-app .btn-info:hover,
@@ -155,6 +175,13 @@
 .uc-auth .btn-outline-primary, .uc-auth .btn-outline-secondary { border-color: #b9c8e2; border-radius: 8px; color: var(--uc-deep); background: #fff; font-weight: 600; }
 .uc-auth .btn-outline-primary:hover, .uc-auth .btn-outline-secondary:hover { border-color: var(--uc-blue); color: var(--uc-blue); }
 .uc-auth .alert-info { background: var(--uc-tint); border-color: var(--uc-line); color: var(--uc-ink); }
+
+@media (max-width: 1200px) {
+    .uc-app .uc-menu { background: var(--uc-navy); }
+    .uc-app .uc-menu-links a, .uc-app .uc-menu-links a[aria-current] { border-bottom: 1px solid rgba(255, 255, 255, .16); }
+    .uc-app .uc-menu-links a[aria-current] { color: var(--uc-amber); }
+    .uc-app .uc-user { text-align: left; }
+}
 
 @media (max-width: 600px) {
     .uc-app .card-body, .edit-form { padding: 16px; }

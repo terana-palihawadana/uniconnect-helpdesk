@@ -42,7 +42,12 @@
                 <a th:href="@{/admin/feedback}">Feedback</a>
             </span>
             <span class="uc-menu-actions">
-                <span class="uc-user" sec:authorize="isAuthenticated()"><i class="fas fa-user" aria-hidden="true"></i> <span sec:authentication="name"></span></span>
+                <span class="uc-user" sec:authorize="isAuthenticated()">
+                    <span sec:authentication="name"></span>
+                    <small sec:authorize="hasRole('STUDENT')">Student</small>
+                    <small sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')">Staff</small>
+                    <small sec:authorize="hasRole('ADMIN')">Admin</small>
+                </span>
                 <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
                     <button type="submit" class="uc-btn uc-btn-quiet">Log out</button>
                 </form>
