@@ -371,6 +371,20 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-app .uc-note-form input:focus { outline: 0; border-color: #9ca3af; background: #fff; box-shadow: 0 0 0 3px rgba(17, 24, 39, .08); }
 .uc-note-forms .btn, .uc-note-form .btn { height: 36px; }
 
+/* Ticket history: events on a line, oldest first */
+.uc-app .uc-band p.uc-history-of { margin-top: 10px; font-size: 1.05rem; color: var(--uc-heading); font-weight: 500; overflow-wrap: anywhere; }
+.uc-history { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; max-width: 760px; }
+.uc-history li:not(:last-child)::after { content: ""; position: absolute; left: -21px; top: 25px; bottom: -3px; width: 2px; background: var(--uc-line); }
+.uc-history li { position: relative; padding: 0 0 28px; }
+.uc-history li:last-child { padding-bottom: 0; }
+.uc-history li::before { content: ""; position: absolute; left: -28px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #9ca3af; }
+.uc-history li:last-child::before { border-color: var(--uc-ink); background: var(--uc-ink); box-shadow: inset 0 0 0 3px #fff; }
+.uc-history-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.uc-history-head b { color: var(--uc-ink); font-weight: 600; }
+.uc-history-head time { color: var(--uc-muted); font-size: .88rem; }
+.uc-history p { margin: 4px 0 0; color: var(--uc-text); overflow-wrap: anywhere; }
+.uc-history small { display: block; margin-top: 4px; color: var(--uc-muted); font-size: .85rem; }
+
 /* Confirmation pages: one narrow card in the middle */
 .uc-confirm { max-width: 560px; margin: 0 auto; }
 .uc-confirm .uc-panel { padding: 32px; }
