@@ -81,6 +81,45 @@
     </div>
 </footer>
 
+<!-- Header for the public home page -->
+<header th:fragment="siteHeader" class="uc-header">
+    <div class="uc-header-row">
+        <a class="uc-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="" width="30" height="30">
+            <span>UniConnect <b>Help Desk</b></span>
+        </a>
+        <button class="uc-menu-btn" type="button" aria-expanded="false" aria-controls="uc-menu">
+            Menu
+        </button>
+        <nav id="uc-menu" class="uc-menu" aria-label="Main">
+            <span class="uc-menu-links">
+                <a href="#topics">What we help with</a>
+                <a href="#how">How it works</a>
+                <a href="#faq">Questions</a>
+            </span>
+            <span class="uc-menu-actions">
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="uc-signin-link">Sign in</a>
+                <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-primary">Create account</a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="btn btn-primary">Go to your dashboard</a>
+            </span>
+        </nav>
+    </div>
+    <script th:src="@{/js/menu.js}" defer></script>
+</header>
+
+<!-- Footer for the public home page -->
+<footer th:fragment="siteFooter" class="uc-app-footer">
+    <div class="uc-wrap-app">
+        <span class="uc-footer-brand"><img th:src="@{/images/logo.svg}" alt="" width="22" height="22"> UniConnect Help Desk</span>
+        <nav class="uc-footer-links" aria-label="Footer">
+            <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}">Create account</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}">Your dashboard</a>
+            <a href="#faq">Questions</a>
+        </nav>
+    </div>
+</footer>
+
 <!-- Header for the sign-in and register pages: the logo and one link on the right -->
 <header th:fragment="authHeader(prompt, label, url)" class="uc-header">
     <div class="uc-header-row">

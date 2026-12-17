@@ -647,3 +647,59 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
     .uc-auth-card { padding: 28px 22px 24px; }
     .uc-auth-link > span { display: none; }
 }
+
+/* Public home page */
+.uc-signin-link { color: var(--uc-ink) !important; font-weight: 500; text-decoration: none; padding: 9px 4px; }
+.uc-signin-link:hover { color: #111827 !important; text-decoration: underline; }
+.uc-home-hero { padding: 104px 0 96px; }
+.uc-home-tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--uc-line); border-radius: 999px; background: #fff; color: var(--uc-heading); font-size: .82rem; font-weight: 500; }
+.uc-home-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1a66e0; }
+.uc-app .uc-home-hero h1 { margin: 26px 0 0; max-width: 13.5em; font-size: clamp(2.5rem, 5.2vw, 3.75rem); line-height: 1.05; letter-spacing: -.03em; color: var(--uc-ink); }
+.uc-home-hero h1 + p { margin: 26px 0 0; max-width: 38em; font-size: 1.1rem; }
+.uc-home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.uc-home-actions .btn-lg { padding: 12px 22px; font-size: 1rem; }
+.uc-home-note { margin: 18px 0 0 !important; font-size: .9rem !important; color: var(--uc-muted); }
+.uc-home-note a { font-weight: 500; }
+.uc-home-section { padding-top: 88px; scroll-margin-top: 24px; }
+.uc-home-section:last-child { padding-bottom: 96px; }
+.uc-home-section-tight { padding-top: 72px; }
+.uc-app .uc-home-section h2 { margin: 0; font-size: 1.9rem; color: var(--uc-ink); }
+.uc-home-lead { margin: 12px 0 0; max-width: 40em; font-size: 1rem; line-height: 1.6; }
+.uc-home-lead a { font-weight: 500; }
+.uc-home-teams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+.uc-home-teams article { border: 1px solid var(--uc-line); border-radius: 10px; padding: 26px; box-shadow: var(--uc-shadow); }
+.uc-home-teams .uc-icon { width: 36px; height: 36px; }
+.uc-home-teams .uc-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.uc-app .uc-home-teams h3 { margin: 18px 0 0; font-size: 1.1rem; }
+.uc-home-teams p { margin: 6px 0 0; font-size: .9rem; color: var(--uc-muted); }
+.uc-home-teams ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 9px; color: var(--uc-heading); }
+.uc-home-steps { list-style: none; margin: 36px 0 0; padding: 28px 0 0; border-top: 1px solid var(--uc-line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.uc-home-steps span { font-size: .85rem; font-weight: 600; color: #1a66e0; }
+.uc-app .uc-home-steps h3 { margin: 10px 0 0; font-size: 1.1rem; }
+.uc-home-steps p { margin: 8px 0 0; line-height: 1.6; }
+.uc-home-strip { display: flex; align-items: center; gap: 22px; padding: 26px 28px; border: 1px solid var(--uc-line); border-radius: 10px; background: var(--uc-field); }
+.uc-home-strip .uc-icon { width: 40px; height: 40px; background: #fff; border: 1px solid var(--uc-line); }
+.uc-home-strip > div { flex: 1; }
+.uc-app .uc-home-strip h3 { margin: 0; font-size: 1.03rem; }
+.uc-home-strip p { margin: 5px 0 0; }
+.uc-home-strip .btn { flex-shrink: 0; }
+.uc-home-faq { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px 64px; }
+.uc-home-questions { border-top: 1px solid var(--uc-line); }
+.uc-home-questions details { border-bottom: 1px solid var(--uc-line); }
+.uc-home-questions summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; color: var(--uc-ink); font-weight: 500; font-size: 1rem; cursor: pointer; list-style: none; }
+.uc-home-questions summary::-webkit-details-marker { display: none; }
+.uc-home-questions summary::after { content: "+"; color: var(--uc-muted); font-weight: 400; }
+.uc-home-questions details[open] summary::after { content: "\2212"; }
+.uc-home-questions details p { margin: -6px 0 20px; max-width: 40em; line-height: 1.65; }
+.uc-footer-brand { display: inline-flex; align-items: center; gap: 8px; }
+.uc-footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.uc-footer-links a { color: var(--uc-muted); text-decoration: none; }
+.uc-footer-links a:hover { color: var(--uc-ink); }
+@media (max-width: 900px) {
+    .uc-home-hero { padding: 64px 0 56px; }
+    .uc-home-teams, .uc-home-steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .uc-home-steps { gap: 28px; }
+    .uc-home-strip { flex-wrap: wrap; }
+    .uc-home-faq { grid-template-columns: minmax(0, 1fr); }
+    .uc-home-section { padding-top: 64px; }
+}
