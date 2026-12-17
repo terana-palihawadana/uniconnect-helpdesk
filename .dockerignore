@@ -1,0 +1,10 @@
+# Keep secrets, uploads and build output out of the image
+target/
+uploads/
+.git/
+.idea/
+.vscode/
+docs/
+*.iml
+CLAUDE.md
+src/main/resources/application-local.properties
