@@ -339,6 +339,7 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-thread-note { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 10px; color: var(--uc-muted); font-size: .85rem; padding: 2px 0; }
 .uc-thread-note time { color: #9ca3af; }
 .uc-composer .uc-field { margin-bottom: 0; }
+.uc-composer-foot.uc-composer-foot-end { justify-content: flex-end; }
 .uc-composer-note { margin: 12px 0 0; font-size: .9rem; color: var(--uc-muted); }
 .uc-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
 .uc-attach { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--uc-text); font-weight: 500; font-size: .92rem; min-width: 0; }
