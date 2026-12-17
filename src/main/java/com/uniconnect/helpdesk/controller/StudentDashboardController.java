@@ -1,13 +1,14 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.entity.SessionBooking;
 import com.uniconnect.helpdesk.entity.Ticket;
+import com.uniconnect.helpdesk.entity.Ticket.TicketStatus;
 import com.uniconnect.helpdesk.entity.User;
+import com.uniconnect.helpdesk.repository.SessionBookingRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.uniconnect.helpdesk.service.ReplyService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -15,14 +16,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/student")
 public class StudentDashboardController {
 
-    private static final Logger logger = LoggerFactory.getLogger(StudentDashboardController.class);
+    /** Number of ticket cards on the dashboard. */
+    private static final int RECENT_TICKETS = 3;
 
     @Autowired
     private UserRepository userRepository;
@@ -30,89 +33,43 @@ public class StudentDashboardController {
     @Autowired
     private TicketRepository ticketRepository;
 
+    @Autowired
+    private SessionBookingRepository sessionBookingRepository;
+
+    @Autowired
+    private ReplyService replyService;
+
     @GetMapping("/dashboard")
     public String studentDashboard(@AuthenticationPrincipal UserDetails userDetails, Model model) {
-        logger.info("Accessing student dashboard for user: {}", userDetails != null ? userDetails.getUsername() : "NULL");
-
-        // Comprehensive null checks and error handling
-        try {
-            // Check if user is authenticated
-            if (userDetails == null) {
-                logger.warn("No authenticated user found - redirecting to login");
-                model.addAttribute("error", "Please log in to access the dashboard");
-                return "redirect:/login?role=STUDENT";
-            }
-
-            String username = userDetails.getUsername();
-            logger.info("Loading dashboard data for username: {}", username);
-
-            // Find user
-            User user = userRepository.findByUsername(username);
-            if (user == null) {
-                logger.error("User not found for username: {}", username);
-                model.addAttribute("error", "User not found. Please log in again.");
-                return "redirect:/login?role=STUDENT";
-            }
-
-            logger.info("Found user: {} with ID: {}", user.getUsername(), user.getId());
-
-            // Get tickets with proper error handling
-            List<Ticket> userTickets = ticketRepository.findBySubmittedBy(user);
-            logger.info("Found {} tickets for user {}", userTickets.size(), username);
-
-            // Calculate statistics
-            long totalTickets = userTickets != null ? userTickets.size() : 0;
-            long openTickets = 0;
-            long resolvedTickets = 0;
-            long closedTickets = 0;
-
-            if (userTickets != null && !userTickets.isEmpty()) {
-                openTickets = userTickets.stream()
-                        .filter(t -> t.getStatus() != null && (t.getStatus() == Ticket.TicketStatus.OPEN || t.getStatus() == Ticket.TicketStatus.IN_PROGRESS))
-                        .count();
-                resolvedTickets = userTickets.stream()
-                        .filter(t -> t.getStatus() != null && t.getStatus() == Ticket.TicketStatus.RESOLVED)
-                        .count();
-                closedTickets = userTickets.stream()
-                        .filter(t -> t.getStatus() != null && t.getStatus() == Ticket.TicketStatus.CLOSED)
-                        .count();
-            }
-
-            // Get recent tickets
-            List<Ticket> recentTickets = List.of(); // Default empty list
-            try {
-                List<Ticket> allTickets = ticketRepository.findUserTicketsOrderByDate(user);
-                if (allTickets != null) {
-                    recentTickets = allTickets.stream()
-                            .limit(5)
-                            .collect(Collectors.toList());
-                }
-                logger.info("Loaded {} recent tickets", recentTickets.size());
-            } catch (Exception e) {
-                logger.error("Error loading recent tickets: {}", e.getMessage());
-                recentTickets = List.of();
-            }
-
-            // Add attributes to model
-            model.addAttribute("totalTickets", totalTickets);
-            model.addAttribute("openTickets", openTickets);
-            model.addAttribute("resolvedTickets", resolvedTickets);
-            model.addAttribute("closedTickets", closedTickets);
-            model.addAttribute("recentTickets", recentTickets);
-            model.addAttribute("username", username);
-            model.addAttribute("user", user);
-
-            logger.info("Student dashboard loaded successfully for user: {}", username);
-            return "student-dashboard";
-
-        } catch (Exception e) {
-            logger.error("Error loading student dashboard: {}", e.getMessage(), e);
-            model.addAttribute("error", "Failed to load dashboard. Please try again.");
-            model.addAttribute("totalTickets", 0);
-            model.addAttribute("openTickets", 0);
-            model.addAttribute("resolvedTickets", 0);
-            model.addAttribute("recentTickets", List.of());
-            return "student-dashboard";
+        User user = userDetails == null ? null : userRepository.findByUsername(userDetails.getUsername());
+        if (user == null) {
+            return "redirect:/login?role=STUDENT";
         }
+
+        // Newest first
+        List<Ticket> tickets = ticketRepository.findUserTicketsOrderByDate(user);
+        Map<Long, Long> unread = replyService.countUnreadByTicket(user);
+
+        LocalDateTime now = LocalDateTime.now();
+        long upcomingSessions = sessionBookingRepository.findByStudentOrderByRequestedAtDesc(user).stream()
+                .filter(b -> b.getStatus() == SessionBooking.BookingStatus.PENDING
+                        || (b.getStatus() == SessionBooking.BookingStatus.ACCEPTED
+                            && (b.getAssignedStartTime() == null || b.getAssignedStartTime().isAfter(now))))
+                .count();
+
+        model.addAttribute("username", user.getUsername());
+        model.addAttribute("totalTickets", tickets.size());
+        model.addAttribute("openTickets", countStatus(tickets, TicketStatus.OPEN));
+        model.addAttribute("inProgressTickets", countStatus(tickets, TicketStatus.IN_PROGRESS));
+        model.addAttribute("resolvedTickets", countStatus(tickets, TicketStatus.RESOLVED));
+        model.addAttribute("upcomingSessions", upcomingSessions);
+        model.addAttribute("unread", unread);
+        model.addAttribute("unreadTotal", unread.values().stream().mapToLong(Long::longValue).sum());
+        model.addAttribute("recentTickets", tickets.stream().limit(RECENT_TICKETS).toList());
+        return "student-dashboard";
+    }
+
+    private static long countStatus(List<Ticket> tickets, TicketStatus status) {
+        return tickets.stream().filter(t -> t.getStatus() == status).count();
     }
 }
