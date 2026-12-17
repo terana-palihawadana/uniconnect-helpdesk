@@ -58,14 +58,14 @@
             <div th:each="item : ${timeline}" class="mb-3">
 
                 <!-- System Note -->
-                <div th:if="${item instanceof T(com.uniconnect.helpdesk.entity.SystemNote)}"
+                <div th:if="${item.timelineType == 'note'}"
                      class="system-note">
                     <span th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}"></span> —
                     <span th:text="${item.content}"></span>
                 </div>
 
                 <!-- Initial Ticket -->
-                <div th:if="${item instanceof T(com.uniconnect.helpdesk.entity.Ticket)}"
+                <div th:if="${item.timelineType == 'ticket'}"
                      class="reply-card reply-student">
                     <div class="d-flex justify-content-between">
                         <div>
@@ -85,7 +85,7 @@
                 </div>
 
                 <!-- Reply -->
-                <div th:if="${item instanceof T(com.uniconnect.helpdesk.entity.Reply)}"
+                <div th:if="${item.timelineType == 'reply'}"
                      class="reply-card"
                      th:classappend="${item.fromStudent} ? ' reply-student' : ' reply-staff'">
 
