@@ -346,6 +346,8 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-attach svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .uc-attach:hover { color: var(--uc-ink); }
 .uc-attach:focus-within { outline: 2px solid #93c5fd; outline-offset: 3px; border-radius: 4px; }
+.uc-app p.uc-locked { margin: 0; text-align: center; color: var(--uc-muted); }
+.uc-band-actions form { margin: 0; }
 .uc-side-note p { margin: 0; font-size: .92rem; color: var(--uc-text); line-height: 1.6; }
 
 /* Ticket tracking: one card per ticket with its private notes */
