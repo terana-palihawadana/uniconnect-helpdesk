@@ -346,6 +346,31 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-attach:focus-within { outline: 2px solid #93c5fd; outline-offset: 3px; border-radius: 4px; }
 .uc-side-note p { margin: 0; font-size: .92rem; color: var(--uc-text); line-height: 1.6; }
 
+/* Ticket tracking: one card per ticket with its private notes */
+.uc-band-search { flex: 0 1 340px; background: #fff; }
+.uc-empty h2 { font-size: 1.05rem; font-weight: 600; color: var(--uc-ink); margin: 0 0 6px; }
+.uc-track-list { display: flex; flex-direction: column; gap: 16px; }
+.uc-track { background: #fff; border: 1px solid var(--uc-line); border-radius: 10px; padding: 22px 24px; box-shadow: var(--uc-shadow); }
+.uc-track-head .uc-meta { margin-top: 8px; }
+.uc-app a.uc-track-title { font-weight: 600; font-size: 1.05rem; color: var(--uc-ink); text-decoration: none; overflow-wrap: anywhere; }
+.uc-app a.uc-track-title:hover { text-decoration: underline; }
+.uc-notes { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--uc-line-soft); }
+.uc-notes li { border-bottom: 1px solid var(--uc-line-soft); }
+.uc-note summary { display: flex; align-items: baseline; gap: 6px 14px; padding: 11px 0; cursor: pointer; list-style: none; flex-wrap: wrap; }
+.uc-note summary::-webkit-details-marker { display: none; }
+.uc-note-text { flex: 1 1 260px; color: var(--uc-text); overflow-wrap: anywhere; }
+.uc-note time { color: var(--uc-muted); font-size: .85rem; }
+.uc-note-edit { font-size: .85rem; font-weight: 500; color: var(--uc-muted); }
+.uc-note summary:hover .uc-note-edit { color: var(--uc-ink); text-decoration: underline; }
+.uc-note[open] .uc-note-edit { visibility: hidden; }
+.uc-note-forms { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 0 12px; }
+.uc-note-forms .uc-note-form { flex: 1 1 300px; }
+.uc-note-form { display: flex; gap: 8px; margin: 0; }
+.uc-note-add { margin-top: 16px; }
+.uc-app .uc-note-form input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--uc-line); border-radius: 6px; background: var(--uc-field); font: inherit; font-size: .92rem; color: #111827; }
+.uc-app .uc-note-form input:focus { outline: 0; border-color: #9ca3af; background: #fff; box-shadow: 0 0 0 3px rgba(17, 24, 39, .08); }
+.uc-note-forms .btn, .uc-note-form .btn { height: 36px; }
+
 /* Confirmation pages: one narrow card in the middle */
 .uc-confirm { max-width: 560px; margin: 0 auto; }
 .uc-confirm .uc-panel { padding: 32px; }
