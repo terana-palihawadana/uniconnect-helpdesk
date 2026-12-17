@@ -1,6 +1,7 @@
 // Small helpers for forms on signed-in pages
 //   <textarea maxlength="1000" data-count>   shows "96 / 1000" under the field
 //   <label class="uc-drop"><input type="file">...<span class="uc-drop-name">   shows the chosen file's name
+//   <label class="uc-attach"><input type="file"><span>   shows the chosen file names in the span
 (function () {
     document.querySelectorAll('textarea[data-count][maxlength]').forEach(function (field) {
         var counter = document.createElement('span');
@@ -33,6 +34,20 @@
         });
         ['dragleave', 'drop'].forEach(function (type) {
             drop.addEventListener(type, function () { drop.classList.remove('is-over'); });
+        });
+    });
+
+    // A small "Attach files" link: its text becomes the chosen names, or "3 files"
+    document.querySelectorAll('.uc-attach').forEach(function (attach) {
+        var input = attach.querySelector('input[type=file]');
+        var label = attach.querySelector('span');
+        if (!input || !label) return;
+        var empty = label.textContent;
+        input.addEventListener('change', function () {
+            var files = input.files;
+            label.textContent = !files.length ? empty
+                : files.length === 1 ? files[0].name
+                : files.length + ' files';
         });
     });
 })();
