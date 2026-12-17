@@ -320,6 +320,10 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-links a + a { border-top: 1px solid var(--uc-line-soft); }
 .uc-links span { color: var(--uc-muted); }
 .uc-app .uc-links .uc-link-danger { color: #b42318; }
+.uc-links form { margin: 0; border-top: 1px solid var(--uc-line-soft); }
+.uc-links button { display: flex; justify-content: space-between; width: 100%; padding: 10px 24px; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; }
+.uc-links button:hover { background: #fafafa; }
+.uc-dd-sub { display: block; color: var(--uc-muted); font-size: .82rem; }
 
 .uc-form-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .uc-file.uc-file-current { margin: 0 0 10px; }
