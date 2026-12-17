@@ -72,7 +72,7 @@
 .uc-band { background-color: #fff; background-image: linear-gradient(#f3f4f6 1px, transparent 1px), linear-gradient(90deg, #f3f4f6 1px, transparent 1px); background-size: 48px 48px; padding: 56px 0 52px; }
 .uc-band-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 40px; }
 .uc-app .uc-band h1 { margin: 0; font-size: 2.9rem; line-height: 1.1; letter-spacing: -.025em; }
-.uc-band p { margin: 14px 0 0; font-size: 1.03rem; line-height: 1.65; max-width: 34em; }
+.uc-band p { margin: 20px 0 0; font-size: 1.03rem; line-height: 1.65; max-width: 34em; }
 .uc-band-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* Sections below the top section */
@@ -266,6 +266,52 @@
 .uc-empty { border: 1px dashed #d1d5db; border-radius: 10px; padding: 36px 24px; text-align: center; }
 .uc-empty p { margin: 0 0 16px; }
 
+/* Form pages: heading and tips on the left, the form card on the right */
+.uc-band-fill { flex: 1 0 auto; padding-bottom: 72px; }
+.uc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 40px 72px; align-items: start; }
+.uc-split-intro { padding-top: 6px; }
+.uc-split-intro p { max-width: 30em; }
+.uc-back { display: inline-block; margin-bottom: 14px; font-size: .88rem; color: var(--uc-muted) !important; text-decoration: none; }
+.uc-back:hover { color: var(--uc-ink) !important; }
+.uc-tips { list-style: none; counter-reset: tip; margin: 36px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; max-width: 26em; }
+.uc-tips li { counter-increment: tip; display: flex; gap: 12px; line-height: 1.55; }
+.uc-tips li::before { content: counter(tip); flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--uc-hover); color: var(--uc-heading); font-size: .75rem; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.uc-tips b { color: var(--uc-ink); font-weight: 600; }
+.uc-form-card { background: #fff; border: 1px solid var(--uc-line); border-radius: 10px; padding: 28px; box-shadow: 0 1px 3px rgba(17, 24, 39, .05); display: flex; flex-direction: column; gap: 22px; }
+.uc-form-card .alert { margin: 0; }
+.uc-app .uc-field { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; color: var(--uc-heading); font-weight: 500; }
+.uc-field legend { float: left; width: 100%; font-size: inherit; font-weight: 500; color: var(--uc-heading); margin: 0 0 10px; }
+.uc-field small { font-weight: 400; color: var(--uc-muted); }
+.uc-field :is(input[type=text], input[type=email], input[type=password], input[type=datetime-local], select, textarea) { width: 100%; font: inherit; font-weight: 400; color: #111827; padding: 10px 12px; border: 1px solid var(--uc-line); border-radius: 6px; background: var(--uc-field); }
+.uc-field :is(input, select, textarea):focus { outline: 0; border-color: #9ca3af; background: #fff; box-shadow: 0 0 0 3px rgba(17, 24, 39, .08); }
+.uc-field textarea { min-height: 140px; resize: vertical; line-height: 1.55; }
+.uc-count { align-self: flex-end; font-weight: 400; font-size: .82rem; color: var(--uc-muted); margin-top: -2px; }
+.uc-full { width: 100%; }
+
+/* Choices that look like buttons: hidden radio inputs, the label shows the state */
+.uc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.uc-chips label, .uc-segment label { margin: 0; cursor: pointer; font-weight: 400; }
+.uc-chips input, .uc-segment input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.uc-chips span { display: inline-block; padding: 7px 13px; border: 1px solid var(--uc-line); border-radius: 6px; background: #fff; color: var(--uc-heading); font-size: .88rem; box-shadow: var(--uc-shadow); }
+.uc-chips label:hover span { background: var(--uc-hover); }
+.uc-chips input:checked + span { background: var(--uc-ink); border-color: var(--uc-ink); color: #fff; }
+.uc-segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--uc-line); border-radius: 6px; overflow: hidden; }
+.uc-segment label + label { border-left: 1px solid var(--uc-line); }
+.uc-segment span { display: block; padding: 8px; text-align: center; font-size: .88rem; color: var(--uc-heading); background: #fff; }
+.uc-segment label:hover span { background: #fafafa; }
+.uc-segment input:checked + span { background: var(--uc-hover); color: #111827; font-weight: 600; }
+:is(.uc-chips, .uc-segment) input:focus-visible + span { outline: 2px solid var(--uc-ink); outline-offset: 2px; }
+
+/* File picker as a drop area */
+.uc-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 20px; border: 1px dashed #d1d5db; border-radius: 8px; text-align: center; font-weight: 400; color: var(--uc-text); cursor: pointer; }
+.uc-drop:hover, .uc-drop.is-over { border-color: #9ca3af; background: #fafafa; }
+.uc-drop.has-file { border-style: solid; }
+.uc-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.uc-drop svg { width: 20px; height: 20px; fill: none; stroke: var(--uc-muted); stroke-width: 2; stroke-linecap: round; margin-bottom: 4px; }
+.uc-drop b { color: var(--uc-ink); font-weight: 600; }
+.uc-drop-name { overflow-wrap: anywhere; }
+.uc-drop:has(input:focus-visible) { outline: 2px solid var(--uc-ink); outline-offset: 2px; }
+
 /* Unread replies */
 .uc-unread { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #2563eb; color: #fff; font-size: .74rem; font-weight: 600; }
 .uc-card .uc-unread { margin: 0; background: var(--uc-hover); color: var(--uc-ink); font-weight: 500; }
@@ -324,6 +370,8 @@
     .uc-stat:nth-child(n+3) { border-top: 1px solid var(--uc-line-soft); }
     .uc-stat:first-child, .uc-stat:last-child { border-radius: 0; }
     .uc-cards { grid-template-columns: 1fr 1fr; }
+    .uc-split { grid-template-columns: 1fr; }
+    .uc-tips { margin-top: 24px; }
 }
 
 @media (max-width: 600px) {
@@ -334,7 +382,7 @@
     .uc-stat { flex-direction: column; gap: 10px; padding: 16px; }
     .uc-cards { grid-template-columns: 1fr; }
     .uc-app .uc-block-head h2 { font-size: 1.5rem; }
-    .uc-app .card-body, .edit-form { padding: 16px; }
+    .uc-app .card-body, .edit-form, .uc-form-card { padding: 18px; }
     .detail-row { flex-direction: column; gap: 2px; }
     .detail-label { flex-basis: auto; }
     .dashboard-header { padding: 22px; }

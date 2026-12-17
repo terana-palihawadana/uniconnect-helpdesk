@@ -1,0 +1,38 @@
+// Small helpers for forms on signed-in pages
+//   <textarea maxlength="1000" data-count>   shows "96 / 1000" under the field
+//   <label class="uc-drop"><input type="file">...<span class="uc-drop-name">   shows the chosen file's name
+(function () {
+    document.querySelectorAll('textarea[data-count][maxlength]').forEach(function (field) {
+        var counter = document.createElement('span');
+        counter.className = 'uc-count';
+        counter.setAttribute('aria-live', 'polite');
+        field.insertAdjacentElement('afterend', counter);
+        function update() {
+            counter.textContent = field.value.length + ' / ' + field.maxLength;
+        }
+        field.addEventListener('input', update);
+        update();
+    });
+
+    document.querySelectorAll('.uc-drop').forEach(function (drop) {
+        var input = drop.querySelector('input[type=file]');
+        var name = drop.querySelector('.uc-drop-name');
+        if (!input || !name) return;
+        var empty = name.innerHTML;
+        input.addEventListener('change', function () {
+            if (input.files.length) {
+                name.textContent = input.files[0].name;
+                drop.classList.add('has-file');
+            } else {
+                name.innerHTML = empty;
+                drop.classList.remove('has-file');
+            }
+        });
+        ['dragenter', 'dragover'].forEach(function (type) {
+            drop.addEventListener(type, function () { drop.classList.add('is-over'); });
+        });
+        ['dragleave', 'drop'].forEach(function (type) {
+            drop.addEventListener(type, function () { drop.classList.remove('is-over'); });
+        });
+    });
+})();
