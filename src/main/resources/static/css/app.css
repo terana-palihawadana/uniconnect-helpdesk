@@ -440,6 +440,8 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-app .uc-confirm h1 { font-size: 1.6rem; margin: 18px 0 0; }
 .uc-confirm .uc-panel > p { margin: 10px 0 24px; }
 .uc-confirm .uc-facts { padding: 18px 0; border-top: 1px solid var(--uc-line-soft); border-bottom: 1px solid var(--uc-line-soft); margin-bottom: 24px; }
+.uc-form-actions-start { justify-content: flex-start; }
+.uc-app .uc-confirm p.uc-error-code { margin-top: -12px; font-size: .85rem; color: var(--uc-muted); }
 .uc-app .btn.uc-danger-solid { background: #b42318; border-color: #b42318; color: #fff; }
 .uc-app .btn.uc-danger-solid:hover { background: #912018; border-color: #912018; }
 
