@@ -1,6 +1,7 @@
 // Small helpers for forms on signed-in pages
 //   <textarea maxlength="1000" data-count>   shows "96 / 1000" under the field
 //   <label class="uc-drop"><input type="file">...<span class="uc-drop-name">   shows the chosen file's name
+//   <input type="datetime-local" data-min-now>   cannot pick a time in the past
 //   <label class="uc-attach"><input type="file"><span>   shows the chosen file names in the span
 (function () {
     document.querySelectorAll('textarea[data-count][maxlength]').forEach(function (field) {
@@ -35,6 +36,12 @@
         ['dragleave', 'drop'].forEach(function (type) {
             drop.addEventListener(type, function () { drop.classList.remove('is-over'); });
         });
+    });
+
+    document.querySelectorAll('input[type=datetime-local][data-min-now]').forEach(function (input) {
+        var now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        input.min = now.toISOString().slice(0, 16);
     });
 
     // A small "Attach files" link: its text becomes the chosen names, or "3 files"

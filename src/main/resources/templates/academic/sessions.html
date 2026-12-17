@@ -5,141 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Consultations - UniConnect Help Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <th:block th:replace="~{fragments/app :: theme}"></th:block>
 </head>
 <body class="uc-page uc-app">
 <header th:replace="~{fragments/app :: header}"></header>
 
-
-<div class="container main-container">
-    <h2 class="page-title"><i class="fas fa-calendar-check"></i> Consultations</h2>
-
-    <div th:if="${success}" class="alert alert-success">
-        <i class="fas fa-check-circle me-2"></i><span th:text="${success}"></span>
-    </div>
-    <div th:if="${error}" class="alert alert-danger">
-        <i class="fas fa-exclamation-triangle me-2"></i><span th:text="${error}"></span>
-    </div>
-
-    <!-- Pending Requests -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-clock"></i> Pending Requests</h5>
+<main>
+    <section class="uc-band uc-band-short">
+        <div class="uc-wrap-app">
+            <h1>Consultations</h1>
+            <p th:if="${!pendingBookings.isEmpty()}">
+                <b th:text="${pendingBookings.size()} + (${pendingBookings.size()} == 1 ? ' student is' : ' students are')">2 students are</b>
+                waiting for you to pick a time. Sessions last an hour.
+            </p>
+            <p th:if="${pendingBookings.isEmpty()}">No requests are waiting. Accepted sessions and past requests are listed below.</p>
         </div>
-        <div class="card-body">
-            <div th:if="${!pendingBookings.isEmpty()}">
-                <div class="table-container">
-                    <table class="table table-hover">
-                        <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th>Requested At</th>
-                            <th>Note</th>
-                            <th>Actions</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="booking : ${pendingBookings}">
-                            <td data-label="Student" th:text="${booking.student.username}"></td>
-                            <td data-label="Requested At" th:text="${#temporals.format(booking.requestedAt, 'yyyy-MM-dd HH:mm')}"></td>
-                            <td data-label="Note" class="note-cell" th:text="${booking.note}"></td>
-                            <td data-label="Actions">
-                                <form th:action="@{/academic/sessions/accept/{id}(id=${booking.id})}" method="post" class="action-form">
-                                    <input type="datetime-local" name="startTime" required class="form-control datetime-input">
-                                    <button type="submit" class="btn btn-success btn-sm">
-                                        <i class="fas fa-check me-1"></i> Accept
-                                    </button>
-                                </form>
-                                <form th:action="@{/academic/sessions/reject/{id}(id=${booking.id})}" method="post" class="mt-2">
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        <i class="fas fa-times me-1"></i> Reject
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+    </section>
+
+    <section class="uc-wrap-app uc-block">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}">Accepted</div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}">Error</div>
+
+        <div class="uc-block-head uc-block-head-small"><h2>Waiting for a time</h2></div>
+        <div class="uc-empty" th:if="${pendingBookings.isEmpty()}">
+            <h2>No requests waiting</h2>
+            <p>When a student asks for a consultation, it shows up here for you to accept or decline.</p>
+        </div>
+
+        <ol class="uc-bookings uc-requests" th:unless="${pendingBookings.isEmpty()}">
+            <li class="uc-booking" th:each="booking : ${pendingBookings}">
+                <div class="uc-booking-top">
+                    <span th:replace="~{fragments/app :: avatar(${booking.student?.username})}"></span>
+                    <div class="uc-booking-who">
+                        <b th:text="${booking.student?.username}">n.perera</b>
+                        <small th:text="'Asked ' + ${#temporals.format(booking.requestedAt, 'd MMM yyyy, HH:mm')}">Asked 16 Dec 2026, 10:12</small>
+                    </div>
+                    <span class="uc-status status-pending">Pending</span>
                 </div>
-            </div>
-            <div th:if="${pendingBookings.isEmpty()}" class="empty-state">
-                <i class="fas fa-inbox"></i>
-                <h5>No Pending Requests</h5>
-                <p>You don't have any pending requests at the moment.</p>
-            </div>
+                <p class="uc-booking-note" th:text="${booking.note}">I'd like to go over my feedback on assignment 1.</p>
+
+                <form class="uc-accept" th:action="@{/academic/sessions/accept/{id}(id=${booking.id})}" method="post">
+                    <label class="uc-field">
+                        <span class="uc-field-label">Start time</span>
+                        <input type="datetime-local" name="startTime" required data-min-now>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Accept</button>
+                    <button type="submit" class="btn btn-danger" formnovalidate
+                            th:formaction="@{/academic/sessions/reject/{id}(id=${booking.id})}"
+                            onclick="return confirm('Decline this request?')">Decline</button>
+                </form>
+            </li>
+        </ol>
+    </section>
+
+    <section class="uc-wrap-app uc-list">
+        <div class="uc-block-head uc-block-head-small"><h2>All consultations</h2></div>
+        <div class="uc-empty" th:if="${allBookings.isEmpty()}">
+            <h2>No consultations yet</h2>
+            <p>Requests you accept or decline stay listed here.</p>
         </div>
-    </div>
-
-    <!-- All Sessions -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-list"></i> All Consultations</h5>
+        <div th:unless="${allBookings.isEmpty()}" class="uc-table-card">
+            <table class="table uc-table-tight" data-table="toolbar" data-remember
+                   data-search="Search by student or topic" data-count-label="consultations">
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th data-tabs="All" data-tab-values="Pending,Accepted,Rejected,Cancelled">Status</th>
+                    <th>Session</th>
+                    <th data-sorted="desc">Requested</th>
+                    <th>Topic</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="booking : ${allBookings}">
+                    <td th:text="${booking.student?.username}">n.perera</td>
+                    <td th:data-sort="${booking.status.ordinal()}">
+                        <span class="uc-status" th:classappend="'status-' + ${booking.status.name().toLowerCase()}"
+                              th:text="${#strings.capitalize(booking.status.name().toLowerCase())}">Accepted</span>
+                    </td>
+                    <td th:data-sort="${booking.assignedStartTime}">
+                        <div class="uc-when" th:if="${booking.assignedStartTime != null}">
+                            <span th:text="${#temporals.format(booking.assignedStartTime, 'EEE d MMM yyyy')}">Thu 4 Dec 2026</span>
+                            <small th:text="${#temporals.format(booking.assignedStartTime, 'HH:mm')} + ' to ' + ${#temporals.format(booking.assignedStartTime.plusHours(1), 'HH:mm')}">10:00 to 11:00</small>
+                        </div>
+                        <span class="uc-muted-text" th:if="${booking.assignedStartTime == null}">Not set</span>
+                    </td>
+                    <td th:data-sort="${booking.requestedAt}"><div th:replace="~{fragments/app :: when(${booking.requestedAt})}"></div></td>
+                    <td class="uc-topic" th:text="${booking.note}" th:title="${booking.note}">Feedback on assignment 1</td>
+                </tr>
+                </tbody>
+            </table>
         </div>
-        <div class="card-body">
-            <div th:if="${!allBookings.isEmpty()}">
-                <div class="table-container">
-                    <table class="table table-hover" data-table="filter" data-filter-title="Filter Consultations">
-                        <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th data-filter="All statuses">Status</th>
-                            <th data-sorted="desc">Requested At</th>
-                            <th>Assigned Time</th>
-                            <th>Note</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="booking : ${allBookings}">
-                            <td data-label="Student" th:text="${booking.student.username}"></td>
-                            <td data-label="Status">
-                                <span th:classappend="'status-badge status-' + ${booking.status.name().toLowerCase()}"
-                                      th:text="${#strings.capitalize(booking.status.name().toLowerCase())}"></span>
-                            </td>
-                            <td data-label="Requested At" th:text="${#temporals.format(booking.requestedAt, 'yyyy-MM-dd HH:mm')}"></td>
-                            <td data-label="Assigned Time" th:text="${booking.assignedStartTime != null ? #temporals.format(booking.assignedStartTime, 'yyyy-MM-dd HH:mm') + ' - ' + #temporals.format(booking.assignedStartTime.plusHours(1), 'HH:mm') : 'N/A'}"></td>
-                            <td data-label="Note" class="note-cell" th:text="${booking.note}"></td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div th:if="${allBookings.isEmpty()}" class="empty-state">
-                <i class="fas fa-calendar-times"></i>
-                <h5>No Consultations Yet</h5>
-                <p>You haven't had any requests yet.</p>
-            </div>
-        </div>
-    </div>
-</div>
+    </section>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Set minimum datetime for the datetime-local inputs to current time
-        const datetimeInputs = document.querySelectorAll('input[type="datetime-local"]');
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const day = String(now.getDate()).padStart(2, '0');
-        const hours = String(now.getHours()).padStart(2, '0');
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-
-        const minDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
-
-        datetimeInputs.forEach(input => {
-            input.min = minDateTime;
-        });
-
-        // Add confirmation for reject actions
-        const rejectButtons = document.querySelectorAll('form[action*="reject"] button');
-        rejectButtons.forEach(button => {
-            button.addEventListener('click', function(e) {
-                if (!confirm('Are you sure you want to reject this request?')) {
-                    e.preventDefault();
-                }
-            });
-        });
-    });
-</script>
+<footer th:replace="~{fragments/app :: footer}"></footer>
 </body>
 </html>
