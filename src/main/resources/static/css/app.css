@@ -385,6 +385,32 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-history p { margin: 4px 0 0; color: var(--uc-text); overflow-wrap: anywhere; }
 .uc-history small { display: block; margin-top: 4px; color: var(--uc-muted); font-size: .85rem; }
 
+/* Consultations: requests on the left, the request form beside them */
+.uc-detail-wide-side { grid-template-columns: minmax(0, 1fr) 400px; }
+.uc-app .uc-thread-col .uc-block-head { margin-bottom: 14px; }
+.uc-app .uc-thread-col .uc-block-head h2 { font-size: 1.2rem; }
+.uc-bookings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.uc-booking { background: #fff; border: 1px solid var(--uc-line); border-radius: 10px; padding: 20px 22px; box-shadow: var(--uc-shadow); }
+.uc-booking-top { display: flex; align-items: center; gap: 12px; }
+.uc-booking-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.uc-booking-who b { color: var(--uc-ink); font-weight: 600; overflow-wrap: anywhere; }
+.uc-booking-who small { color: var(--uc-muted); font-size: .85rem; }
+.uc-booking-time { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-weight: 500; color: var(--uc-ink); }
+.uc-booking-time svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex-shrink: 0; }
+.uc-booking-wait { margin: 8px 0 0; color: var(--uc-muted); font-size: .92rem; }
+.uc-booking-note { margin: 14px 0 0; color: var(--uc-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.uc-booking-edit { margin-top: 14px; border-top: 1px solid var(--uc-line-soft); padding-top: 12px; }
+.uc-booking-edit summary { cursor: pointer; font-weight: 500; font-size: .9rem; color: var(--uc-muted); width: fit-content; }
+.uc-booking-edit summary:hover { color: var(--uc-ink); }
+.uc-booking-edit[open] summary { margin-bottom: 14px; }
+.uc-booking-edit .uc-field textarea { min-height: 80px; }
+.uc-booking-form { margin-bottom: 0; }
+.uc-form-actions-split { justify-content: space-between; margin-top: 12px; }
+.uc-request { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 18px; }
+.uc-app .uc-request h2 { margin: 0; }
+.uc-request .uc-request-note { margin-top: -6px; }
+.uc-request-note { display: block; color: var(--uc-muted); font-size: .85rem; text-align: center; }
+
 /* Confirmation pages: one narrow card in the middle */
 .uc-confirm { max-width: 560px; margin: 0 auto; }
 .uc-confirm .uc-panel { padding: 32px; }
@@ -500,7 +526,9 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
     .uc-stat:nth-child(n+3) { border-top: 1px solid var(--uc-line-soft); }
     .uc-stat:first-child, .uc-stat:last-child { border-radius: 0; }
     .uc-cards { grid-template-columns: 1fr 1fr; }
-    .uc-split, .uc-detail { grid-template-columns: 1fr; }
+    .uc-split, .uc-detail, .uc-detail-wide-side { grid-template-columns: 1fr; }
+    .uc-request { position: static; }
+    .uc-detail-wide-side .uc-side { order: -1; }
     .uc-tips { margin-top: 24px; }
 }
 
