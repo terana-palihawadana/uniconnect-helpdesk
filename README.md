@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://terana-palihawadana.github.io/uniconnect-helpdesk/"><strong>Open the live app</strong></a>
+</p>
+
+<p align="center">
   <a href="#features">Features</a> ·
   <a href="#stack">Stack</a> ·
   <a href="#quick-start">Quick start</a> ·
@@ -65,6 +69,7 @@ UniConnect Helpdesk is a web application for handling student support requests a
 | Database | Microsoft SQL Server |
 | File storage | Local `uploads/` folder by default; optional S3-compatible bucket (AWS SDK) |
 | Build | Maven (wrapper included), Lombok |
+| Deployment | Docker, Render, Azure SQL Database (serverless), Cloudflare R2 |
 | Tests | JUnit 5, Spring Boot Test, Spring Security Test |
 
 ## Prerequisites
@@ -181,7 +186,7 @@ Set `SPRING_PROFILES_ACTIVE=prod` to use `application-prod.properties`. It turns
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `DB_URL` | Yes | JDBC URL, e.g. `jdbc:sqlserver://host:1433;databaseName=uniconnect_db;encrypt=true` |
+| `DB_URL` | Yes | JDBC URL, e.g. `jdbc:sqlserver://<server>.database.windows.net:1433;database=uniconnect_db;encrypt=true;loginTimeout=60` |
 | `DB_USERNAME`, `DB_PASSWORD` | Yes | Database login |
 | `STORAGE_BUCKET` | Yes | Name of the bucket for uploaded files |
 | `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | Yes | Bucket access key, with permission to read, write and delete files |
@@ -195,6 +200,15 @@ Build and run the packaged application:
 ```bash
 ./mvnw clean package
 java -jar target/helpdesk-0.0.1-SNAPSHOT.jar
+```
+
+### Docker
+
+The `Dockerfile` builds the application and runs it with the `prod` profile. It keeps Java within 512 MB of memory. Pass the variables above in a file:
+
+```bash
+docker build -t uniconnect-helpdesk .
+docker run --env-file prod.env -p 8080:8080 uniconnect-helpdesk
 ```
 
 ## Usage
@@ -267,7 +281,7 @@ Developed as a 2nd-year Software Engineering group project (2025-Y2-S1-MLB-B6G2-
 
 | Member | Module |
 |--------|--------|
-| Palihawadana T. S. | Reply and Communication, ticket assignment |
+| Palihawadana T. S. | Staff support and ticket assignment |
 | Uddeepana K. B. T. | Ticket tracking |
 | Perera M. U. E. | Admin monitoring and user management |
 | Ratnayake D. D. S. N. | Ticket submission and ticket management |

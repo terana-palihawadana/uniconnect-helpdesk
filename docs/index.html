@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniConnect Helpdesk</title>
+    <meta name="description" content="A university helpdesk for student support tickets, staff conversations, consultation sessions and feedback.">
+    <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #001f5c;
+            --blue: #1a66e0;
+            --amber: #ffc107;
+            --ink: #14213d;
+            --muted: #51607d;
+            --line: #e2e6ec;
+            --page: #f5f6f8;
+            --green: #1b7a46;
+            --ease: cubic-bezier(.645, .045, .355, 1);
+            --draw: cubic-bezier(.65, 0, .35, 1);
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body { margin: 0; font-family: 'Public Sans', 'Segoe UI', Tahoma, sans-serif; color: var(--ink); background: var(--page); display: grid; grid-template-rows: 1fr auto; transition: opacity .7s cubic-bezier(.22, 1, .36, 1); }
+        body.leaving { opacity: 0; }
+        a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+
+        main { display: grid; place-items: center; padding: 40px 20px; }
+        .welcome { text-align: center; max-width: 460px; }
+
+        /* Logo inside a ring: the ring draws itself, then shows progress */
+        .mark { position: relative; width: 176px; height: 176px; margin: 0 auto 30px; }
+        .glow { position: absolute; inset: 34px; border-radius: 50%; background: var(--blue); filter: blur(28px); opacity: 0; }
+        .waiting .glow { animation: breathe 2.8s ease-in-out infinite; }
+        .ready .glow { animation: burst .9s ease-out forwards; background: var(--green); }
+        @keyframes breathe { 0%, 100% { opacity: .06; transform: scale(.9); } 50% { opacity: .2; transform: scale(1.08); } }
+        @keyframes burst { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: .45; transform: scale(1.4); } 100% { opacity: 0; transform: scale(1.8); } }
+
+        .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+        .track { stroke: #dde3ec; stroke-dasharray: 534; stroke-dashoffset: 534; animation: draw .9s var(--draw) forwards; }
+        .arc { stroke: var(--blue); stroke-dasharray: 534; stroke-dashoffset: 534; transition: stroke-dashoffset 1s linear, stroke .3s; }
+        .ready .arc { stroke: var(--green); transition: stroke-dashoffset .5s var(--ease), stroke .3s; }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+
+        .mark img { position: absolute; inset: 34px; width: 108px; height: 108px; opacity: 0; transform: scale(.92); animation: logo .6s var(--ease) .45s forwards; }
+        @keyframes logo { to { opacity: 1; transform: none; } }
+
+        /* Text: fade and rise, one after another */
+        .rise { opacity: 0; transform: translateY(20px); animation: rise .5s var(--ease) forwards; }
+        .rise-1 { animation-delay: .7s; }
+        .rise-2 { animation-delay: .82s; }
+        @keyframes rise { to { opacity: 1; transform: none; } }
+
+        h1 { margin: 0 0 22px; font-size: 1.95rem; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
+        .status { display: inline-flex; align-items: baseline; gap: 10px; font-weight: 600; font-size: 1.06rem; color: var(--ink); }
+        .time { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: left; }
+        .ready .time { display: none; }
+        .hint { margin: 8px auto 0; max-width: 340px; color: var(--muted); font-size: .95rem; line-height: 1.5; min-height: 3em; transition: opacity .25s; }
+
+        .hint a { color: var(--blue); font-weight: 600; }
+
+        footer { padding: 16px 20px 26px; text-align: center; }
+        .github { display: inline-flex; padding: 6px; color: var(--muted); border-radius: 8px; transition: color .25s; }
+        .github:hover { color: var(--navy); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .track, .mark img, .rise { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+            .waiting .glow, .ready .glow { animation: none; }
+            .arc { transition: none; }
+            body { transition: none; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <div class="welcome waiting" id="welcome">
+        <div class="mark" aria-hidden="true">
+            <span class="glow"></span>
+            <svg class="ring" viewBox="0 0 176 176">
+                <circle class="track" cx="88" cy="88" r="85"></circle>
+                <circle class="arc" id="arc" cx="88" cy="88" r="85"></circle>
+            </svg>
+            <img src="images/logo.svg" alt="">
+        </div>
+
+        <h1 class="rise rise-1">UniConnect Helpdesk</h1>
+
+        <div class="rise rise-2" aria-live="polite">
+            <div class="status"><span id="status">Starting UniConnect</span><span class="time" id="time"></span></div>
+            <p class="hint" id="hint">It sleeps when nobody is using it, so this can take up to a minute.</p>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <a class="github" href="https://github.com/terana-palihawadana/uniconnect-helpdesk" aria-label="Source code on GitHub" title="Source code on GitHub">
+        <svg viewBox="0 0 16 16" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+</footer>
+
+<script>
+    // Render stops the app when nobody uses it. Loading the logo from the app wakes it,
+    // and the logo only loads once the app is running. Then the visitor is taken there.
+    // Add ?preview to the address to pretend the app takes 10 seconds to start.
+    (function () {
+        var APP = 'https://uniconnect-helpdesk.onrender.com/';
+        var RING = 534;
+        var preview = location.search.indexOf('preview') !== -1;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var welcome = document.getElementById('welcome');
+        var arc = document.getElementById('arc');
+        var status = document.getElementById('status');
+        var time = document.getElementById('time');
+        var hint = document.getElementById('hint');
+        var started = Date.now();
+        var introDone = reduce ? 0 : 1000; // let the ring finish drawing first
+        var done = false;
+
+        function seconds() { return Math.floor((Date.now() - started) / 1000); }
+        function fill(part) { arc.style.strokeDashoffset = (RING * (1 - part)) + 'px'; }
+
+        var clock = setInterval(function () {
+            var s = seconds();
+            if (s >= 2) time.textContent = s + 's';
+            // An estimate: fills over about a minute and waits at 90% until the app answers
+            if (Date.now() - started > introDone) fill(Math.min(.9, s / 60 * .9));
+            if (s === 90) hint.innerHTML = 'This is taking longer than usual. You can <a href="' + APP + '">open it now</a> and it will finish loading there.';
+        }, 1000);
+
+        function ready() {
+            if (done) return;
+            done = true;
+            var wait = Math.max(0, introDone - (Date.now() - started));
+            setTimeout(function () {
+                clearInterval(clock);
+                welcome.classList.remove('waiting');
+                welcome.classList.add('ready');
+                fill(1);
+                status.textContent = 'Ready';
+                hint.textContent = 'Opening UniConnect…';
+                // Shorter goodbye when the app was already awake
+                var quick = Date.now() - started < 2500;
+                setTimeout(function () { document.body.classList.add('leaving'); }, reduce ? 0 : (quick ? 450 : 900));
+                setTimeout(function () { location.href = APP; }, reduce ? 300 : (quick ? 950 : 1500));
+            }, wait);
+        }
+
+        function check() {
+            if (done) return;
+            var img = new Image();
+            var timer = setTimeout(retry, 8000);
+            img.onload = function () { clearTimeout(timer); ready(); };
+            img.onerror = function () { clearTimeout(timer); setTimeout(retry, 3000); };
+            img.src = APP + 'images/logo.svg?t=' + Date.now();
+            function retry() { img.onload = img.onerror = null; check(); }
+        }
+
+        if (preview) setTimeout(ready, 10000); else check();
+
+        // Coming back with the browser's Back button shows the page again, not a faded one
+        window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+    })();
+</script>
+</body>
+</html>
