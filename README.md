@@ -1,15 +1,13 @@
 <p align="center">
-  <img src="docs/images/logo.svg" alt="UniConnect Helpdesk" width="160" />
+  <a href="https://terana-palihawadana.github.io/uniconnect-helpdesk/">
+    <img src="docs/images/logo.svg" alt="UniConnect Helpdesk" width="160" />
+  </a>
 </p>
 
 <h1 align="center">UniConnect Helpdesk</h1>
 
 <p align="center">
   A university helpdesk for student support tickets, staff conversations, consultation sessions, and feedback.
-</p>
-
-<p align="center">
-  <a href="https://terana-palihawadana.github.io/uniconnect-helpdesk/"><strong>Open the live app</strong></a>
 </p>
 
 <p align="center">
