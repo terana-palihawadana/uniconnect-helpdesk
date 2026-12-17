@@ -13,7 +13,8 @@
 
 <main>
     <section class="uc-band uc-home-hero">
-        <div class="uc-wrap-app">
+        <div class="uc-wrap-app uc-home-hero-grid">
+            <div>
             <span class="uc-home-tag">University help desk for students and staff</span>
             <h1>Get help from the right team at your university</h1>
             <p>Send a question about your studies, IT or administration. It goes straight to the team that handles it, and every reply stays in one place until it is sorted.</p>
@@ -27,6 +28,11 @@
                 <a th:href="@{/dashboard}" class="btn btn-primary btn-lg">Go to your dashboard <span aria-hidden="true">&rarr;</span></a>
             </div>
             <p class="uc-home-note" sec:authorize="isAnonymous()">New student? <a th:href="@{/register}">Create an account</a> with your university email.</p>
+            </div>
+            <figure class="uc-home-photo">
+                <img th:src="@{/images/hero-students.webp}" width="1200" height="800"
+                     alt="Four students laughing together around a laptop in a library">
+            </figure>
         </div>
     </section>
 

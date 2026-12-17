@@ -651,10 +651,13 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 /* Public home page */
 .uc-signin-link { color: var(--uc-ink) !important; font-weight: 500; text-decoration: none; padding: 9px 4px; }
 .uc-signin-link:hover { color: #111827 !important; text-decoration: underline; }
-.uc-home-hero { padding: 104px 0 96px; }
+.uc-home-hero { padding: 88px 0 88px; }
+.uc-home-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); align-items: center; gap: 48px 64px; }
+.uc-home-photo { margin: 0; padding: 10px; background: #fff; border: 1px solid var(--uc-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 16px 40px rgba(17, 24, 39, .10); }
+.uc-home-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 9px; }
 .uc-home-tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--uc-line); border-radius: 999px; background: #fff; color: var(--uc-heading); font-size: .82rem; font-weight: 500; }
 .uc-home-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1a66e0; }
-.uc-app .uc-home-hero h1 { margin: 26px 0 0; max-width: 13.5em; font-size: clamp(2.5rem, 5.2vw, 3.75rem); line-height: 1.05; letter-spacing: -.03em; color: var(--uc-ink); }
+.uc-app .uc-home-hero h1 { margin: 26px 0 0; max-width: 13.5em; font-size: clamp(2.4rem, 4.2vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; color: var(--uc-ink); }
 .uc-home-hero h1 + p { margin: 26px 0 0; max-width: 38em; font-size: 1.1rem; }
 .uc-home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .uc-home-actions .btn-lg { padding: 12px 22px; font-size: 1rem; }
@@ -695,6 +698,10 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .uc-footer-links a { color: var(--uc-muted); text-decoration: none; }
 .uc-footer-links a:hover { color: var(--uc-ink); }
+@media (max-width: 1080px) {
+    .uc-home-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .uc-home-photo { max-width: 640px; }
+}
 @media (max-width: 900px) {
     .uc-home-hero { padding: 64px 0 56px; }
     .uc-home-teams, .uc-home-steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
