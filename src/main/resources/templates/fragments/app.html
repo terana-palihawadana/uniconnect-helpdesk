@@ -4,7 +4,7 @@
     <!-- Theme for every signed-in page; goes last in <head> so it wins over Bootstrap -->
     <th:block th:fragment="theme">
         <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" th:href="@{/css/site.css}">
         <link rel="stylesheet" th:href="@{/css/app.css}">
     </th:block>
@@ -15,16 +15,15 @@
 <header th:fragment="header" class="uc-header">
     <div class="uc-header-row">
         <a class="uc-brand" th:href="@{/}">
-            <img th:src="@{/images/logo.svg}" alt="" width="40" height="40">
+            <img th:src="@{/images/logo.svg}" alt="" width="30" height="30">
             <span>UniConnect <b>Help Desk</b></span>
         </a>
         <button class="uc-menu-btn" type="button" aria-expanded="false" aria-controls="uc-menu">
-            <i class="fas fa-bars" aria-hidden="true"></i> Menu
+            Menu
         </button>
         <nav id="uc-menu" class="uc-menu" aria-label="Main">
             <span class="uc-menu-links" sec:authorize="hasRole('STUDENT')">
                 <a th:href="@{/student/dashboard}">Dashboard</a>
-                <a th:href="@{/tickets/submit}">Submit ticket</a>
                 <a th:href="@{/tickets/my-tickets}">My tickets</a>
                 <a th:href="@{/tickets/tracking}">Ticket tracking</a>
                 <a th:href="@{/student/book-sessions}">Consultations</a>
@@ -44,7 +43,7 @@
             <span class="uc-menu-actions">
                 <details class="uc-account" sec:authorize="isAuthenticated()">
                     <summary>
-                        <span th:replace="~{fragments/app :: avatar('')}"></span>
+                        <span th:replace="~{fragments/app :: avatar(${#authentication.name})}"></span>
                         <span sec:authentication="name">Name</span>
                     </summary>
                     <div class="uc-account-panel">
@@ -66,8 +65,18 @@
     <script th:src="@{/js/tables.js}" defer></script>
 </header>
 
-<!-- Profile picture: an outline of a person until uploads exist. size is '' (small) or 'lg' -->
-<span th:fragment="avatar(size)" class="uc-avatar" th:classappend="${size == 'lg'} ? 'uc-avatar-lg'" aria-hidden="true"><svg viewBox="0 0 38 38" focusable="false"><circle cx="19" cy="15" r="7" fill="currentColor"/><path d="M5 38c1.5-8 7-12 14-12s12.5 4 14 12z" fill="currentColor"/></svg></span>
+<!-- Profile picture: the initials of a name ("nimal.perera" gives NP) in a grey circle -->
+<span th:fragment="avatar(name)" class="uc-avatar" aria-hidden="true"
+      th:with="words=${#strings.trim(name.replaceAll('[^A-Za-z0-9]+', ' '))}"
+      th:text="${#strings.isEmpty(words)} ? '?' : ${#strings.toUpperCase(words.replaceAll('^([^ ])[^ ]*(?: +([^ ]))?.*$', '$1$2'))}">NP</span>
+
+<!-- Footer for signed-in pages -->
+<footer th:fragment="footer" class="uc-app-footer">
+    <div class="uc-wrap-app">
+        <span>UniConnect Help Desk</span>
+        <span>Need urgent help? Visit the student service desk on campus.</span>
+    </div>
+</footer>
 
 <!-- Number of replies the signed-in person has not opened yet -->
 <span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread" th:text="${count} + ' new'">1 new</span>

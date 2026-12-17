@@ -17,8 +17,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/student")
@@ -50,19 +52,30 @@ public class StudentDashboardController {
         List<Ticket> tickets = ticketRepository.findUserTicketsOrderByDate(user);
         Map<Long, Long> unread = replyService.countUnreadByTicket(user);
 
+        // Consultations still to come: requests waiting for an answer, and accepted ones not yet held
         LocalDateTime now = LocalDateTime.now();
-        long upcomingSessions = sessionBookingRepository.findByStudentOrderByRequestedAtDesc(user).stream()
-                .filter(b -> b.getStatus() == SessionBooking.BookingStatus.PENDING
-                        || (b.getStatus() == SessionBooking.BookingStatus.ACCEPTED
-                            && (b.getAssignedStartTime() == null || b.getAssignedStartTime().isAfter(now))))
+        List<SessionBooking> bookings = sessionBookingRepository.findByStudentOrderByRequestedAtDesc(user);
+        List<SessionBooking> accepted = bookings.stream()
+                .filter(b -> b.getStatus() == SessionBooking.BookingStatus.ACCEPTED
+                        && (b.getAssignedStartTime() == null || b.getAssignedStartTime().isAfter(now)))
+                .toList();
+        long pendingSessions = bookings.stream()
+                .filter(b -> b.getStatus() == SessionBooking.BookingStatus.PENDING)
                 .count();
+        LocalDateTime nextSession = accepted.stream()
+                .map(SessionBooking::getAssignedStartTime)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
 
         model.addAttribute("username", user.getUsername());
         model.addAttribute("totalTickets", tickets.size());
         model.addAttribute("openTickets", countStatus(tickets, TicketStatus.OPEN));
         model.addAttribute("inProgressTickets", countStatus(tickets, TicketStatus.IN_PROGRESS));
         model.addAttribute("resolvedTickets", countStatus(tickets, TicketStatus.RESOLVED));
-        model.addAttribute("upcomingSessions", upcomingSessions);
+        model.addAttribute("upcomingSessions", accepted.size() + pendingSessions);
+        model.addAttribute("pendingSessions", pendingSessions);
+        model.addAttribute("nextSession", nextSession);
         model.addAttribute("unread", unread);
         model.addAttribute("unreadTotal", unread.values().stream().mapToLong(Long::longValue).sum());
         model.addAttribute("recentTickets", tickets.stream().limit(RECENT_TICKETS).toList());
