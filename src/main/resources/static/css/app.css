@@ -11,7 +11,7 @@
     --uc-field: #f9fafb;      /* input and table-head background */
     --uc-hover: #f3f4f6;
     --uc-shadow: 0 1px 2px rgba(17, 24, 39, .04);
-    --uc-wrap: 1064px;        /* content width, 1000px plus the side padding */
+    --uc-wrap: min(1240px, 100% - 2 * clamp(20px, 7vw, 120px)); /* content width: grows with the window, up to 1240px */
     /* Older rules still use these names */
     --uc-navy: var(--uc-ink);
     --uc-deep: var(--uc-ink);
@@ -22,7 +22,7 @@
     font-family: var(--uc-font); font-size: 14.5px; color: var(--uc-text);
 }
 .uc-app > main, .uc-app > .container { flex: 1 0 auto; }
-.uc-app > .container { max-width: var(--uc-wrap); padding-inline: 32px; margin-top: 40px !important; margin-bottom: 64px; }
+.uc-app > .container { width: var(--uc-wrap); max-width: none; padding-inline: 0; margin-top: 40px !important; margin-bottom: 64px; }
 .uc-app > .uc-narrow { max-width: 860px; }
 .uc-app > .container > h2 { margin-bottom: 20px; }
 .uc-app h1, .uc-app h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; color: var(--uc-heading); }
@@ -35,11 +35,11 @@
 .uc-app :is(a, button, summary, input, select, textarea):focus-visible { outline: 2px solid var(--uc-ink); outline-offset: 2px; }
 
 /* Width of the content, shared by the header, the top section and the page */
-.uc-wrap-app { width: 100%; max-width: var(--uc-wrap); margin-inline: auto; padding-inline: 32px; }
+.uc-wrap-app { width: var(--uc-wrap); margin-inline: auto; }
 
 /* Menu: white bar with a thin line under it */
 .uc-app .uc-header { background: #fff; border-bottom: 1px solid var(--uc-line-soft); }
-.uc-app .uc-header-row { width: 100%; max-width: var(--uc-wrap); padding-inline: 32px; min-height: 68px; gap: 40px; position: relative; }
+.uc-app .uc-header-row { width: var(--uc-wrap); min-height: 68px; gap: 40px; position: relative; }
 .uc-app .uc-brand { color: #111827; font-size: 1rem; gap: 9px; }
 .uc-app .uc-brand img { width: 30px; height: 30px; }
 .uc-app .uc-brand span { font-weight: 600; }
@@ -327,7 +327,6 @@
 }
 
 @media (max-width: 600px) {
-    .uc-wrap-app, .uc-app .uc-header-row, .uc-app > .container { padding-inline: 16px; }
     .uc-band { padding: 36px 0 32px; }
     .uc-app .uc-band h1 { font-size: 2.2rem; }
     .uc-band-actions, .uc-band-actions .btn { width: 100%; }
