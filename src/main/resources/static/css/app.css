@@ -293,6 +293,28 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-app .btn.uc-btn-quiet { background: none; border: 1px solid transparent; color: var(--uc-text) !important; box-shadow: none; }
 .uc-app .btn.uc-btn-quiet:hover { color: #111827 !important; background: var(--uc-hover); }
 
+/* Detail pages: main panel with a narrower column of facts and links beside it */
+.uc-title-block { flex: 1 1 480px; min-width: 0; max-width: 52em; }
+.uc-app .uc-title-block h1 { font-size: 2.25rem; text-wrap: pretty; overflow-wrap: anywhere; }
+.uc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; color: var(--uc-muted); font-size: .9rem; }
+.uc-meta .uc-status { font-size: .82rem; }
+.uc-detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; padding-top: 28px; padding-bottom: 72px; }
+.uc-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.uc-panel { background: #fff; border: 1px solid var(--uc-line); border-radius: 10px; padding: 24px; box-shadow: var(--uc-shadow); min-width: 0; }
+.uc-app .uc-panel h2 { font-size: 1rem; font-weight: 600; color: var(--uc-ink); letter-spacing: 0; margin: 0 0 14px; }
+.uc-description { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; color: var(--uc-text); }
+.uc-file { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; padding: 8px 14px 8px 8px; border: 1px solid var(--uc-line); border-radius: 8px; text-decoration: none; font-weight: 500; max-width: 100%; overflow-wrap: anywhere; }
+.uc-file:hover { background: #fafafa; }
+.uc-facts { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; margin: 0; font-size: .93rem; }
+.uc-facts dt { font-weight: 400; color: var(--uc-muted); }
+.uc-facts dd { margin: 0; color: var(--uc-ink); text-align: right; overflow-wrap: anywhere; }
+.uc-links { display: flex; flex-direction: column; padding: 8px 0; }
+.uc-links a { display: flex; justify-content: space-between; padding: 10px 24px; text-decoration: none; font-weight: 500; }
+.uc-links a:hover { background: #fafafa; }
+.uc-links a + a { border-top: 1px solid var(--uc-line-soft); }
+.uc-links span { color: var(--uc-muted); }
+.uc-app .uc-links .uc-link-danger { color: #b42318; }
+
 /* Form pages: heading and tips on the left, the form card on the right */
 .uc-band-fill { flex: 1 0 auto; padding-bottom: 72px; }
 .uc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 40px 72px; align-items: start; }
@@ -397,7 +419,7 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
     .uc-stat:nth-child(n+3) { border-top: 1px solid var(--uc-line-soft); }
     .uc-stat:first-child, .uc-stat:last-child { border-radius: 0; }
     .uc-cards { grid-template-columns: 1fr 1fr; }
-    .uc-split { grid-template-columns: 1fr; }
+    .uc-split, .uc-detail { grid-template-columns: 1fr; }
     .uc-tips { margin-top: 24px; }
 }
 
