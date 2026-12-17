@@ -12,6 +12,7 @@
     --uc-hover: #f3f4f6;
     --uc-shadow: 0 1px 2px rgba(17, 24, 39, .04);
     --uc-wrap: min(1240px, 100% - 2 * clamp(20px, 7vw, 120px)); /* content width: grows with the window, up to 1240px */
+    --uc-edge: calc(100% - 2 * clamp(20px, 3vw, 48px)); /* header and footer: close to the window edges */
     /* Older rules still use these names */
     --uc-navy: var(--uc-ink);
     --uc-deep: var(--uc-ink);
@@ -39,7 +40,7 @@
 
 /* Menu: white bar with a thin line under it */
 .uc-app .uc-header { background: #fff; border-bottom: 1px solid var(--uc-line-soft); }
-.uc-app .uc-header-row { width: var(--uc-wrap); min-height: 68px; gap: 40px; position: relative; }
+.uc-app .uc-header-row { width: var(--uc-edge); min-height: 68px; gap: 40px; position: relative; }
 .uc-app .uc-brand { color: #111827; font-size: 1rem; gap: 9px; }
 .uc-app .uc-brand img { width: 30px; height: 30px; }
 .uc-app .uc-brand span { font-weight: 600; }
@@ -86,7 +87,7 @@
 
 /* Footer */
 .uc-app-footer { border-top: 1px solid var(--uc-line-soft); padding: 22px 0; font-size: .86rem; color: var(--uc-muted); }
-.uc-app-footer .uc-wrap-app { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+.uc-app-footer .uc-wrap-app { width: var(--uc-edge); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
 
 .uc-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
 .uc-page-head h1 { margin: 0; }
@@ -709,4 +710,9 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
     .uc-home-strip { flex-wrap: wrap; }
     .uc-home-faq { grid-template-columns: minmax(0, 1fr); }
     .uc-home-section { padding-top: 64px; }
+}
+
+/* Wide screens: the menu links sit in the middle of the header */
+@media (min-width: 1201px) {
+    .uc-app .uc-menu-links { position: absolute; left: 50%; transform: translateX(-50%); gap: 40px; }
 }

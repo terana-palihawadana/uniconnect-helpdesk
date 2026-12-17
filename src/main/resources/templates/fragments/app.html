@@ -12,7 +12,7 @@
 <body>
 
 <!-- Menu for signed-in users. The links depend on the role. -->
-<header th:fragment="header" class="uc-header">
+<header th:fragment="appHeader" class="uc-header">
     <div class="uc-header-row">
         <a class="uc-brand" th:href="@{/}">
             <img th:src="@{/images/logo.svg}" alt="" width="30" height="30">
@@ -72,9 +72,9 @@
       th:text="${#strings.isEmpty(words)} ? '?' : ${#strings.toUpperCase(words.replaceAll('^([^ ])[^ ]*(?: +([^ ]))?.*$', '$1$2'))}">NP</span>
 
 <!-- Footer for signed-in pages -->
-<footer th:fragment="footer" class="uc-app-footer">
+<footer th:fragment="appFooter" class="uc-app-footer">
     <div class="uc-wrap-app">
-        <span>UniConnect Help Desk</span>
+        <span class="uc-footer-brand"><img th:src="@{/images/logo.svg}" alt="" width="22" height="22"> UniConnect Help Desk</span>
         <span sec:authorize="!hasAnyRole('ACADEMIC', 'SUPPORT', 'ADMIN')">Need urgent help? Visit the student service desk on campus.</span>
         <span sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')">Staff view</span>
         <span sec:authorize="hasRole('ADMIN')">Admin view</span>
@@ -135,7 +135,7 @@
 <!-- Footer for the sign-in and register pages -->
 <footer th:fragment="authFooter" class="uc-app-footer">
     <div class="uc-wrap-app">
-        <span>UniConnect Help Desk</span>
+        <span class="uc-footer-brand"><img th:src="@{/images/logo.svg}" alt="" width="22" height="22"> UniConnect Help Desk</span>
         <a class="uc-footer-link" th:href="@{/}">&larr; Back to the home page</a>
     </div>
 </footer>

@@ -8,7 +8,7 @@
     <th:block th:replace="~{fragments/app :: theme}"></th:block>
 </head>
 <body class="uc-page uc-app">
-<header th:replace="~{fragments/app :: header}"></header>
+<header th:replace="~{fragments/app :: appHeader}"></header>
 
 <!-- One star picker, used for new and existing feedback. The stars are in reverse order so
      "checked ~ label" can colour a star and every star before it without JavaScript. -->
@@ -101,6 +101,6 @@
     </section>
 </main>
 
-<footer th:replace="~{fragments/app :: footer}"></footer>
+<footer th:replace="~{fragments/app :: appFooter}"></footer>
 </body>
 </html>
