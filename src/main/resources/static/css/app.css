@@ -411,6 +411,27 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-request .uc-request-note { margin-top: -6px; }
 .uc-request-note { display: block; color: var(--uc-muted); font-size: .85rem; text-align: center; }
 
+/* Feedback: a star picker (stars in reverse order, so checked ~ label lights the ones before it) */
+.uc-feedback-form { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.uc-feedback-rate { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; color: var(--uc-heading); font-weight: 500; }
+.uc-app .uc-feedback-form textarea { width: 100%; min-height: 72px; padding: 10px 12px; border: 1px solid var(--uc-line); border-radius: 6px; background: var(--uc-field); font: inherit; color: #111827; }
+.uc-app .uc-feedback-form textarea:focus { outline: 0; border-color: #9ca3af; background: #fff; box-shadow: 0 0 0 3px rgba(17, 24, 39, .08); }
+.uc-stars { display: inline-flex; flex-direction: row-reverse; gap: 2px; margin: 0; padding: 0; border: 0; }
+.uc-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.uc-app .uc-stars label { margin: 0; padding: 2px; cursor: pointer; color: #d1d5db; line-height: 0; border-radius: 4px; }
+.uc-stars svg, .uc-stars-shown svg { width: 26px; height: 26px; fill: currentColor; }
+.uc-app .uc-stars label:hover, .uc-app .uc-stars label:hover ~ label,
+.uc-app .uc-stars input:checked ~ label { color: #f59e0b; }
+.uc-app .uc-stars:hover input:checked ~ label:not(:hover):not(:hover ~ label) { color: #d1d5db; }
+.uc-stars input:focus-visible + label { outline: 2px solid #93c5fd; }
+.uc-feedback-given { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.uc-stars-shown { display: inline-flex; gap: 2px; color: #d1d5db; line-height: 0; }
+.uc-stars-shown svg { width: 20px; height: 20px; }
+.uc-stars-shown svg.on { color: #f59e0b; }
+.uc-feedback-when { color: var(--uc-muted); font-size: .88rem; }
+.uc-feedback-comment { margin: 10px 0 0; color: var(--uc-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.uc-feedback .uc-booking-edit .uc-feedback-form { margin-top: 0; }
+
 /* Confirmation pages: one narrow card in the middle */
 .uc-confirm { max-width: 560px; margin: 0 auto; }
 .uc-confirm .uc-panel { padding: 32px; }

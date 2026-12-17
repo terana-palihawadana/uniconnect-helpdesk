@@ -3,155 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Feedback Collection - UniConnect Help Desk</title>
+    <title>Feedback - UniConnect Help Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <th:block th:replace="~{fragments/app :: theme}"></th:block>
 </head>
 <body class="uc-page uc-app">
 <header th:replace="~{fragments/app :: header}"></header>
 
+<!-- One star picker, used for new and existing feedback. The stars are in reverse order so
+     "checked ~ label" can colour a star and every star before it without JavaScript. -->
+<th:block th:if="false"><th:block th:fragment="stars(prefix, current)">
+    <fieldset class="uc-stars">
+        <legend class="visually-hidden">Rating</legend>
+        <th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
+            <input type="radio" name="rating" th:id="${prefix} + '-' + ${i}" th:value="${i}" th:checked="${current == i}" required>
+            <label th:for="${prefix} + '-' + ${i}" th:title="${i} + (${i} == 1 ? ' star' : ' stars')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+                <span class="visually-hidden" th:text="${i} + (${i} == 1 ? ' star' : ' stars')">5 stars</span>
+            </label>
+        </th:block>
+    </fieldset>
+</th:block></th:block>
 
-<div class="container mt-4">
-    <h2><i class="fas fa-star me-2 text-warning"></i> Feedback Collection</h2>
-    <p class="lead">Provide feedback on your resolved tickets to help improve the service.</p>
-
-    <div th:if="${success}" class="alert alert-success">
-        <span th:text="${success}"></span>
-    </div>
-    <div th:if="${error}" class="alert alert-danger">
-        <span th:text="${error}"></span>
-    </div>
-
-    <div th:if="${resolvedTickets.isEmpty()}" class="alert alert-info">
-        No resolved tickets available for feedback.
-    </div>
-
-    <div th:each="ticket : ${resolvedTickets}" class="card feedback-card mb-3">
-        <div class="card-header">
-            <h5>Ticket: <span th:text="${ticket.ticketId}"></span> - <span th:text="${ticket.title}"></span></h5>
+<main>
+    <section class="uc-band uc-band-short">
+        <div class="uc-wrap-app">
+            <h1>Feedback</h1>
+            <p>Tell us how your resolved tickets went. Ratings help the team see what works and what to fix.</p>
         </div>
-        <div class="card-body">
-            <!-- If feedback exists -->
-            <th:block th:if="${ticket.feedback != null}" th:with="feedback=${ticket.feedback}">
-                <form th:action="@{/student/feedback/update/{id}(id=${feedback.id})}" method="post" onsubmit="return validateUpdateForm(this)">
-                    <div class="mb-3">
-                        <label class="form-label">Rating <span class="text-danger">*</span></label>
-                        <div class="star-rating" th:id="'star-rating-update-' + ${feedback.id}">
-                            <th:block th:each="i : ${#numbers.sequence(1,5)}">
-                                <input type="radio"
-                                       th:id="'rating-update-' + ${feedback.id} + '-' + ${i}"
-                                       name="rating"
-                                       th:value="${i}"
-                                       th:checked="${feedback.rating == i}" required />
-                                <label th:for="'rating-update-' + ${feedback.id} + '-' + ${i}" class="fas fa-star"></label>
-                            </th:block>
-                        </div>
-                        <div class="error-text" th:id="'rating-error-' + ${feedback.id}" style="display: none;">
-                            Please select a rating.
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <textarea class="form-control" name="comment" rows="3" maxlength="1000" th:text="${feedback.comment}" placeholder="Update your comment..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary me-2"><i class="fas fa-save"></i> Update Feedback</button>
-                </form>
-                <form th:action="@{/student/feedback/delete/{id}(id=${feedback.id})}" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this feedback?')">
-                        <i class="fas fa-trash"></i> Delete
-                    </button>
-                </form>
-            </th:block>
+    </section>
 
-            <!-- If no feedback yet -->
-            <th:block th:if="${ticket.feedback == null}">
-                <form th:action="@{/student/feedback/submit/{ticketId}(ticketId=${ticket.id})}" method="post" onsubmit="return validateSubmitForm(this)">
-                    <div class="mb-3">
-                        <label class="form-label">Rating <span class="text-danger">*</span></label>
-                        <div class="star-rating" th:id="'star-rating-submit-' + ${ticket.id}">
-                            <th:block th:each="i : ${#numbers.sequence(1,5)}">
-                                <input type="radio"
-                                       th:id="'rating-' + ${ticket.id} + '-' + ${i}"
-                                       name="rating"
-                                       th:value="${i}" required />
-                                <label th:for="'rating-' + ${ticket.id} + '-' + ${i}" class="fas fa-star"></label>
-                            </th:block>
-                        </div>
-                        <div class="error-text" th:id="'rating-error-' + ${ticket.id}" style="display: none;">
-                            Please select a rating.
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Comment (optional)</label>
-                        <textarea class="form-control" name="comment" rows="3" maxlength="1000" placeholder="Share your thoughts..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-success"><i class="fas fa-star"></i> Submit Feedback</button>
-                </form>
-            </th:block>
+    <section class="uc-wrap-app uc-block">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}">Thanks</div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}">Error</div>
+
+        <div class="uc-empty" th:if="${resolvedTickets.isEmpty()}">
+            <h2>Nothing to rate yet</h2>
+            <p>When one of your tickets is resolved, you can rate it here.</p>
+            <a class="btn btn-light" th:href="@{/tickets/my-tickets}">See my tickets</a>
         </div>
-    </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    function validateSubmitForm(form) {
-        const rating = form.querySelector('input[name="rating"]:checked');
-        const ticketId = form.action.match(/\/submit\/(\d+)/)[1];
-        const errorElement = document.getElementById('rating-error-' + ticketId);
-        if (!rating) {
-            if (errorElement) errorElement.style.display = 'block';
-            return false;
-        }
-        if (errorElement) errorElement.style.display = 'none';
-        return true;
-    }
+        <div class="uc-track-list">
+            <article class="uc-track uc-feedback" th:each="ticket : ${resolvedTickets}">
+                <header class="uc-track-head">
+                    <a class="uc-track-title" th:href="@{/tickets/details/{id}(id=${ticket.id})}" th:text="${ticket.title}">Wi-Fi drops in the library</a>
+                    <div class="uc-meta">
+                        <span th:replace="~{fragments/app :: status(${ticket.status})}"></span>
+                        <span th:text="${ticket.category?.label}">IT Services</span>
+                        <span th:if="${ticket.assignedTo != null}" th:text="'Handled by ' + ${ticket.assignedTo.username}">Handled by it.support</span>
+                    </div>
+                </header>
 
-    function validateUpdateForm(form) {
-        const rating = form.querySelector('input[name="rating"]:checked');
-        const feedbackId = form.action.match(/\/update\/(\d+)/)[1];
-        const errorElement = document.getElementById('rating-error-' + feedbackId);
-        if (!rating) {
-            if (errorElement) errorElement.style.display = 'block';
-            return false;
-        }
-        if (errorElement) errorElement.style.display = 'none';
-        return true;
-    }
+                <!-- Not rated yet: the form is open -->
+                <form th:if="${ticket.feedback == null}" class="uc-feedback-form"
+                      th:action="@{/student/feedback/submit/{ticketId}(ticketId=${ticket.id})}" method="post">
+                    <div class="uc-feedback-rate">
+                        <span>How did it go?</span>
+                        <th:block th:replace="~{:: stars('new-' + ${ticket.id}, 0)}"></th:block>
+                    </div>
+                    <textarea name="comment" rows="2" maxlength="1000" aria-label="Comment (optional)"
+                              placeholder="Anything to add? (optional)"></textarea>
+                    <div class="uc-form-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Send feedback</button>
+                    </div>
+                </form>
 
-    function updateStarColors(container, value) {
-        const labels = container.querySelectorAll('label');
-        labels.forEach((label, index) => {
-            label.style.color = (index < value) ? '#ffc107' : '#ddd';
-        });
-    }
+                <!-- Rated: show it, and open a form to change or remove it -->
+                <th:block th:if="${ticket.feedback != null}" th:with="feedback=${ticket.feedback}">
+                    <div class="uc-feedback-given">
+                        <span class="uc-stars-shown" th:attr="aria-label=${feedback.rating} + ' out of 5 stars'">
+                            <svg th:each="i : ${#numbers.sequence(1, 5)}" th:classappend="${i <= feedback.rating} ? 'on'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+                        </span>
+                        <span class="uc-feedback-when" th:text="'Rated ' + ${#temporals.format(feedback.updatedAt != null ? feedback.updatedAt : feedback.createdAt, 'd MMM yyyy')}">Rated 4 Dec 2026</span>
+                    </div>
+                    <p class="uc-feedback-comment" th:if="${feedback.comment != null and !#strings.isEmpty(feedback.comment)}" th:text="${feedback.comment}">Fixed quickly, thanks.</p>
 
-    document.addEventListener('DOMContentLoaded', function() {
-        const starContainers = document.querySelectorAll('.star-rating');
-        starContainers.forEach(container => {
-            const checkedInput = container.querySelector('input[name="rating"]:checked');
-            let currentRating = checkedInput ? parseInt(checkedInput.value) : 0;
-            updateStarColors(container, currentRating);
+                    <details class="uc-booking-edit">
+                        <summary>Change or remove</summary>
+                        <form class="uc-feedback-form" th:action="@{/student/feedback/update/{id}(id=${feedback.id})}" method="post">
+                            <div class="uc-feedback-rate">
+                                <span>Your rating</span>
+                                <th:block th:replace="~{:: stars('edit-' + ${feedback.id}, ${feedback.rating})}"></th:block>
+                            </div>
+                            <textarea name="comment" rows="2" maxlength="1000" aria-label="Comment (optional)"
+                                      th:text="${feedback.comment}" placeholder="Anything to add? (optional)"></textarea>
+                            <div class="uc-form-actions uc-form-actions-split">
+                                <button type="submit" class="btn btn-danger btn-sm" formnovalidate
+                                        th:formaction="@{/student/feedback/delete/{id}(id=${feedback.id})}"
+                                        onclick="return confirm('Remove this feedback?')">Remove feedback</button>
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                            </div>
+                        </form>
+                    </details>
+                </th:block>
+            </article>
+        </div>
+    </section>
+</main>
 
-            // Handle change to update current rating
-            container.addEventListener('change', (e) => {
-                if (e.target.name === 'rating') {
-                    currentRating = parseInt(e.target.value);
-                    updateStarColors(container, currentRating);
-                }
-            });
-
-            // Handle hover
-            const labels = container.querySelectorAll('label');
-            labels.forEach((label, index) => {
-                label.addEventListener('mouseover', () => {
-                    updateStarColors(container, index + 1);
-                });
-                label.addEventListener('mouseout', () => {
-                    updateStarColors(container, currentRating);
-                });
-            });
-        });
-    });
-</script>
+<footer th:replace="~{fragments/app :: footer}"></footer>
 </body>
 </html>
