@@ -90,7 +90,7 @@
 
 <!-- Date with the time underneath -->
 <div th:fragment="when(date)" class="uc-when">
-    <span th:text="${#temporals.format(date, 'yyyy-MM-dd')}">2025-01-31</span>
+    <span th:text="${#temporals.format(date, 'd MMM yyyy')}">31 Jan 2025</span>
     <small th:text="${#temporals.format(date, 'HH:mm')}">09:30</small>
 </div>
 
