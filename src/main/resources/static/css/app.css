@@ -494,6 +494,7 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-drop:has(input:focus-visible) { outline: 2px solid var(--uc-ink); outline-offset: 2px; }
 
 /* Unread replies */
+.uc-count-chip { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--uc-hover); color: var(--uc-heading); font-size: .74rem; font-weight: 600; }
 .uc-unread { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #2563eb; color: #fff; font-size: .74rem; font-weight: 600; }
 .uc-card .uc-unread { margin: 0; background: var(--uc-hover); color: var(--uc-ink); font-weight: 500; }
 

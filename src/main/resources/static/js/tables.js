@@ -222,6 +222,7 @@
                 if (match) shown++;
             });
             note.textContent = shown === 0 ? 'Nothing matches. Try another search or filter.'
+                : rows.length === 1 ? 'Showing 1 ' + label.replace(/s$/, '') + '.'
                 : shown === rows.length ? 'Showing all ' + rows.length + ' ' + label + '.'
                 : 'Showing ' + shown + ' of ' + rows.length + ' ' + label + '.';
             box.hidden = shown === 0;

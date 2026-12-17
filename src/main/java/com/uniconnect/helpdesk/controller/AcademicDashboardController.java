@@ -130,7 +130,9 @@ public class AcademicDashboardController {
 
         model.addAttribute("tickets", tickets);
         model.addAttribute("notesCountMap", notesCountMap);
-        model.addAttribute("unread", replyService.countUnreadByTicket(currentUser));
+        Map<Long, Long> unread = replyService.countUnreadByTicket(currentUser);
+        model.addAttribute("unread", unread);
+        model.addAttribute("unreadTotal", unread.values().stream().mapToLong(Long::longValue).sum());
 
         return "my-assigned-tickets";
     }
