@@ -296,6 +296,8 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-priority-low { color: var(--uc-muted); }
 .uc-app .btn.uc-btn-quiet { background: none; border: 1px solid transparent; color: var(--uc-text) !important; box-shadow: none; }
 .uc-app .btn.uc-btn-quiet:hover { color: #111827 !important; background: var(--uc-hover); }
+.uc-app .btn.uc-btn-quiet.uc-btn-danger-text { color: #b42318 !important; }
+.uc-app .btn.uc-btn-quiet.uc-btn-danger-text:hover { background: #fef3f2; }
 
 /* Detail pages: main panel with a narrower column of facts and links beside it */
 .uc-title-block { flex: 1 1 480px; min-width: 0; max-width: 52em; }
