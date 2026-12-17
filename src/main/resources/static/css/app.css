@@ -131,6 +131,8 @@
 .uc-ticket > :first-child { color: var(--uc-ink); font-weight: 500; }
 .uc-ticket small, .uc-when small { color: var(--uc-muted); }
 .uc-when small { display: block; }
+.uc-app .uc-when small.uc-soon { color: #b45309; font-weight: 500; }
+.uc-app td.uc-muted { color: #9ca3af; }
 
 /* Filter card and sortable headings (tables.js) */
 .uc-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }

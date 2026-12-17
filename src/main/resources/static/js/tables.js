@@ -5,6 +5,7 @@
 //   <table data-table="toolbar" data-search="Search by title or ticket ID" data-count-label="tickets">
 //                                tabs, search and dropdowns in one row above the table (no card),
 //                                and a "Showing 8 of 12 tickets" line under it
+//   <table data-table="toolbar" data-remember>   keeps the chosen tab, search and dropdowns for the session
 //   <th data-tabs="All">             (toolbar) tabs with a count for each value of that column
 //   <th data-tabs="All" data-tab-values="Open,In progress,Resolved">   tabs always shown, even with no rows
 //   <th data-filter="All statuses">  adds a dropdown for that column
@@ -225,8 +226,35 @@
                 : 'Showing ' + shown + ' of ' + rows.length + ' ' + label + '.';
             box.hidden = shown === 0;
         }
-        fields.addEventListener('input', apply);
+        // data-remember: keep the tab, search and dropdowns for this page until the browser tab closes,
+        // so they survive actions that reload the page (such as claiming a ticket)
+        var memoryKey = table.hasAttribute('data-remember') ? 'uc-toolbar:' + location.pathname : null;
+        function save() {
+            if (!memoryKey) return;
+            sessionStorage.setItem(memoryKey, JSON.stringify({
+                tab: tabValue, search: search.value,
+                selects: selects.map(function (f) { return f.select.value; })
+            }));
+        }
+        function restore() {
+            var saved = memoryKey && JSON.parse(sessionStorage.getItem(memoryKey) || 'null');
+            if (!saved) return;
+            search.value = saved.search || '';
+            selects.forEach(function (f, i) {
+                var value = (saved.selects || [])[i] || '';
+                if (Array.from(f.select.options).some(function (o) { return o.value === value; })) f.select.value = value;
+            });
+            if (tabCol >= 0 && values.indexOf(saved.tab) >= 0) {
+                tabValue = saved.tab;
+                bar.querySelectorAll('.uc-tabs button').forEach(function (b, i) {
+                    b.setAttribute('aria-pressed', values[i] === tabValue);
+                });
+            }
+        }
+        fields.addEventListener('input', function () { apply(); save(); });
+        bar.addEventListener('click', function (e) { if (e.target.closest('.uc-tabs button')) save(); });
         box.before(bar);
+        restore();
         apply();
     }
 

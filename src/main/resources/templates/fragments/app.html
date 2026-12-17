@@ -75,7 +75,9 @@
 <footer th:fragment="footer" class="uc-app-footer">
     <div class="uc-wrap-app">
         <span>UniConnect Help Desk</span>
-        <span>Need urgent help? Visit the student service desk on campus.</span>
+        <span sec:authorize="!hasAnyRole('ACADEMIC', 'SUPPORT', 'ADMIN')">Need urgent help? Visit the student service desk on campus.</span>
+        <span sec:authorize="hasAnyRole('ACADEMIC', 'SUPPORT')">Staff view</span>
+        <span sec:authorize="hasRole('ADMIN')">Admin view</span>
     </div>
 </footer>
 
