@@ -115,7 +115,7 @@
 .uc-app .table { --bs-table-striped-bg: var(--uc-field); --bs-table-hover-bg: #fafafa; }
 .uc-app .text-truncate { max-width: 170px; }
 .uc-app .truncate-id { max-width: 120px; }
-.uc-actions { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.uc-actions { display: flex; justify-content: flex-end; gap: 8px; align-items: center; white-space: nowrap; }
 .uc-actions form { margin: 0; }
 .uc-app .table .uc-actions .btn { padding: 5px 11px; }
 .uc-app .table .uc-actions .btn i { display: none; }
