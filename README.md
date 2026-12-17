@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://terana-palihawadana.github.io/uniconnect-helpdesk/"><strong>Open the live app</strong></a>
+</p>
+
+<p align="center">
   <a href="#features">Features</a> ·
   <a href="#stack">Stack</a> ·
   <a href="#quick-start">Quick start</a> ·
