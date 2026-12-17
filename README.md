@@ -190,6 +190,7 @@ Set `SPRING_PROFILES_ACTIVE=prod` to use `application-prod.properties`. It turns
 | `STORAGE_REGION` | Depends on the provider | Bucket region, e.g. `eu-west-1` on AWS (default `auto`, which suits Cloudflare R2) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` | First start | First admin account |
 | `PORT` | No | Server port (default `8080`) |
+| `DDL_AUTO` | First deploy, and deploys that change tables | Set to `update` so Hibernate creates or changes the tables, then remove it. The default `none` skips the table check for a faster start |
 
 Build and run the packaged application:
 
