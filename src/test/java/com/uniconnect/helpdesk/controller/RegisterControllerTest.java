@@ -50,7 +50,7 @@ class RegisterControllerTest {
 
         String view = controller.register("alice", "secret123", "STUDENT", "alice@example.com", new ExtendedModelMap());
 
-        assertEquals("redirect:/student/login?registered", view);
+        assertEquals("redirect:/login?registered", view);
         verify(userRepository).save(argThat(user -> "STUDENT".equals(user.getRole())));
     }
 }

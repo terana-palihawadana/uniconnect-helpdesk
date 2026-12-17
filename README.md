@@ -36,8 +36,8 @@ UniConnect Helpdesk is a web application for handling student support requests a
 
 ## Features
 
-- Public landing page that explains the service and links to each portal
-- Separate portals for students, staff, and admins; each sign-in page only accepts its own accounts
+- Public landing page that explains the service
+- One sign-in page for students, staff and admins; each role lands on its own dashboard
 - Tickets go to the right team by category: support staff or academic staff
 - Ticket submission with categories, priorities, and file attachments (images, PDF, and Word documents up to 5MB)
 - Ticket tracking with status filters and personal notes for students
@@ -121,14 +121,12 @@ mvnw.cmd spring-boot:run
 | Local page | URL |
 |------------|-----|
 | Home | http://localhost:8080 |
-| Student login | http://localhost:8080/student/login |
-| Staff login (support and academic) | http://localhost:8080/academic/login |
-| Admin login | http://localhost:8080/admin/login |
+| Sign in (every role) | http://localhost:8080/login |
 | Register | http://localhost:8080/register |
 
 ### 5. Create accounts
 
-On first start with an empty database, the app creates an admin account from the `app.admin.*` values in your local config file. Sign in with it at the admin login page.
+On first start with an empty database, the app creates an admin account from the `app.admin.*` values in your local config file. Sign in with it at the sign-in page; each role lands on its own dashboard.
 
 Students register themselves. Staff accounts are created by an admin. Create at least one support staff and one academic staff account, so every type of ticket has someone to answer it:
 
@@ -254,7 +252,7 @@ mvnw.cmd test
 |------------|--------|
 | `AssignmentStrategyTest` | Strategy Pattern context, round-robin rotation, manual assignment |
 | `AssignmentServiceTest` | Tickets only go to the right team, and return to the queue when someone leaves |
-| `PortalLoginTest` | Each sign-in page only accepts accounts with the matching role |
+| `SignInTest` | Every role signs in on the same page and lands on its own dashboard; a wrong password shows one general message |
 | `ReplyPermissionTest` | Reply edit (15 minutes) and delete (1 hour) rules, and locking once read |
 | `ReplyServiceTest` | A student reply reopens a resolved ticket, and blank or too long replies are rejected |
 | `RegisterControllerTest` | Public registration, including blocking staff and admin sign-up |

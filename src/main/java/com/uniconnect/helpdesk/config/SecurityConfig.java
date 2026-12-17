@@ -6,7 +6,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 
 @Configuration
 public class SecurityConfig {
@@ -40,24 +43,19 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .failureHandler((request, response, exception) -> {
-                            Portal portal = Portal.of(request);
-                            response.sendRedirect(portal == null ? "/login" : portal.loginPage + "?error");
-                        })
-                        .successHandler((request, response, authentication) -> {
-                            Portal portal = Portal.of(request);
-                            if (portal != null && portal.accepts(authentication)) {
-                                response.sendRedirect(portal.dashboard);
-                                return;
+                        .failureUrl("/login?error")
+                        // Back to the page they tried to open, otherwise to their role's start page
+                        .successHandler(new SavedRequestAwareAuthenticationSuccessHandler() {
+                            @Override
+                            protected String determineTargetUrl(HttpServletRequest request, HttpServletResponse response,
+                                                                Authentication authentication) {
+                                return Dashboards.of(authentication);
                             }
-                            // Correct password, but the wrong sign-in page: end the session again
-                            new SecurityContextLogoutHandler().logout(request, response, authentication);
-                            response.sendRedirect(portal == null ? "/login" : portal.loginPage + "?wrongPortal");
                         })
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login")
+                        .logoutSuccessUrl("/login?logout")
                         .permitAll()
                 );
 

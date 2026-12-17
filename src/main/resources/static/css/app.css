@@ -620,3 +620,30 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
     .uc-card { transition: none; }
 }
+
+/* Sign-in and register: one card in the middle of the grid */
+.uc-auth-page { min-height: 100vh; display: flex; flex-direction: column; }
+.uc-auth-link { margin: 0 0 0 auto; font-size: .9rem; color: var(--uc-text); }
+.uc-auth-link a { font-weight: 500; }
+.uc-auth-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 20px; background-color: #fff; background-image: linear-gradient(#f3f4f6 1px, transparent 1px), linear-gradient(90deg, #f3f4f6 1px, transparent 1px); background-size: 48px 48px; }
+.uc-auth-card { width: min(400px, 100%); background: #fff; border: 1px solid var(--uc-line); border-radius: 10px; box-shadow: 0 1px 3px rgba(17, 24, 39, .06); padding: 36px 36px 32px; display: flex; flex-direction: column; gap: 18px; }
+.uc-auth-card.uc-auth-card-wide { width: min(440px, 100%); }
+.uc-app .uc-auth-card h1 { margin: 0; font-size: 1.65rem; color: var(--uc-ink); }
+.uc-auth-card h1 + p { margin: -8px 0 4px; line-height: 1.55; }
+.uc-auth-card .alert { margin: 0; display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; font-size: .9rem; line-height: 1.5; }
+.uc-auth-card .alert svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.uc-auth-card .btn { width: 100%; margin-top: 6px; padding: 11px; font-size: .97rem; }
+.uc-auth-after { margin: 22px 0 0; font-size: .9rem; text-align: center; }
+.uc-auth-after a { font-weight: 500; }
+.uc-auth-note { margin: 6px 0 0; font-size: .84rem; color: var(--uc-muted); text-align: center; }
+.uc-footer-link { color: var(--uc-muted) !important; text-decoration: none; }
+.uc-footer-link:hover { color: var(--uc-ink) !important; }
+.uc-password { position: relative; }
+.uc-field .uc-password input { padding-right: 76px; }
+.uc-password button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 5px; border: 0; border-radius: 4px; background: none; padding: 6px 8px; font: inherit; font-size: .82rem; font-weight: 500; color: var(--uc-text); cursor: pointer; }
+.uc-password button:hover { background: var(--uc-hover); color: var(--uc-ink); }
+.uc-password svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+@media (max-width: 600px) {
+    .uc-auth-card { padding: 28px 22px 24px; }
+    .uc-auth-link > span { display: none; }
+}

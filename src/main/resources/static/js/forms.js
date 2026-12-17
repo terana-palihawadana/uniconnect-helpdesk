@@ -3,6 +3,7 @@
 //   <label class="uc-drop"><input type="file">...<span class="uc-drop-name">   shows the chosen file's name
 //   <input type="datetime-local" data-min-now>   cannot pick a time in the past
 //   <label class="uc-attach"><input type="file"><span>   shows the chosen file names in the span
+//   <div class="uc-password"><input type="password"><button data-reveal>   shows or hides the password
 (function () {
     document.querySelectorAll('textarea[data-count][maxlength]').forEach(function (field) {
         var counter = document.createElement('span');
@@ -55,6 +56,18 @@
             label.textContent = !files.length ? empty
                 : files.length === 1 ? files[0].name
                 : files.length + ' files';
+        });
+    });
+
+    document.querySelectorAll('.uc-password').forEach(function (box) {
+        var input = box.querySelector('input');
+        var button = box.querySelector('[data-reveal]');
+        if (!input || !button) return;
+        button.addEventListener('click', function () {
+            var hidden = input.type === 'password';
+            input.type = hidden ? 'text' : 'password';
+            button.querySelector('span').textContent = hidden ? 'Hide' : 'Show';
+            button.setAttribute('aria-pressed', hidden ? 'true' : 'false');
         });
     });
 })();

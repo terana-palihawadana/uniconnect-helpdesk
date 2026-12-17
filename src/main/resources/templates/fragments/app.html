@@ -81,6 +81,35 @@
     </div>
 </footer>
 
+<!-- Header for the sign-in and register pages: the logo and one link on the right -->
+<header th:fragment="authHeader(prompt, label, url)" class="uc-header">
+    <div class="uc-header-row">
+        <a class="uc-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="" width="30" height="30">
+            <span>UniConnect <b>Help Desk</b></span>
+        </a>
+        <p class="uc-auth-link"><span th:text="${prompt}">New student?</span> <a th:href="@{${url}}" th:text="${label}">Create an account</a></p>
+    </div>
+    <script th:src="@{/js/forms.js}" defer></script>
+</header>
+
+<!-- Footer for the sign-in and register pages -->
+<footer th:fragment="authFooter" class="uc-app-footer">
+    <div class="uc-wrap-app">
+        <span>UniConnect Help Desk</span>
+        <a class="uc-footer-link" th:href="@{/}">&larr; Back to the home page</a>
+    </div>
+</footer>
+
+<!-- Password field with a Show button -->
+<div th:fragment="password(id, autocomplete)" class="uc-password">
+    <input type="password" th:id="${id}" name="password" th:attr="autocomplete=${autocomplete}" required>
+    <button type="button" data-reveal aria-pressed="false" th:attr="aria-controls=${id}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Show</span>
+    </button>
+</div>
+
 <!-- Number of replies the signed-in person has not opened yet -->
 <span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread" th:text="${count} + ' new'">1 new</span>
 
