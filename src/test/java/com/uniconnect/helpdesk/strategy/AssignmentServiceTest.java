@@ -89,6 +89,34 @@ class AssignmentServiceTest {
     }
 
     @Test
+    void resolvingRecordsWhenAndCannotBeDoneTwice() {
+        User support = staff(7, "SUPPORT");
+        Ticket ticket = ticket(Ticket.TicketCategory.IT_SERVICES);
+        ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
+
+        assignmentService.resolveTicket(ticket, support);
+
+        assertEquals(Ticket.TicketStatus.RESOLVED, ticket.getStatus());
+        assertNotNull(ticket.getResolvedAt());
+        verify(ticketHistoryService).logHistory(ticket, "Ticket Resolved", support, "Marked as resolved by support7");
+        assertThrows(IllegalStateException.class, () -> assignmentService.resolveTicket(ticket, support));
+    }
+
+    @Test
+    void resolvedTicketsCloseAfterAWeek() {
+        Ticket old = ticket(Ticket.TicketCategory.IT_SERVICES);
+        old.setStatus(Ticket.TicketStatus.RESOLVED);
+        when(ticketRepository.findByStatusAndResolvedAtBefore(eq(Ticket.TicketStatus.RESOLVED), any()))
+                .thenReturn(List.of(old));
+
+        assignmentService.closeResolvedTickets();
+
+        assertEquals(Ticket.TicketStatus.CLOSED, old.getStatus());
+        verify(ticketRepository).save(old);
+        verify(ticketHistoryService).logHistory(eq(old), eq("Ticket Closed"), isNull(), anyString());
+    }
+
+    @Test
     void unfinishedTicketsGoBackToTheQueueWhenSomeoneLeaves() {
         User support = staff(7, "SUPPORT");
         Ticket active = ticket(Ticket.TicketCategory.IT_SERVICES);

@@ -43,6 +43,10 @@ public class ReplyService {
                              User user,
                              MultipartFile[] files) {
 
+        if (ticket.isClosed()) {
+            throw new IllegalStateException("This ticket is closed. Submit a new ticket if you still need help.");
+        }
+
         // Check the text and every file before anything is saved
         String text = FormText.required("Reply", content, 2000);
         if (files != null) {
@@ -83,6 +87,7 @@ public class ReplyService {
         ticket.setStatus(ticket.getAssignedTo() != null
                 ? Ticket.TicketStatus.IN_PROGRESS
                 : Ticket.TicketStatus.OPEN);
+        ticket.setResolvedAt(null);
         ticketRepository.save(ticket);
         systemNoteService.createSystemNote(ticket, null, "Ticket reopened by " + student.getUsername(),
                 student, SystemNote.NoteType.TICKET_STATUS);

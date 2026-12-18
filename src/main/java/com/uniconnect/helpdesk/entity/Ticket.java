@@ -51,6 +51,11 @@ public class Ticket {
 
     private String attachmentPath;
 
+    // When it was last marked as resolved; it closes CLOSE_AFTER_DAYS later unless the student replies
+    private LocalDateTime resolvedAt;
+
+    public static final int CLOSE_AFTER_DAYS = 7;
+
     // -----------------------------
     // Relationships
     // -----------------------------
@@ -95,6 +100,15 @@ public class Ticket {
     @PreUpdate
     public void onUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+
+    // Resolved or closed: the work on it is done
+    public boolean isFinished() {
+        return status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED;
+    }
+
+    public boolean isClosed() {
+        return status == TicketStatus.CLOSED;
     }
 
     // Permission Helpers

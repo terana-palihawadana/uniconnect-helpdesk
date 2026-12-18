@@ -12,6 +12,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,6 +39,7 @@ public class DataUpgrade implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         renumberTickets();
+        startClosingCountdown();
         linkHistoryToAccounts();
     }
 
@@ -51,6 +53,14 @@ public class DataUpgrade implements ApplicationRunner {
             ticketRepository.saveAll(oldTickets);
             logger.info("Gave {} older tickets a readable number.", oldTickets.size());
         }
+    }
+
+    // Tickets resolved before resolvedAt existed get the full week from now
+    void startClosingCountdown() {
+        List<Ticket> resolved = ticketRepository.findByStatusAndResolvedAtIsNull(Ticket.TicketStatus.RESOLVED);
+        LocalDateTime now = LocalDateTime.now();
+        resolved.forEach(ticket -> ticket.setResolvedAt(now));
+        ticketRepository.saveAll(resolved);
     }
 
     // History used to keep only the username as text; link it to the account that still has that name

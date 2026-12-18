@@ -58,6 +58,23 @@ class ReplyServiceTest {
     }
 
     @Test
+    void nobodyCanReplyToAClosedTicket() {
+        ticket.setStatus(Ticket.TicketStatus.CLOSED);
+        for (User author : new User[]{student, staff}) {
+            assertThrows(IllegalStateException.class,
+                    () -> replyService.createReply("Still broken", null, ticket, author, null));
+        }
+        verifyNoInteractions(replyRepository, ticketRepository);
+    }
+
+    @Test
+    void reopeningClearsTheResolvedTime() {
+        ticket.setResolvedAt(java.time.LocalDateTime.now());
+        replyService.createReply("It stopped again", null, ticket, student, null);
+        assertEquals(null, ticket.getResolvedAt());
+    }
+
+    @Test
     void blankOrTooLongRepliesAreNotSaved() {
         for (String content : new String[]{"  \r\n", "x".repeat(2001)}) {
             assertThrows(IllegalArgumentException.class,

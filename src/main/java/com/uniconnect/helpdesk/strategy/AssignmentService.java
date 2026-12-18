@@ -94,7 +94,11 @@ public class AssignmentService {
 
     // Resolve
     public void resolveTicket(Ticket ticket, User staff) {
+        if (ticket.isFinished()) {
+            throw new IllegalStateException("This ticket is already " + ticket.getStatus().getLabel().toLowerCase() + ".");
+        }
         ticket.setStatus(Ticket.TicketStatus.RESOLVED);
+        ticket.setResolvedAt(LocalDateTime.now());
         ticketRepository.save(ticket);
         record(ticket, "Ticket Resolved", "Marked as resolved by " + staff.getUsername(), staff);
     }
@@ -114,6 +118,18 @@ public class AssignmentService {
     private void record(Ticket ticket, String action, String message, User actor) {
         systemNoteService.createSystemNote(ticket, null, message, actor, SystemNote.NoteType.TICKET_STATUS);
         ticketHistoryService.logHistory(ticket, action, actor, message);
+    }
+
+    // Resolved tickets close once the student has had a week to reply
+    @Scheduled(fixedRate = 3600000) // every hour
+    public void closeResolvedTickets() {
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(Ticket.CLOSE_AFTER_DAYS);
+        for (Ticket ticket : ticketRepository.findByStatusAndResolvedAtBefore(Ticket.TicketStatus.RESOLVED, cutoff)) {
+            ticket.setStatus(Ticket.TicketStatus.CLOSED);
+            ticketRepository.save(ticket);
+            record(ticket, "Ticket Closed",
+                    "Closed automatically " + Ticket.CLOSE_AFTER_DAYS + " days after it was resolved", null);
+        }
     }
 
     // Background Auto Assignment Job

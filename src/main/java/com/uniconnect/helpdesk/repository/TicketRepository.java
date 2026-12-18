@@ -13,6 +13,15 @@ import java.util.List;
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Ticket findByTicketId(String ticketId);
 
+    // Resolved tickets waiting to be closed
+    List<Ticket> findByStatusAndResolvedAtBefore(Ticket.TicketStatus status, java.time.LocalDateTime time);
+
+    // Resolved tickets saved before resolvedAt existed
+    List<Ticket> findByStatusAndResolvedAtIsNull(Ticket.TicketStatus status);
+
+    // Finished tickets of one student, for feedback
+    List<Ticket> findBySubmittedByAndStatusIn(User submittedBy, List<Ticket.TicketStatus> statuses);
+
     // Tickets still using an older number format
     List<Ticket> findByTicketIdStartingWith(String prefix);
 
@@ -39,8 +48,5 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     // Count tickets for a user with a specific status
     @Query("SELECT COUNT(t) FROM Ticket t WHERE t.submittedBy = :user AND t.status = :status")
     long countBySubmittedByAndStatus(@Param("user") User user, @Param("status") Ticket.TicketStatus status);
-
-    // Find tickets by user and status
-    List<Ticket> findBySubmittedByAndStatus(User submittedBy, Ticket.TicketStatus status);
 
 }

@@ -71,14 +71,14 @@ public class AcademicDashboardController {
         model.addAttribute("totalTickets", queue.size());
         model.addAttribute("openTickets", countStatus(queue, Ticket.TicketStatus.OPEN));
         model.addAttribute("inProgressTickets", countStatus(queue, Ticket.TicketStatus.IN_PROGRESS));
-        model.addAttribute("resolvedTickets", countStatus(queue, Ticket.TicketStatus.RESOLVED));
+        model.addAttribute("resolvedTickets", queue.stream().filter(Ticket::isFinished).count());
 
         // Unclaimed tickets: how long they have waited, and the hours left before automatic assignment
         LocalDateTime now = LocalDateTime.now();
         Map<Long, String> waited = new HashMap<>();
         Map<Long, Long> hoursToAuto = new HashMap<>();
         for (Ticket t : queue) {
-            if (t.getStatus() == Ticket.TicketStatus.RESOLVED) continue;
+            if (t.isFinished()) continue;
             Duration age = Duration.between(t.getCreatedAt(), now);
             waited.put(t.getId(), describe(age));
             if (t.getAssignedTo() == null) {
