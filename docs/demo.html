@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo - UniConnect Help Desk</title>
+    <meta name="description" content="A one-minute demo of UniConnect Help Desk: a student asks, the right team answers, and the ticket is closed with a rating.">
+    <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1f2937;
+            --heading: #374151;
+            --text: #4b5563;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --line-soft: #f0f1f3;
+            --green: #16a34a;
+            --ease: cubic-bezier(.22, 1, .36, 1);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; font-size: 15px; color: var(--text); background: #fff;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+        a:focus-visible, button:focus-visible { outline: 2px solid #1a66e0; outline-offset: 3px; border-radius: 6px; }
+
+        header { border-bottom: 1px solid var(--line-soft); background: #fff; }
+        .row { width: calc(100% - 2 * clamp(20px, 3vw, 48px)); margin: 0 auto; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .brand { display: inline-flex; align-items: center; gap: 9px; color: #111827; text-decoration: none; font-size: 1rem; }
+        .brand img { width: 30px; height: 30px; }
+        .brand b { font-weight: 600; }
+        nav { display: flex; align-items: center; gap: 28px; font-size: .9rem; }
+        nav a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        nav a:hover, nav a[aria-current] { color: var(--ink); }
+        nav a[aria-current] { font-weight: 500; }
+        nav svg { width: 18px; height: 18px; }
+
+        main {
+            flex: 1; padding: 56px 0 80px;
+            background-image: linear-gradient(#f3f4f6 1px, transparent 1px), linear-gradient(90deg, #f3f4f6 1px, transparent 1px);
+            background-size: 48px 48px; background-position: center top;
+        }
+        .wrap { width: min(1080px, 100% - 2 * clamp(20px, 5vw, 64px)); margin: 0 auto; }
+        .intro { text-align: center; max-width: 760px; margin: 0 auto; }
+        h1 { margin: 0; font-size: clamp(2rem, 4.2vw, 2.9rem); font-weight: 600; line-height: 1.1; letter-spacing: -.025em; color: var(--heading); }
+        .lead { margin: 16px auto 0; max-width: 36em; font-size: 1.05rem; line-height: 1.6; text-wrap: balance; }
+
+        .frame { margin: 44px 0 0; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 16px;
+                 box-shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 16px 40px rgba(17, 24, 39, .10); }
+        .frame video { cursor: pointer; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 9px; background: #fff; }
+
+        /* Under the video: is the app awake yet, and the way in */
+        .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 28px; }
+        .state { display: inline-flex; align-items: center; gap: 10px; font-size: .92rem; color: var(--muted); }
+        .state b { font-weight: 500; color: var(--ink); }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; box-shadow: 0 0 0 0 rgba(31, 41, 55, .25); animation: pulse 1.6s ease-out infinite; }
+        .awake .dot { background: var(--green); animation: none; }
+        .time { font-variant-numeric: tabular-nums; }
+        .awake .time { display: none; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(107, 114, 128, .35); } 100% { box-shadow: 0 0 0 7px rgba(107, 114, 128, 0); } }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 6px; background: var(--ink); color: #fff;
+               font-weight: 500; text-decoration: none; transition: background-color .2s; }
+        .btn:hover { background: #111827; }
+        .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+        @media (max-width: 600px) {
+            nav .label { display: none; }
+            .bar { justify-content: center; text-align: center; }
+        }
+        @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+    </style>
+</head>
+<body>
+<header>
+    <div class="row">
+        <a class="brand" id="home" href="https://uniconnect-helpdesk.onrender.com/"><img src="images/logo.svg" alt=""><span><b>UniConnect</b> Help Desk</span></a>
+        <nav>
+            <a href="demo.html" aria-current="page">Demo</a>
+            <a href="https://github.com/terana-palihawadana/uniconnect-helpdesk">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                <span class="label">Source code</span>
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="wrap">
+        <div class="intro">
+            <h1>See a request from start to finish</h1>
+            <p class="lead">A student asks, the right team answers, and the ticket is closed with a rating. One minute, no sound.</p>
+
+            <div class="bar">
+                <div class="state" id="state" aria-live="polite"><span class="dot"></span><b id="status">Starting the help desk</b><span class="time" id="time"></span></div>
+                <a class="btn" id="open" href="https://uniconnect-helpdesk.onrender.com/">Open the help desk
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+        </div>
+
+        <figure class="frame">
+            <video id="video" autoplay muted loop playsinline preload="auto" tabindex="0" title="Click to pause" poster="videos/uniconnect-demo-poster.jpg"
+                   aria-label="Demo of UniConnect Help Desk">
+                <source src="videos/uniconnect-demo.mp4" type="video/mp4">
+                <source src="videos/uniconnect-demo.webm" type="video/webm">
+            </video>
+        </figure>
+
+    </div>
+</main>
+
+<script>
+    // Wakes the app in the background while the demo plays, and says when it is ready.
+    // Add ?preview to the address to pretend the app takes 10 seconds to start (no request is sent).
+    (function () {
+        var APP = 'https://uniconnect-helpdesk.onrender.com/';
+        var preview = location.search.indexOf('preview') !== -1;
+        var state = document.getElementById('state');
+        var status = document.getElementById('status');
+        var time = document.getElementById('time');
+        var started = Date.now();
+        var done = false;
+
+        // Visitors who prefer less motion get the still image and the play button
+        var video = document.getElementById('video');
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.removeAttribute('autoplay'); video.pause(); video.title = 'Click to play'; }
+        // A click, Enter or Space pauses and plays it
+        function toggle() {
+            if (video.paused) { video.play(); video.title = 'Click to pause'; } else { video.pause(); video.title = 'Click to play'; }
+        }
+        video.addEventListener('click', toggle);
+        video.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+
+        var clock = setInterval(function () {
+            var s = Math.floor((Date.now() - started) / 1000);
+            if (s >= 1) time.textContent = s + 's';
+        }, 1000);
+
+        function ready() {
+            if (done) return;
+            done = true;
+            clearInterval(clock);
+            state.classList.add('awake');
+            status.textContent = 'The help desk is ready';
+        }
+
+        function check() {
+            if (done) return;
+            var img = new Image();
+            var timer = setTimeout(retry, 8000);
+            img.onload = function () { clearTimeout(timer); ready(); };
+            img.onerror = function () { clearTimeout(timer); setTimeout(retry, 3000); };
+            img.src = APP + 'images/logo.svg?t=' + Date.now();
+            function retry() { img.onload = img.onerror = null; check(); }
+        }
+
+        if (preview) {
+            document.getElementById('open').href = '#';
+            document.getElementById('home').href = '#';
+            setTimeout(ready, 10000);
+        } else check();
+    })();
+</script>
+</body>
+</html>

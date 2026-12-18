@@ -3,102 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UniConnect Helpdesk</title>
-    <meta name="description" content="A university helpdesk for student support tickets, staff conversations, consultation sessions and feedback.">
+    <title>UniConnect Help Desk</title>
+    <meta name="description" content="A university help desk for student requests, staff conversations, consultations and feedback.">
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --navy: #001f5c;
-            --blue: #1a66e0;
-            --amber: #ffc107;
-            --ink: #14213d;
-            --muted: #51607d;
-            --line: #e2e6ec;
-            --page: #f5f6f8;
-            --green: #1b7a46;
-            --ease: cubic-bezier(.645, .045, .355, 1);
-            --draw: cubic-bezier(.65, 0, .35, 1);
+            --ink: #1f2937;
+            --heading: #374151;
+            --text: #4b5563;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --line-soft: #f0f1f3;
+            --green: #16a34a;
+            --ease: cubic-bezier(.22, 1, .36, 1);
         }
         * { box-sizing: border-box; }
         html, body { height: 100%; }
-        body { margin: 0; font-family: 'Public Sans', 'Segoe UI', Tahoma, sans-serif; color: var(--ink); background: var(--page); display: grid; grid-template-rows: 1fr auto; transition: opacity .7s cubic-bezier(.22, 1, .36, 1); }
+        body {
+            margin: 0; display: flex; flex-direction: column;
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; font-size: 15px; color: var(--text); background: #fff;
+            -webkit-font-smoothing: antialiased; transition: opacity .6s var(--ease);
+        }
         body.leaving { opacity: 0; }
-        a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+        a { color: inherit; }
+        a:focus-visible { outline: 2px solid #1a66e0; outline-offset: 3px; border-radius: 6px; }
 
-        main { display: grid; place-items: center; padding: 40px 20px; }
-        .welcome { text-align: center; max-width: 460px; }
+        /* Header, as in the app */
+        header { border-bottom: 1px solid var(--line-soft); }
+        .row { width: calc(100% - 2 * clamp(20px, 3vw, 48px)); margin: 0 auto; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .brand { display: inline-flex; align-items: center; gap: 9px; color: #111827; text-decoration: none; font-size: 1rem; }
+        .brand img { width: 30px; height: 30px; }
+        .brand b { font-weight: 600; }
+        nav { display: flex; align-items: center; gap: 28px; }
+        nav a { color: var(--muted); text-decoration: none; font-size: .9rem; display: inline-flex; align-items: center; gap: 8px; }
+        nav a:hover { color: var(--ink); }
+        nav svg { width: 18px; height: 18px; }
+        .aside { margin: 26px 0 0; font-size: .92rem; color: var(--muted); }
+        .aside a { color: var(--ink); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+        .aside a:hover { border-color: var(--ink); }
+        .ready .aside { visibility: hidden; }
 
-        /* Logo inside a ring: the ring draws itself, then shows progress */
-        .mark { position: relative; width: 176px; height: 176px; margin: 0 auto 30px; }
-        .glow { position: absolute; inset: 34px; border-radius: 50%; background: var(--blue); filter: blur(28px); opacity: 0; }
-        .waiting .glow { animation: breathe 2.8s ease-in-out infinite; }
-        .ready .glow { animation: burst .9s ease-out forwards; background: var(--green); }
-        @keyframes breathe { 0%, 100% { opacity: .06; transform: scale(.9); } 50% { opacity: .2; transform: scale(1.08); } }
-        @keyframes burst { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: .45; transform: scale(1.4); } 100% { opacity: 0; transform: scale(1.8); } }
+        /* Faint grid behind the content, as on the app's page headings */
+        main {
+            flex: 1; display: grid; place-items: center; padding: 48px 20px 116px; /* bottom = top + header height, so it sits in the middle of the window */
+            background-image: linear-gradient(#f3f4f6 1px, transparent 1px), linear-gradient(90deg, #f3f4f6 1px, transparent 1px);
+            background-size: 48px 48px; background-position: center top;
+        }
+        .wake { width: min(460px, 100%); text-align: center; }
+        h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.4rem); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; color: var(--heading); }
+        .lead { margin: 14px 0 0; font-size: 1.02rem; line-height: 1.6; }
 
-        .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-        .ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
-        .track { stroke: #dde3ec; stroke-dasharray: 534; stroke-dashoffset: 534; animation: draw .9s var(--draw) forwards; }
-        .arc { stroke: var(--blue); stroke-dasharray: 534; stroke-dashoffset: 534; transition: stroke-dashoffset 1s linear, stroke .3s; }
-        .ready .arc { stroke: var(--green); transition: stroke-dashoffset .5s var(--ease), stroke .3s; }
-        @keyframes draw { to { stroke-dashoffset: 0; } }
+        .progress { margin-top: 34px; }
+        .bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+        .fill { height: 100%; width: 0; border-radius: inherit; background: var(--ink); transition: width 1s linear, background-color .3s; }
+        .ready .fill { background: var(--green); transition: width .45s var(--ease), background-color .3s; }
+        .meta { display: flex; justify-content: center; gap: 8px; margin-top: 12px; font-size: .88rem; color: var(--muted); }
+        .meta b { font-weight: 500; color: var(--ink); }
+        .ready .meta b { color: var(--green); }
+        .time { font-variant-numeric: tabular-nums; }
+        .time::before { content: '\00b7'; margin-right: 8px; }
+        .time:empty, .ready .time { display: none; }
+        .late { margin: 18px 0 0; font-size: .9rem; color: var(--muted); }
+        .late a { color: var(--ink); font-weight: 500; }
 
-        .mark img { position: absolute; inset: 34px; width: 108px; height: 108px; opacity: 0; transform: scale(.92); animation: logo .6s var(--ease) .45s forwards; }
-        @keyframes logo { to { opacity: 1; transform: none; } }
+        /* Content rises in once */
+        .in { opacity: 0; transform: translateY(10px); animation: in .5s var(--ease) forwards; }
+        .in-2 { animation-delay: .08s; }
+        .in-3 { animation-delay: .16s; }
+        @keyframes in { to { opacity: 1; transform: none; } }
 
-        /* Text: fade and rise, one after another */
-        .rise { opacity: 0; transform: translateY(20px); animation: rise .5s var(--ease) forwards; }
-        .rise-1 { animation-delay: .7s; }
-        .rise-2 { animation-delay: .82s; }
-        @keyframes rise { to { opacity: 1; transform: none; } }
 
-        h1 { margin: 0 0 22px; font-size: 1.95rem; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
-        .status { display: inline-flex; align-items: baseline; gap: 10px; font-weight: 600; font-size: 1.06rem; color: var(--ink); }
-        .time { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: left; }
-        .ready .time { display: none; }
-        .hint { margin: 8px auto 0; max-width: 340px; color: var(--muted); font-size: .95rem; line-height: 1.5; min-height: 3em; transition: opacity .25s; }
+        /* The logo character dozes while the server wakes up, then wakes with it */
+        .mascot { position: relative; width: 96px; height: 96px; margin: 0 auto 26px; }
+        .m-body { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 90%; animation: breathe 3.2s ease-in-out infinite; }
+        .m-head { transform-box: view-box; transform-origin: 256px 250px; transform: rotate(-9deg) translateY(6px); transition: transform .5s var(--ease); }
+        .m-tassel { transform-box: view-box; transform-origin: 392px 80px; animation: sway 3.2s ease-in-out infinite; }
+        .m-stars path { opacity: .35; transform-box: fill-box; transform-origin: center; transition: opacity .3s; }
+        .z { position: absolute; left: 70%; top: 6%; font-weight: 600; color: #9ca3af; opacity: 0; animation: snore 3.6s ease-in infinite; }
+        .z1 { font-size: 13px; }
+        .z2 { font-size: 16px; animation-delay: 1.2s; }
+        .z3 { font-size: 19px; animation-delay: 2.4s; }
+        @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .975); } }
+        @keyframes sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+        @keyframes snore {
+            0% { opacity: 0; transform: translate(0, 6px) rotate(-8deg); }
+            20% { opacity: 1; }
+            100% { opacity: 0; transform: translate(26px, -34px) rotate(12deg); }
+        }
+        .ready .m-body { animation: hop .55s var(--ease); }
+        .ready .m-head { transform: none; }
+        .ready .m-tassel { animation: none; }
+        .ready .z { display: none; }
+        .ready .m-stars path { opacity: 1; animation: twinkle .5s var(--ease) both; }
+        .ready .m-stars path:nth-child(2) { animation-delay: .12s; }
+        .ready .m-stars path:nth-child(3) { animation-delay: .24s; }
+        @keyframes hop { 0% { transform: none; } 35% { transform: translateY(-12px) scale(1.02); } 70% { transform: translateY(2px) scale(1.01, .98); } 100% { transform: none; } }
+        @keyframes twinkle { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
-        .hint a { color: var(--blue); font-weight: 600; }
-
-        footer { padding: 16px 20px 26px; text-align: center; }
-        .github { display: inline-flex; padding: 6px; color: var(--muted); border-radius: 8px; transition: color .25s; }
-        .github:hover { color: var(--navy); }
-
+        @media (max-width: 600px) { nav .label { display: none; } }
         @media (prefers-reduced-motion: reduce) {
-            .track, .mark img, .rise { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
-            .waiting .glow, .ready .glow { animation: none; }
-            .arc { transition: none; }
-            body { transition: none; }
+            .in { animation: none; opacity: 1; transform: none; }
+            .m-body, .m-tassel, .ready .m-body, .ready .m-stars path { animation: none; }
+            .z { display: none; }
+            .m-head { transition: none; }
+            .fill, .ready .fill, body { transition: none; }
         }
     </style>
 </head>
 <body>
+<header>
+    <div class="row">
+        <a class="brand" href="https://uniconnect-helpdesk.onrender.com/"><img src="images/logo.svg" alt=""><span><b>UniConnect</b> Help Desk</span></a>
+        <nav>
+            <a href="demo.html">Demo</a>
+            <a href="https://github.com/terana-palihawadana/uniconnect-helpdesk">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                <span class="label">Source code</span>
+            </a>
+        </nav>
+    </div>
+</header>
+
 <main>
-    <div class="welcome waiting" id="welcome">
-        <div class="mark" aria-hidden="true">
-            <span class="glow"></span>
-            <svg class="ring" viewBox="0 0 176 176">
-                <circle class="track" cx="88" cy="88" r="85"></circle>
-                <circle class="arc" id="arc" cx="88" cy="88" r="85"></circle>
-            </svg>
-            <img src="images/logo.svg" alt="">
+    <div class="wake" id="wake" aria-live="polite">
+        <div class="mascot in" aria-hidden="true">
+            <svg class="m-body" viewBox="0 0 512 512"><defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="120" y1="40" x2="400" y2="440">
+      <stop offset="0" stop-color="#4b5563"/>
+      <stop offset="1" stop-color="#1f2937"/>
+    </linearGradient>
+    <!-- Clear gap around the large star -->
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M256.0 314.0 L278.9 360.4 L330.2 367.9 L293.1 404.1 L301.8 455.1 L256.0 431.0 L210.2 455.1 L218.9 404.1 L181.8 367.9 L233.1 360.4 Z" fill="#000" stroke="#000" stroke-width="30" stroke-linejoin="round"/>
+    </mask>
+    <!-- Clear gap between the shoulders and the arc -->
+    <mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <circle cx="256" cy="236" r="174" fill="#fff"/>
+    </mask>
+  </defs>
+  <!-- Shoulders and the arc that holds the stars -->
+  <g mask="url(#gap)">
+    <path mask="url(#edge)" d="M122 420 V384 C122 304 174 264 256 264 C338 264 390 304 390 384 V420 Z" fill="url(#ink)"/>
+    <path d="M63.0 270.0 A196 196 0 0 0 256.0 432.0 L256.0 432.0 A196 196 0 0 0 449.0 270.0" fill="none" stroke="#1f2937" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <!-- Head and headset -->
+  <g class="m-head"><g fill="url(#ink)"><path d="M256 26 L392 80 L256 134 L120 80 Z"/><path d="M196 116 V160 A60 66 0 0 0 316 160 V116 L256 141 Z"/></g><g class="m-tassel"><path d="M392 80 V128" stroke="#ffc107" stroke-width="10" stroke-linecap="round"/><circle cx="392" cy="138" r="12" fill="#ffc107"/></g>
+  
+  <g fill="#1f2937"><rect x="158" y="134" width="30" height="62" rx="14"/><rect x="324" y="134" width="30" height="62" rx="14"/></g><path d="M339 196 C339 226 318 238 290 238" fill="none" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><rect x="268" y="229" width="30" height="18" rx="9" fill="#1f2937"/></g>
+  <!-- Stars -->
+  <g class="m-stars" fill="#ffc107" stroke="#ffc107" stroke-width="10" stroke-linejoin="round">
+    <path d="M256.0 314.0 L278.9 360.4 L330.2 367.9 L293.1 404.1 L301.8 455.1 L256.0 431.0 L210.2 455.1 L218.9 404.1 L181.8 367.9 L233.1 360.4 Z"/>
+    <path d="M62.7 154.6 L79.2 177.1 L107.1 176.3 L90.8 198.9 L100.2 225.2 L73.6 216.7 L51.6 233.7 L51.5 205.9 L28.4 190.2 L54.9 181.4 Z"/>
+    <path d="M449.3 154.6 L457.1 181.4 L483.6 190.2 L460.5 205.9 L460.4 233.7 L438.4 216.7 L411.8 225.2 L421.2 198.9 L404.9 176.3 L432.8 177.1 Z"/>
+  </g></svg>
+            <span class="z z1">z</span><span class="z z2">z</span><span class="z z3">z</span>
         </div>
-
-        <h1 class="rise rise-1">UniConnect Helpdesk</h1>
-
-        <div class="rise rise-2" aria-live="polite">
-            <div class="status"><span id="status">Starting UniConnect</span><span class="time" id="time"></span></div>
-            <p class="hint" id="hint">It sleeps when nobody is using it, so this can take up to a minute.</p>
+        <h1 class="in in-2" id="title">Starting the help desk</h1>
+        <p class="lead in in-2" id="lead">It sleeps when nobody is using it, so the first visit can take up to a minute. It opens by itself when ready.</p>
+        <div class="progress in in-3">
+            <div class="bar" role="progressbar" aria-label="Starting" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div>
+            <div class="meta"><b id="status">Waking the server</b><span class="time" id="time"></span></div>
         </div>
+        <p class="aside in in-3">While you wait, <a href="demo.html">watch a one-minute demo</a></p>
+        <p class="late" id="late" hidden>This is taking longer than usual. You can <a id="open">open it now</a> and it will finish loading there.</p>
     </div>
 </main>
-
-<footer>
-    <a class="github" href="https://github.com/terana-palihawadana/uniconnect-helpdesk" aria-label="Source code on GitHub" title="Source code on GitHub">
-        <svg viewBox="0 0 16 16" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-    </a>
-</footer>
 
 <script>
     // Render stops the app when nobody uses it. Loading the logo from the app wakes it,
@@ -106,45 +179,45 @@
     // Add ?preview to the address to pretend the app takes 10 seconds to start.
     (function () {
         var APP = 'https://uniconnect-helpdesk.onrender.com/';
-        var RING = 534;
         var preview = location.search.indexOf('preview') !== -1;
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var welcome = document.getElementById('welcome');
-        var arc = document.getElementById('arc');
+        var wake = document.getElementById('wake');
+        var fill = document.getElementById('fill');
+        var bar = fill.parentNode;
         var status = document.getElementById('status');
         var time = document.getElementById('time');
-        var hint = document.getElementById('hint');
         var started = Date.now();
-        var introDone = reduce ? 0 : 1000; // let the ring finish drawing first
         var done = false;
+        document.getElementById('open').href = APP;
 
         function seconds() { return Math.floor((Date.now() - started) / 1000); }
-        function fill(part) { arc.style.strokeDashoffset = (RING * (1 - part)) + 'px'; }
+        function show(part) {
+            fill.style.width = (part * 100) + '%';
+            bar.setAttribute('aria-valuenow', Math.round(part * 100));
+        }
 
+        // An estimate: fills over about a minute and waits at 90% until the app answers
         var clock = setInterval(function () {
             var s = seconds();
-            if (s >= 2) time.textContent = s + 's';
-            // An estimate: fills over about a minute and waits at 90% until the app answers
-            if (Date.now() - started > introDone) fill(Math.min(.9, s / 60 * .9));
-            if (s === 90) hint.innerHTML = 'This is taking longer than usual. You can <a href="' + APP + '">open it now</a> and it will finish loading there.';
+            if (s >= 1) time.textContent = s + 's';
+            show(Math.min(.9, (s + 1) / 60 * .9));
+            if (s === 90) document.getElementById('late').hidden = false;
         }, 1000);
+        show(.02);
 
         function ready() {
             if (done) return;
             done = true;
-            var wait = Math.max(0, introDone - (Date.now() - started));
-            setTimeout(function () {
-                clearInterval(clock);
-                welcome.classList.remove('waiting');
-                welcome.classList.add('ready');
-                fill(1);
-                status.textContent = 'Ready';
-                hint.textContent = 'Opening UniConnect…';
-                // Shorter goodbye when the app was already awake
-                var quick = Date.now() - started < 2500;
-                setTimeout(function () { document.body.classList.add('leaving'); }, reduce ? 0 : (quick ? 450 : 900));
-                setTimeout(function () { location.href = APP; }, reduce ? 300 : (quick ? 950 : 1500));
-            }, wait);
+            clearInterval(clock);
+            wake.classList.add('ready');
+            show(1);
+            document.getElementById('title').textContent = 'Ready';
+            document.getElementById('lead').textContent = 'Opening UniConnect Help Desk.';
+            status.textContent = 'Ready';
+            // Shorter goodbye when the app was already awake
+            var quick = Date.now() - started < 2500;
+            setTimeout(function () { document.body.classList.add('leaving'); }, reduce ? 0 : (quick ? 350 : 800));
+            setTimeout(function () { location.href = APP; }, reduce ? 300 : (quick ? 900 : 1400));
         }
 
         function check() {
