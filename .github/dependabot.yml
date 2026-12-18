@@ -9,6 +9,12 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Major Spring Boot upgrades change a lot and are done on purpose, not by Dependabot
+      - dependency-name: org.springframework.boot:spring-boot-starter-parent
+        update-types: [version-update:semver-major]
+      # Spring Boot chooses the SQL Server driver version
+      - dependency-name: com.microsoft.sqlserver:mssql-jdbc
 
   - package-ecosystem: github-actions
     directory: /
