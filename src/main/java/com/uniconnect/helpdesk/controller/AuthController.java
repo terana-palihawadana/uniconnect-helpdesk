@@ -1,5 +1,7 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.config.Dashboards;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -12,43 +14,34 @@ public class AuthController {
         return "home";
     }
 
-    // Main role selection page
+    // One sign-in page for every role; someone already signed in goes to their start page
     @GetMapping("/login")
-    public String roleSelection() {
-        return "login";
+    public String login(Authentication authentication) {
+        return authentication == null ? "login" : "redirect:" + Dashboards.of(authentication);
     }
 
-    // Student login page
-    @GetMapping("/student/login")
-    public String studentLogin() {
-        return "student-login";
+    // The old sign-in page for each role
+    @GetMapping({"/student/login", "/academic/login", "/admin/login"})
+    public String oldLoginPages() {
+        return "redirect:/login";
     }
 
-    // Academic login page
-    @GetMapping("/academic/login")
-    public String academicLogin() {
-        return "academic-login";
+    // Start page for the signed-in role, used by the public pages
+    @GetMapping("/dashboard")
+    public String dashboard(Authentication authentication) {
+        return "redirect:" + Dashboards.of(authentication);
     }
 
-    // Admin login page
-    @GetMapping("/admin/login")
-    public String adminLogin() {
-        return "admin-login";
-    }
-
-    // Academic dashboard → redirect to /academic/dashboard (so AcademicDashboardController handles it)
     @GetMapping("/academic/home")
     public String academicHome() {
-        return "redirect:/academic/dashboard"; // redirect instead of directly rendering
+        return "redirect:/academic/dashboard";
     }
 
-    // Student dashboard redirect (handled by StudentDashboardController)
     @GetMapping("/student/home")
     public String studentHomeRedirect() {
         return "redirect:/student/dashboard";
     }
 
-    // Legacy home redirect
     @GetMapping("/home")
     public String home() {
         return "redirect:/";

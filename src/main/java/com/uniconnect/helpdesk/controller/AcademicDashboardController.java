@@ -15,6 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -71,7 +73,41 @@ public class AcademicDashboardController {
         model.addAttribute("inProgressTickets", countStatus(queue, Ticket.TicketStatus.IN_PROGRESS));
         model.addAttribute("resolvedTickets", countStatus(queue, Ticket.TicketStatus.RESOLVED));
 
+        // Unclaimed tickets: how long they have waited, and the hours left before automatic assignment
+        LocalDateTime now = LocalDateTime.now();
+        Map<Long, String> waited = new HashMap<>();
+        Map<Long, Long> hoursToAuto = new HashMap<>();
+        for (Ticket t : queue) {
+            if (t.getStatus() == Ticket.TicketStatus.RESOLVED) continue;
+            Duration age = Duration.between(t.getCreatedAt(), now);
+            waited.put(t.getId(), describe(age));
+            if (t.getAssignedTo() == null) {
+                hoursToAuto.put(t.getId(), Math.max(0, AUTO_ASSIGN_HOURS - age.toHours()));
+            }
+        }
+        Map<Long, Long> unread = replyService.countUnreadByTicket(currentUser);
+        model.addAttribute("waited", waited);
+        model.addAttribute("hoursToAuto", hoursToAuto);
+        model.addAttribute("autoSoon", hoursToAuto.values().stream().filter(h -> h < AUTO_SOON_HOURS).count());
+        model.addAttribute("unclaimed", hoursToAuto.size());
+        model.addAttribute("assignedToMe", queue.stream()
+                .filter(t -> t.isAssignedTo(currentUser) && t.getStatus() == Ticket.TicketStatus.IN_PROGRESS).count());
+        model.addAttribute("unreadTotal", unread.values().stream().mapToLong(Long::longValue).sum());
+        model.addAttribute("teamLabel", currentUser.hasRole("ACADEMIC") ? "Academic tickets" : "IT and administration tickets");
+
         return "academic-dashboard"; // dashboard does NOT include notes
+    }
+
+    // Matches the 24 hours in AssignmentService; under 6 hours left counts as soon
+    private static final long AUTO_ASSIGN_HOURS = 24;
+    private static final long AUTO_SOON_HOURS = 6;
+
+    private static String describe(Duration age) {
+        long hours = age.toHours();
+        if (hours < 1) return Math.max(1, age.toMinutes()) + " min";
+        if (hours < 24) return hours + (hours == 1 ? " hour" : " hours");
+        long days = age.toDays();
+        return days + (days == 1 ? " day" : " days");
     }
 
     private static long countStatus(List<Ticket> tickets, Ticket.TicketStatus status) {
@@ -94,7 +130,9 @@ public class AcademicDashboardController {
 
         model.addAttribute("tickets", tickets);
         model.addAttribute("notesCountMap", notesCountMap);
-        model.addAttribute("unread", replyService.countUnreadByTicket(currentUser));
+        Map<Long, Long> unread = replyService.countUnreadByTicket(currentUser);
+        model.addAttribute("unread", unread);
+        model.addAttribute("unreadTotal", unread.values().stream().mapToLong(Long::longValue).sum());
 
         return "my-assigned-tickets";
     }

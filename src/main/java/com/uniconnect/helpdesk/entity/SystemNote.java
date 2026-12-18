@@ -9,6 +9,9 @@ import java.time.LocalDateTime;
 @Data
 public class SystemNote {
 
+    // Conversation pages mix tickets, replies and system notes in one list; templates cannot check classes
+    public String getTimelineType() { return "note"; }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

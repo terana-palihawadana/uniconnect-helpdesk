@@ -14,8 +14,8 @@ COPY --from=build /app/target/helpdesk-*.jar app.jar
 USER app
 
 ENV SPRING_PROFILES_ACTIVE=prod
-# Keep the JVM well inside a 512 MB container
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -Xss512k -XX:ReservedCodeCacheSize=48m -XX:MaxMetaspaceSize=160m"
+# Keep the JVM well inside a 512 MB container, and start faster by using only the quick compiler
+ENV JAVA_TOOL_OPTIONS="-XX:TieredStopAtLevel=1 -XX:MaxRAMPercentage=65 -XX:+UseSerialGC -Xss512k -XX:ReservedCodeCacheSize=48m -XX:MaxMetaspaceSize=160m"
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

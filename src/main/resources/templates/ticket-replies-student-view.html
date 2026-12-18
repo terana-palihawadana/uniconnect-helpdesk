@@ -2,170 +2,119 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Ticket Conversation</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversation - UniConnect Help Desk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <th:block th:replace="~{fragments/app :: theme}"></th:block>
 </head>
 <body class="uc-page uc-app">
-<header th:replace="~{fragments/app :: header}"></header>
-<div class="container mt-4">
-    <div th:if="${success}" class="alert alert-success" role="alert" th:text="${success}"></div>
+<header th:replace="~{fragments/app :: appHeader}"></header>
 
-    <!-- Ticket Info -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> Ticket Details</h5>
-        </div>
-        <div class="card-body">
-            <p><strong>Title:</strong> <span th:text="${ticket.title}"></span></p>
-            <p><strong>Ticket ID:</strong> <span th:text="${ticket.ticketId}"></span></p>
-            <p><strong>Status:</strong> <span th:replace="~{fragments/app :: status(${ticket.status})}"></span></p>
-            <p><strong>Created:</strong>
-                <span th:text="${#temporals.format(ticket.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
-            </p>
-
-            <!-- Ticket Attachment -->
-            <div th:if="${ticket.attachmentPath != null}" class="mt-3">
-                <h6><i class="fas fa-paperclip"></i> Ticket Attachment</h6>
-                <div class="attachment-badge">
-                    <a th:href="@{'/uploads/' + ${ticket.attachmentPath}}" target="_blank" class="text-decoration-none">
-                        <i class="fas fa-file-alt me-1"></i>
-                        <span th:text="${#strings.substring(ticket.attachmentPath, ticket.attachmentPath.lastIndexOf('/') + 1)}"></span>
-                    </a>
+<main>
+    <section class="uc-band uc-band-short">
+        <div class="uc-wrap-app uc-band-row">
+            <div class="uc-title-block">
+                <a class="uc-back" th:href="@{/tickets/my-tickets}">&larr; My tickets</a>
+                <h1 th:text="${ticket.title}">Wi-Fi drops in the library</h1>
+                <div class="uc-meta">
+                    <span th:replace="~{fragments/app :: status(${ticket.status})}"></span>
+                    <span class="text-truncate" th:text="${ticket.ticketId}">TKT-1048</span>
+                    <span th:text="${ticket.category?.label}">IT Services</span>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Conversation Thread -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header">
-            <h6 class="mb-0"><i class="fas fa-comments"></i> Conversation</h6>
-        </div>
-        <div class="card-body">
-
-            <!-- No conversation -->
-            <div th:if="${#lists.isEmpty(timeline)}" class="alert alert-info text-center">
-                <i class="fas fa-info-circle"></i> No conversation yet.
+            <div class="uc-band-actions">
+                <a class="btn btn-light" th:href="@{/tickets/details/{id}(id=${ticket.id})}">Ticket details</a>
             </div>
+        </div>
+    </section>
 
-            <!-- Timeline -->
-            <div th:each="entry : ${timeline}" th:object="${entry}">
+    <section class="uc-wrap-app uc-detail">
+        <div class="uc-thread-col">
+            <div th:if="${success}" class="alert alert-success" th:text="${success}">Sent</div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}">Error</div>
 
-                <!-- System Note -->
-                <div th:if="${#object instanceof T(com.uniconnect.helpdesk.entity.SystemNote)}"
-                     class="system-note">
-                    <span th:text="${#temporals.format(#object.createdAt, 'yyyy-MM-dd HH:mm')}"></span> —
-                    <span th:text="${#object.content}"></span>
-                </div>
+            <ol class="uc-thread">
+                <th:block th:each="entry : ${timeline}"
+                          th:with="isTicket=${entry.timelineType == 'ticket'}, isNote=${entry.timelineType == 'note'}">
+                <li th:with="mine=${isTicket or (!isNote and entry.fromStudent)},
+                             author=${isTicket ? entry.submittedBy.username : (isNote ? '' : entry.authorName)}"
+                    th:class="${isNote} ? 'uc-thread-note' : (${mine} ? 'uc-msg' : 'uc-msg uc-msg-staff')">
 
-                <!-- Ticket + Replies -->
-                <div th:if="${#object instanceof T(com.uniconnect.helpdesk.entity.Ticket)
-                            or #object instanceof T(com.uniconnect.helpdesk.entity.Reply)}"
-                     class="reply-card"
-                     th:classappend="${#object instanceof T(com.uniconnect.helpdesk.entity.Ticket)
-                                      or #object.fromStudent
-                                      ? ' reply-student' : ' reply-staff'}">
+                    <th:block th:if="${isNote}">
+                        <span th:text="${entry.content}">Status changed to In progress</span>
+                        <time th:text="${#temporals.format(entry.createdAt, 'd MMM, HH:mm')}">2 Dec, 10:12</time>
+                    </th:block>
 
-                    <!-- Header -->
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <strong th:text="${#object instanceof T(com.uniconnect.helpdesk.entity.Ticket)
-                                              ? #object.submittedBy.username
-                                              : #object.authorName}"></strong>
-                            <span class="badge ms-2"
-                                  th:classappend="${#object instanceof T(com.uniconnect.helpdesk.entity.Ticket)
-                                                    or #object.fromStudent
-                                                    ? 'bg-primary' : 'bg-success'}"
-                                  th:text="${#object instanceof T(com.uniconnect.helpdesk.entity.Ticket)
-                                            or #object.fromStudent
-                                            ? 'Student' : 'Staff'}"></span>
-                        </div>
-                        <small class="text-muted"
-                               th:text="${#temporals.format(#object.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
-                    </div>
-
-                    <!-- Body -->
-                    <div class="mt-2">
-                        <h6 class="text-muted">
-                            <i class="fas fa-envelope"></i>
-                            <span th:text="${#object instanceof T(com.uniconnect.helpdesk.entity.Ticket)
-                                            ? #object.title
-                                            : #object.subject}"></span>
-                        </h6>
-
-                        <!-- content display -->
-                        <div class="message-body"
-                             th:text="${#object instanceof T(com.uniconnect.helpdesk.entity.Ticket)
-                                        ? #object.description
-                                        : #object.content}">
-                        </div>
-
-                        <!-- Attachments for replies -->
-                        <div th:if="${#object instanceof T(com.uniconnect.helpdesk.entity.Reply)
-                                     and #object.attachments != null
-                                     and !#object.attachments.isEmpty()}" class="mt-2">
-                            <h6><i class="fas fa-paperclip"></i> Attachments</h6>
-                            <div th:each="att : ${#object.attachments}" class="attachment-badge">
-                                <a th:href="@{/attachments/reply/{id}(id=${att.id})}" target="_blank" class="text-decoration-none">
-                                    <i class="fas fa-file-alt me-1"></i>
-                                    <span th:text="${att.fileName}"></span>
-                                </a>
+                    <th:block th:unless="${isNote}">
+                        <span th:replace="~{fragments/app :: avatar(${author})}"></span>
+                        <div class="uc-msg-body">
+                            <div class="uc-msg-head">
+                                <b th:text="${mine} ? 'You' : ${author}">You</b>
+                                <span class="uc-msg-role" th:unless="${mine}">Staff</span>
+                                <time th:text="${#temporals.format(entry.createdAt, 'd MMM yyyy, HH:mm')}">2 Dec 2026, 09:30</time>
                             </div>
+                            <p class="uc-msg-text" th:text="${isTicket} ? ${entry.description} : ${entry.content}">Message</p>
+
+                            <a th:if="${isTicket ? entry.attachmentPath != null : false}" class="uc-file" target="_blank" rel="noopener"
+                               th:href="@{'/uploads/' + ${entry.attachmentPath}}">
+                                <span class="uc-icon uc-icon-grey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/></svg></span>
+                                <span th:text="${#strings.substring(entry.attachmentPath, entry.attachmentPath.lastIndexOf('/') + 1)}">file.png</span>
+                            </a>
+                            <th:block th:if="${isTicket ? false : entry.attachments != null}">
+                                <a th:each="att : ${entry.attachments}" class="uc-file" target="_blank" rel="noopener"
+                                   th:href="@{/attachments/reply/{id}(id=${att.id})}">
+                                    <span class="uc-icon uc-icon-grey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/></svg></span>
+                                    <span th:text="${att.fileName}">file.pdf</span>
+                                </a>
+                            </th:block>
+
+                            <small class="uc-msg-read" th:if="${isTicket ? false : (mine and entry.viewed)}">Read by staff</small>
                         </div>
+                    </th:block>
+                </li>
+                </th:block>
+            </ol>
 
-                        <small th:if="${#object instanceof T(com.uniconnect.helpdesk.entity.Reply)
-                                        and #object.fromStudent and #object.viewed}" class="text-muted">
-                            <i class="fas fa-check"></i> Read by staff
-                        </small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Reply Form -->
-    <div class="card shadow-sm">
-        <div class="card-header">
-            <h6 class="mb-0"><i class="fas fa-reply"></i> Add Reply</h6>
-        </div>
-        <div class="card-body">
-            <div th:if="${error}" class="alert alert-danger" role="alert">
-                <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
-            </div>
-            <div th:if="${ticket.status.name() == 'RESOLVED'}" class="alert alert-info">
-                This ticket has been resolved. If further assistance is required, sending a reply will reopen it.
-            </div>
-            <form th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
-                <!-- Subject field -->
-                <input type="text" class="form-control mb-2" name="subject"
-                       th:value="|Re: ${ticket.title}|" required>
-                <!-- Content field -->
-                <textarea class="form-control mb-2" name="content" rows="15" maxlength="2000"
-                          placeholder="Type your reply here..." required></textarea>
-                <!-- Attachments -->
-                <input type="file" name="files" multiple class="form-control mb-1"
-                       accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx">
-                <div class="form-text mb-2">Up to 5MB per file. Allowed types: images, PDF, Word documents</div>
-                <div class="text-end">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-paper-plane"></i> Send Reply
-                    </button>
+            <form class="uc-panel uc-composer" th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="subject" th:value="|Re: ${ticket.title}|">
+                <label class="uc-field">
+                    <span class="uc-field-label">Reply</span>
+                    <textarea name="content" rows="5" maxlength="2000" placeholder="Write a message to the staff handling your ticket" required data-count></textarea>
+                </label>
+                <p class="uc-composer-note" th:if="${ticket.status.name() == 'RESOLVED'}">This ticket is resolved. Sending a reply opens it again.</p>
+                <div class="uc-composer-foot">
+                    <label class="uc-attach">
+                        <input type="file" name="files" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/></svg>
+                        <span>Attach files</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Send reply</button>
                 </div>
             </form>
         </div>
-    </div>
 
-    <!-- Back -->
-    <div class="text-center mt-3">
-        <a th:href="@{/tickets/my-tickets}" class="btn btn-outline-primary">
-            <i class="fas fa-arrow-left"></i> Back to My Tickets
-        </a>
-    </div>
-</div>
+        <aside class="uc-side">
+            <div class="uc-panel">
+                <h2>Details</h2>
+                <dl class="uc-facts">
+                    <dt>Status</dt>
+                    <dd><span th:replace="~{fragments/app :: status(${ticket.status})}"></span></dd>
+                    <dt>Handled by</dt>
+                    <dd th:text="${ticket.assignedTo != null} ? ${ticket.assignedTo.username} : 'Not assigned yet'">Not assigned yet</dd>
+                    <dt>Priority</dt>
+                    <dd th:text="${ticket.priority?.label}">Medium</dd>
+                    <dt>Submitted</dt>
+                    <dd th:text="${#temporals.format(ticket.createdAt, 'd MMM yyyy')}">2 Dec 2026</dd>
+                </dl>
+            </div>
+            <div class="uc-panel uc-side-note">
+                <h2>How replies work</h2>
+                <p>New staff replies show as a <b>new</b> label on your dashboard and in My tickets. Files can be images, PDF or Word, up to 5 MB each.</p>
+            </div>
+        </aside>
+    </section>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer th:replace="~{fragments/app :: appFooter}"></footer>
 </body>
 </html>

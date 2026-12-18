@@ -3,108 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - UniConnect Help Desk</title>
+    <title>Admin - UniConnect Help Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <th:block th:replace="~{fragments/app :: theme}"></th:block>
 </head>
 <body class="uc-page uc-app">
-<header th:replace="~{fragments/app :: header}"></header>
+<header th:replace="~{fragments/app :: appHeader}"></header>
 
-<div class="container mt-4">
-    <h2><i class="fas fa-user-shield me-2"></i> Admin Dashboard</h2>
+<main>
+    <section class="uc-band">
+        <div class="uc-wrap-app">
+            <div class="uc-band-row">
+                <div>
+                    <h1>Help desk overview</h1>
+                    <p>How tickets are moving, and what changed most recently.</p>
+                </div>
+                <div class="uc-band-actions">
+                    <a th:href="@{/admin/tickets}" class="btn btn-light btn-lg">All tickets</a>
+                    <a th:href="@{/admin/users}" class="btn btn-primary btn-lg">Manage users</a>
+                </div>
+            </div>
 
-    <!-- Missing teams -->
-    <div th:if="${noSupportStaff}" class="alert alert-warning" role="alert">
-        There are no support staff accounts yet, so nobody can claim IT or administration tickets.
-        <a th:href="@{/admin/users}">Add one or change someone's role</a>.
-    </div>
-    <div th:if="${noAcademicStaff}" class="alert alert-warning" role="alert">
-        There are no academic staff accounts yet, so nobody can claim academic tickets or accept consultations.
-        <a th:href="@{/admin/users}">Add one or change someone's role</a>.
-    </div>
+            <div th:if="${noSupportStaff}" class="alert alert-warning uc-band-alert">
+                There are no support staff accounts yet, so nobody can claim IT or administration tickets.
+                <a th:href="@{/admin/users}">Add one or change someone's role</a>.
+            </div>
+            <div th:if="${noAcademicStaff}" class="alert alert-warning uc-band-alert">
+                There are no academic staff accounts yet, so nobody can claim academic tickets or accept consultations.
+                <a th:href="@{/admin/users}">Add one or change someone's role</a>.
+            </div>
 
-    <!-- Numbers -->
-    <div class="row g-4 mb-4 text-center">
-        <div class="col-6 col-md-3">
-            <div class="card h-100"><div class="card-body">
-                <div class="stats-number" th:text="${openTickets}">0</div>
-                <p class="text-muted mb-0">Waiting for staff</p>
-            </div></div>
+            <div class="uc-stats">
+                <a class="uc-stat" th:href="@{/admin/tickets}">
+                    <span class="uc-icon uc-icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 3M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg></span>
+                    <span><strong th:text="${openTickets}">4</strong><b>Waiting for staff</b><small>Not claimed yet</small></span>
+                </a>
+                <a class="uc-stat" th:href="@{/admin/tickets}">
+                    <span class="uc-icon uc-icon-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></span>
+                    <span><strong th:text="${inProgressTickets}">3</strong><b>In progress</b><small>Being handled</small></span>
+                </a>
+                <a class="uc-stat" th:href="@{/admin/tickets}">
+                    <span class="uc-icon uc-icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span><strong th:text="${resolvedPercent} + '%'">72%</strong><b>Resolved</b><small>Of all tickets</small></span>
+                </a>
+                <a class="uc-stat" th:href="@{/admin/users}">
+                    <span class="uc-icon uc-icon-indigo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+                    <span><strong th:text="${totalUsers}">48</strong><b>Accounts</b><small>Students and staff</small></span>
+                </a>
+            </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card h-100"><div class="card-body">
-                <div class="stats-number" th:text="${inProgressTickets}">0</div>
-                <p class="text-muted mb-0">In progress</p>
-            </div></div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card h-100"><div class="card-body">
-                <div class="stats-number" th:text="${resolvedPercent} + '%'">0%</div>
-                <p class="text-muted mb-0">Tickets resolved</p>
-            </div></div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card h-100"><div class="card-body">
-                <div class="stats-number" th:text="${totalUsers}">0</div>
-                <p class="text-muted mb-0">Accounts</p>
-            </div></div>
-        </div>
-    </div>
+    </section>
 
-    <!-- Admin pages -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-4">
-            <div class="card admin-card h-100"><div class="card-body text-center">
-                <i class="fas fa-users fa-3x mb-3"></i>
-                <h5 class="card-title">Users</h5>
-                <p class="card-text">Create staff accounts, change roles and remove users.</p>
-                <a th:href="@{/admin/users}" class="btn btn-primary w-100">Manage Users</a>
-            </div></div>
+    <section class="uc-wrap-app uc-detail">
+        <div class="uc-panel">
+            <h2>Latest ticket activity</h2>
+            <p th:if="${activity.isEmpty()}" class="uc-muted-text">Nothing has happened yet.</p>
+            <ol class="uc-activity" th:unless="${activity.isEmpty()}">
+                <li th:each="entry : ${activity}">
+                    <span th:replace="~{fragments/app :: avatar(${entry.performedBy != null ? entry.performedBy : '?'})}"></span>
+                    <div>
+                        <p>
+                            <b th:text="${entry.performedBy}">n.perera</b>
+                            <span th:text="${#strings.toLowerCase(entry.action)}">ticket created</span>
+                            <a th:if="${entry.ticket != null}" th:href="@{/admin/tickets/details/{id}(id=${entry.ticket.id})}"
+                               th:text="${entry.ticket.title}">Wi-Fi drops in the library</a>
+                        </p>
+                        <time th:text="${#temporals.format(entry.createdAt, 'd MMM yyyy, HH:mm')}">18 Dec 2026, 09:30</time>
+                    </div>
+                </li>
+            </ol>
         </div>
-        <div class="col-md-4">
-            <div class="card admin-card h-100"><div class="card-body text-center">
-                <i class="fas fa-ticket-alt fa-3x mb-3"></i>
-                <h5 class="card-title">Tickets</h5>
-                <p class="card-text">See every ticket with its conversation and history.</p>
-                <a th:href="@{/admin/tickets}" class="btn btn-primary w-100">Manage Tickets</a>
-            </div></div>
-        </div>
-        <div class="col-md-4">
-            <div class="card admin-card h-100"><div class="card-body text-center">
-                <i class="fas fa-star fa-3x mb-3"></i>
-                <h5 class="card-title">Feedback</h5>
-                <p class="card-text">Read the ratings and comments students leave.</p>
-                <a th:href="@{/admin/feedback}" class="btn btn-primary w-100">View Feedback</a>
-            </div></div>
-        </div>
-    </div>
 
-    <!-- Latest activity -->
-    <div class="card">
-        <div class="card-header"><h5 class="mb-0"><i class="fas fa-history me-2"></i> Latest Ticket Activity</h5></div>
-        <div class="card-body table-responsive">
-            <p th:if="${activity.isEmpty()}" class="text-muted mb-0">Nothing has happened yet.</p>
-            <table th:unless="${activity.isEmpty()}" class="table table-hover">
-                <thead>
-                <tr><th>When</th><th>Action</th><th>Ticket</th><th>By</th></tr>
-                </thead>
-                <tbody>
-                <tr th:each="entry : ${activity}">
-                    <td th:text="${#temporals.format(entry.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
-                    <td th:text="${entry.action}"></td>
-                    <td>
-                        <a th:if="${entry.ticket != null}" th:href="@{/admin/tickets/details/{id}(id=${entry.ticket.id})}"
-                           th:text="${entry.ticket.title}"></a>
-                    </td>
-                    <td th:text="${entry.performedBy}"></td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+        <aside class="uc-side">
+            <nav class="uc-panel uc-links uc-links-described" aria-label="Admin pages">
+                <a th:href="@{/admin/users}"><span><b>Users</b><small>Create staff accounts, change roles, remove users</small></span><span>&rarr;</span></a>
+                <a th:href="@{/admin/tickets}"><span><b>Tickets</b><small>Every ticket with its conversation and history</small></span><span>&rarr;</span></a>
+                <a th:href="@{/admin/feedback}"><span><b>Feedback</b><small>Ratings and comments from students</small></span><span>&rarr;</span></a>
+            </nav>
+        </aside>
+    </section>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer th:replace="~{fragments/app :: appFooter}"></footer>
 </body>
 </html>
