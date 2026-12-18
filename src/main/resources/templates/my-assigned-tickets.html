@@ -10,7 +10,7 @@
 <body class="uc-page uc-app">
 <header th:replace="~{fragments/app :: appHeader}"></header>
 
-<main th:with="active=${tickets.?[status.name() != 'RESOLVED'].size()}">
+<main th:with="active=${tickets.?[!finished].size()}">
     <section class="uc-band uc-band-short">
         <div class="uc-wrap-app">
             <div th:if="${success}" class="alert alert-success" th:text="${success}">Resolved</div>
@@ -46,7 +46,7 @@
                     <th>Ticket</th>
                     <th>Student</th>
                     <th data-filter="All priorities">Priority</th>
-                    <th data-tabs="All" data-tab-values="In progress,Resolved">Status</th>
+                    <th data-tabs="All" data-tab-values="In progress,Resolved,Closed">Status</th>
                     <th data-sorted="desc">Submitted</th>
                     <th data-plain><span class="visually-hidden">Actions</span></th>
                 </tr>
@@ -68,7 +68,7 @@
                     </td>
                     <td th:data-sort="${ticket.createdAt}"><div th:replace="~{fragments/app :: when(${ticket.createdAt})}"></div></td>
                     <td><div class="uc-actions">
-                        <form th:if="${ticket.status.name() != 'RESOLVED'}" th:action="@{/academic/tickets/resolve/{id}(id=${ticket.id})}" method="post">
+                        <form th:unless="${ticket.finished}" th:action="@{/academic/tickets/resolve/{id}(id=${ticket.id})}" method="post">
                             <button type="submit" class="btn btn-sm btn-primary">Resolve</button>
                         </form>
                         <a th:href="@{/replies/ticket/{id}(id=${ticket.id})}" class="btn btn-sm btn-light">Conversation<span th:replace="~{fragments/app :: unread(${unread[ticket.id]})}"></span></a>

@@ -2,6 +2,9 @@ package com.uniconnect.helpdesk.controller;
 
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.PasswordRules;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -12,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class RegisterController {
+
+    private static final Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
     @Autowired
     private UserRepository userRepository;
@@ -50,8 +55,9 @@ public class RegisterController {
             return "register";
         }
 
-        if (password == null || password.length() < 6) {
-            model.addAttribute("error", "Password must be at least 6 characters long.");
+        String passwordProblem = PasswordRules.problem(password, username);
+        if (passwordProblem != null) {
+            model.addAttribute("error", passwordProblem);
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";
@@ -96,7 +102,9 @@ public class RegisterController {
             return "redirect:/login?registered";
 
         } catch (Exception e) {
-            model.addAttribute("error", "Registration failed. Please try again. Error: " + e.getMessage());
+            // The details stay in the log; visitors only see a general message
+            logger.error("Registration failed for '{}'", username, e);
+            model.addAttribute("error", "Registration failed. Please try again.");
             model.addAttribute("username", username);
             model.addAttribute("email", email);
             return "register";

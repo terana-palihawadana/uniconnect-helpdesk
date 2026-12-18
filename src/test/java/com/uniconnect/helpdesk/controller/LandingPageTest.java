@@ -1,5 +1,6 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.config.LoginAttempts;
 import com.uniconnect.helpdesk.config.SecurityConfig;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, LoginAttempts.class})
 class LandingPageTest {
 
     @Autowired private MockMvc mvc;

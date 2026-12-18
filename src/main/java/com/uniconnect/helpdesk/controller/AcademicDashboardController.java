@@ -17,7 +17,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,10 +53,7 @@ public class AcademicDashboardController {
         model.addAttribute("currentUser", currentUser);
 
         // Staff see the types of ticket they handle, plus any already assigned to them
-        List<Ticket> queue = ticketRepository.findAll().stream()
-                .filter(t -> t.isHandledBy(currentUser) || t.isAssignedTo(currentUser))
-                .sorted(Comparator.comparing(Ticket::getCreatedAt).reversed())
-                .toList();
+        List<Ticket> queue = ticketRepository.findQueue(Ticket.TicketCategory.handledBy(currentUser), currentUser);
 
         List<Ticket> tickets = queue.stream()
                 .filter(t -> status == null || status.isEmpty() || t.getStatus().name().equals(status))
@@ -71,14 +67,14 @@ public class AcademicDashboardController {
         model.addAttribute("totalTickets", queue.size());
         model.addAttribute("openTickets", countStatus(queue, Ticket.TicketStatus.OPEN));
         model.addAttribute("inProgressTickets", countStatus(queue, Ticket.TicketStatus.IN_PROGRESS));
-        model.addAttribute("resolvedTickets", countStatus(queue, Ticket.TicketStatus.RESOLVED));
+        model.addAttribute("resolvedTickets", queue.stream().filter(Ticket::isFinished).count());
 
         // Unclaimed tickets: how long they have waited, and the hours left before automatic assignment
         LocalDateTime now = LocalDateTime.now();
         Map<Long, String> waited = new HashMap<>();
         Map<Long, Long> hoursToAuto = new HashMap<>();
         for (Ticket t : queue) {
-            if (t.getStatus() == Ticket.TicketStatus.RESOLVED) continue;
+            if (t.isFinished()) continue;
             Duration age = Duration.between(t.getCreatedAt(), now);
             waited.put(t.getId(), describe(age));
             if (t.getAssignedTo() == null) {

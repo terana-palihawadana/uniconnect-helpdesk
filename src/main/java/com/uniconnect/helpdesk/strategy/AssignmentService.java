@@ -7,6 +7,8 @@ import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.SystemNoteService;
 import com.uniconnect.helpdesk.service.TicketHistoryService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -21,6 +23,8 @@ import java.util.stream.Collectors;
 @Lazy(false)
 @Service
 public class AssignmentService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AssignmentService.class);
 
     @Autowired
     private TicketRepository ticketRepository;
@@ -62,8 +66,7 @@ public class AssignmentService {
             ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
             ticketRepository.save(ticket);
             record(ticket, "Ticket Assigned", staff.getUsername() + " is now handling this ticket", staff);
-            System.out.println("[ManualAssign] Ticket " + ticket.getTicketId() +
-                    " assigned to " + staff.getUsername());
+            logger.info("Ticket {} claimed by {}", ticket.getTicketId(), staff.getUsername());
         }
 
         // Automatic Round-Robin (after 24h)
@@ -82,17 +85,20 @@ public class AssignmentService {
                 ticketRepository.save(ticket);
                 record(ticket, "Ticket Assigned",
                         "Automatically assigned to " + assignedStaff.getUsername() + " after 24 hours", null);
-                System.out.println("[AutoAssign] Ticket " + ticket.getTicketId() +
-                        " auto-assigned to " + assignedStaff.getUsername());
+                logger.info("Ticket {} assigned automatically to {}", ticket.getTicketId(), assignedStaff.getUsername());
             } else {
-                System.out.println("[AutoAssign] No eligible staff found for " + ticket.getTicketId());
+                logger.warn("No staff available to take ticket {}", ticket.getTicketId());
             }
         }
     }
 
     // Resolve
     public void resolveTicket(Ticket ticket, User staff) {
+        if (ticket.isFinished()) {
+            throw new IllegalStateException("This ticket is already " + ticket.getStatus().getLabel().toLowerCase() + ".");
+        }
         ticket.setStatus(Ticket.TicketStatus.RESOLVED);
+        ticket.setResolvedAt(LocalDateTime.now());
         ticketRepository.save(ticket);
         record(ticket, "Ticket Resolved", "Marked as resolved by " + staff.getUsername(), staff);
     }
@@ -111,21 +117,27 @@ public class AssignmentService {
     // Show the change in the conversation and in the history (no actor means the system did it)
     private void record(Ticket ticket, String action, String message, User actor) {
         systemNoteService.createSystemNote(ticket, null, message, actor, SystemNote.NoteType.TICKET_STATUS);
-        ticketHistoryService.logHistory(ticket, action, actor == null ? "System" : actor.getUsername(), message);
+        ticketHistoryService.logHistory(ticket, action, actor, message);
+    }
+
+    // Resolved tickets close once the student has had a week to reply
+    @Scheduled(fixedRate = 3600000) // every hour
+    public void closeResolvedTickets() {
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(Ticket.CLOSE_AFTER_DAYS);
+        for (Ticket ticket : ticketRepository.findByStatusAndResolvedAtBefore(Ticket.TicketStatus.RESOLVED, cutoff)) {
+            ticket.setStatus(Ticket.TicketStatus.CLOSED);
+            ticketRepository.save(ticket);
+            record(ticket, "Ticket Closed",
+                    "Closed automatically " + Ticket.CLOSE_AFTER_DAYS + " days after it was resolved", null);
+        }
     }
 
     // Background Auto Assignment Job
     @Scheduled(fixedRate = 300000) // every 5 minutes
     public void autoAssignUnassignedTickets() {
-        List<Ticket> unassignedTickets = ticketRepository.findAll().stream()
-                .filter(t -> t.getAssignedTo() == null && t.getStatus() == Ticket.TicketStatus.OPEN)
-                .toList();
-
-        for (Ticket t : unassignedTickets) {
-            Duration age = Duration.between(t.getCreatedAt(), LocalDateTime.now());
-            if (age.toHours() >= 24) {
-                assignTicket(t, null, false);
-            }
+        LocalDateTime dayAgo = LocalDateTime.now().minusHours(24);
+        for (Ticket t : ticketRepository.findByStatusAndAssignedToIsNullAndCreatedAtBefore(Ticket.TicketStatus.OPEN, dayAgo)) {
+            assignTicket(t, null, false);
         }
     }
 }

@@ -52,6 +52,7 @@
                         <small sec:authorize="hasRole('ACADEMIC')">Academic staff</small>
                         <small sec:authorize="hasRole('SUPPORT')">Support staff</small>
                         <small sec:authorize="hasRole('ADMIN')">Admin</small>
+                        <a class="uc-account-link" th:href="@{/account/password}">Change password</a>
                         <form th:action="@{/logout}" method="post">
                             <button type="submit">Log out</button>
                         </form>
@@ -143,7 +144,7 @@
 
 <!-- Password field with a Show button -->
 <div th:fragment="password(id, autocomplete)" class="uc-password">
-    <input type="password" th:id="${id}" name="password" th:attr="autocomplete=${autocomplete},minlength=${autocomplete == 'new-password' ? 6 : null}" required>
+    <input type="password" th:id="${id}" th:name="${id}" th:attr="autocomplete=${autocomplete},minlength=${autocomplete == 'new-password' ? 8 : null},maxlength=${autocomplete == 'new-password' ? 72 : null}" required>
     <button type="button" data-reveal aria-pressed="false" th:attr="aria-controls=${id}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         <span>Show</span>
@@ -151,7 +152,8 @@
 </div>
 
 <!-- Number of replies the signed-in person has not opened yet -->
-<span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread" th:text="${count} + ' new'">1 new</span>
+<span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread"
+      th:title="${count} + (${count == 1} ? ' new reply' : ' new replies')"><span th:text="${count}">1</span><span class="visually-hidden"> new</span></span>
 
 <!-- Ticket title with its ID underneath -->
 <div th:fragment="ticketName(ticket)" class="uc-ticket">

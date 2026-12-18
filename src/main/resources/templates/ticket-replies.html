@@ -25,7 +25,7 @@
                 </div>
             </div>
             <div class="uc-band-actions">
-                <form th:if="${mineTicket and ticket.status.name() != 'RESOLVED'}" th:action="@{/academic/tickets/resolve/{id}(id=${ticket.id})}" method="post">
+                <form th:if="${mineTicket and !ticket.finished}" th:action="@{/academic/tickets/resolve/{id}(id=${ticket.id})}" method="post">
                     <button type="submit" class="btn btn-primary">Mark as resolved</button>
                 </form>
                 <form th:if="${ticket.assignedTo == null and ticket.status.name() == 'OPEN'}" th:action="@{/academic/tickets/assign/{id}(id=${ticket.id})}" method="post">
@@ -99,7 +99,7 @@
                 </th:block>
             </ol>
 
-            <form class="uc-panel uc-composer" th:if="${mineTicket}" th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
+            <form class="uc-panel uc-composer" th:if="${mineTicket and !ticket.closed}" th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="subject" th:value="|Re: ${ticket.title}|">
                 <label class="uc-field">
                     <span class="uc-field-label">Reply to the student</span>
@@ -115,7 +115,8 @@
                     <button type="submit" class="btn btn-primary">Send reply</button>
                 </div>
             </form>
-            <p class="uc-panel uc-composer-note uc-locked" th:unless="${mineTicket}">
+            <p class="uc-panel uc-composer-note uc-locked" th:if="${ticket.closed}">This ticket is closed, so the conversation has ended.</p>
+            <p class="uc-panel uc-composer-note uc-locked" th:unless="${mineTicket or ticket.closed}">
                 <th:block th:if="${ticket.assignedTo == null}">Claim this ticket to reply to the student.</th:block>
                 <th:block th:if="${ticket.assignedTo != null}" th:text="'Only ' + ${ticket.assignedTo.username} + ', who handles this ticket, can reply.'">Only dr.perera can reply.</th:block>
             </p>

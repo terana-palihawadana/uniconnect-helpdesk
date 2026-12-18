@@ -41,7 +41,7 @@
                     <time th:text="${#temporals.format(h.createdAt, 'd MMM yyyy, HH:mm')}">2 Dec 2026, 10:12</time>
                 </div>
                 <p th:if="${h.details != null and !#strings.isEmpty(h.details)}" th:text="${h.details}">Open to In progress</p>
-                <small th:if="${h.performedBy != null}" th:text="'By ' + ${h.performedBy}">By ui.preview</small>
+                <small th:text="${h.automatic} ? 'Automatic' : 'By ' + ${h.performerName}">By ui.preview</small>
             </li>
         </ol>
     </section>

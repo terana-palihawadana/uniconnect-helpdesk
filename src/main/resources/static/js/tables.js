@@ -5,7 +5,8 @@
 //   <table data-table="toolbar" data-search="Search by title or ticket ID" data-count-label="tickets">
 //                                tabs, search and dropdowns in one row above the table (no card),
 //                                and a "Showing 8 of 12 tickets" line under it
-//   <table data-table="toolbar" data-remember>   keeps the chosen tab, search and dropdowns for the session
+//   <table data-table="toolbar" data-remember>   keeps the chosen tab, search, dropdowns and page for the session
+//   <table data-table="toolbar" data-page-size="50">   rows per page (25 if not set); page buttons appear when needed
 //   <th data-tabs="All">             (toolbar) tabs with a count for each value of that column
 //   <th data-tabs="All" data-tab-values="Open,In progress,Resolved">   tabs always shown, even with no rows
 //   <th data-filter="All statuses">  adds a dropdown for that column
@@ -48,6 +49,7 @@
                     var order = compare(sortKey(a.cells[col]), sortKey(b.cells[col]));
                     return down ? -order : order;
                 }).forEach(function (row) { body.appendChild(row); });
+                table.dispatchEvent(new Event('uc-sorted'));
             });
         });
     }
@@ -163,6 +165,7 @@
                 tab.setAttribute('aria-pressed', value === '');
                 tab.addEventListener('click', function () {
                     tabValue = value;
+                    page = 1;
                     tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === tab); });
                     apply();
                 });
@@ -200,32 +203,90 @@
         });
         bar.appendChild(fields);
 
-        var searchable = rows.map(function (row) {
-            return Array.from(row.cells).filter(function (cell, col) {
+        var searchable = new Map(rows.map(function (row) {
+            return [row, Array.from(row.cells).filter(function (cell, col) {
                 return !heads[col].hasAttribute('data-plain');
-            }).map(text).join(' ').toLowerCase();
-        });
+            }).map(text).join(' ').toLowerCase()];
+        }));
+        var foot = document.createElement('div');
+        foot.className = 'uc-table-foot';
         var note = document.createElement('p');
         note.className = 'uc-table-note';
         note.setAttribute('role', 'status');
-        box.after(note);
+        var pager = document.createElement('nav');
+        pager.className = 'uc-pager';
+        pager.setAttribute('aria-label', 'Pages');
+        foot.append(note, pager);
+        box.after(foot);
         var label = table.dataset.countLabel || 'rows';
+        var pageSize = parseInt(table.dataset.pageSize, 10) || 25;
+        var page = 1;
+
+        // Page numbers to offer: the first, the last, and the ones next to the current page
+        function pageList(count) {
+            var list = [];
+            for (var n = 1; n <= count; n++) {
+                if (n === 1 || n === count || Math.abs(n - page) <= 1) list.push(n);
+                else if (list[list.length - 1] !== '…') list.push('…');
+            }
+            return list;
+        }
+        function pageButton(content, target, extra) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = content;
+            if (extra) button.className = extra;
+            if (target === null) button.disabled = true;
+            else button.addEventListener('click', function () {
+                page = target;
+                apply();
+                save();
+                if (box.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' });
+            });
+            return button;
+        }
 
         function apply() {
             var words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-            var shown = 0;
-            rows.forEach(function (row, i) {
-                var match = words.every(function (word) { return searchable[i].includes(word); })
+            // Rows in their current order, which changes when a heading is sorted
+            var matches = Array.from(body.rows).filter(function (row) {
+                return words.every(function (word) { return searchable.get(row).includes(word); })
                     && (!tabValue || text(row.cells[tabCol]) === tabValue)
                     && selects.every(function (f) { return !f.select.value || text(row.cells[f.col]) === f.select.value; });
-                row.hidden = !match;
-                if (match) shown++;
             });
+            var shown = matches.length;
+            var pages = Math.max(1, Math.ceil(shown / pageSize));
+            page = Math.min(Math.max(page, 1), pages);
+            var first = (page - 1) * pageSize;
+            var onPage = new Set(matches.slice(first, first + pageSize));
+            rows.forEach(function (row) { row.hidden = !onPage.has(row); });
+
+            var of = shown === rows.length ? rows.length + ' ' + label : shown + ' matching ' + label;
             note.textContent = shown === 0 ? 'Nothing matches. Try another search or filter.'
+                : pages > 1 ? 'Showing ' + (first + 1) + '–' + Math.min(first + pageSize, shown) + ' of ' + of + '.'
                 : rows.length === 1 ? 'Showing 1 ' + label.replace(/s$/, '') + '.'
                 : shown === rows.length ? 'Showing all ' + rows.length + ' ' + label + '.'
                 : 'Showing ' + shown + ' of ' + rows.length + ' ' + label + '.';
             box.hidden = shown === 0;
+
+            pager.replaceChildren();
+            pager.hidden = pages < 2;
+            if (pages < 2) return;
+            pager.appendChild(pageButton('← Previous', page > 1 ? page - 1 : null, 'uc-pager-edge'));
+            pageList(pages).forEach(function (n) {
+                if (n === '…') {
+                    var gap = document.createElement('span');
+                    gap.className = 'uc-pager-gap';
+                    gap.textContent = '…';
+                    pager.appendChild(gap);
+                    return;
+                }
+                var button = pageButton(String(n), n);
+                button.setAttribute('aria-label', 'Page ' + n);
+                if (n === page) button.setAttribute('aria-current', 'page');
+                pager.appendChild(button);
+            });
+            pager.appendChild(pageButton('Next →', page < pages ? page + 1 : null, 'uc-pager-edge'));
         }
         // data-remember: keep the tab, search and dropdowns for this page until the browser tab closes,
         // so they survive actions that reload the page (such as claiming a ticket)
@@ -233,7 +294,7 @@
         function save() {
             if (!memoryKey) return;
             sessionStorage.setItem(memoryKey, JSON.stringify({
-                tab: tabValue, search: search.value,
+                tab: tabValue, search: search.value, page: page,
                 selects: selects.map(function (f) { return f.select.value; })
             }));
         }
@@ -241,6 +302,7 @@
             var saved = memoryKey && JSON.parse(sessionStorage.getItem(memoryKey) || 'null');
             if (!saved) return;
             search.value = saved.search || '';
+            page = saved.page || 1;
             selects.forEach(function (f, i) {
                 var value = (saved.selects || [])[i] || '';
                 if (Array.from(f.select.options).some(function (o) { return o.value === value; })) f.select.value = value;
@@ -252,8 +314,10 @@
                 });
             }
         }
-        fields.addEventListener('input', function () { apply(); save(); });
+        // A new search, filter, tab or order starts again from the first page
+        fields.addEventListener('input', function () { page = 1; apply(); save(); });
         bar.addEventListener('click', function (e) { if (e.target.closest('.uc-tabs button')) save(); });
+        table.addEventListener('uc-sorted', function () { page = 1; apply(); save(); });
         box.before(bar);
         restore();
         apply();

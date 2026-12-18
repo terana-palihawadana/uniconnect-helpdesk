@@ -1,5 +1,6 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.config.LoginAttempts;
 import com.uniconnect.helpdesk.config.SecurityConfig;
 import com.uniconnect.helpdesk.entity.Attachment;
 import com.uniconnect.helpdesk.entity.Reply;
@@ -38,7 +39,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest({AttachmentController.class, FileController.class, ReplyController.class, TicketController.class})
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, LoginAttempts.class})
 class TicketPrivacyTest {
 
     @Autowired private MockMvc mvc;

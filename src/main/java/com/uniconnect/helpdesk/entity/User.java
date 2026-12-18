@@ -63,6 +63,10 @@ public class User {
     @OneToMany(mappedBy = "triggeredBy")
     private List<SystemNote> systemNotes = new ArrayList<>();
 
+    // Ticket history entries by this user → keep, set NULL
+    @OneToMany(mappedBy = "user")
+    private List<TicketHistory> historyEntries = new ArrayList<>();
+
     // Helper Methods
     public boolean hasRole(String roleName) {
         if (role == null || roleName == null) return false;
@@ -122,6 +126,12 @@ public class User {
         if (systemNotes != null) {
             for (SystemNote n : systemNotes) {
                 n.setTriggeredBy(null);
+            }
+        }
+        if (historyEntries != null) {
+            for (TicketHistory h : historyEntries) {
+                h.setUser(null);
+                h.setPerformedBy(FORMER_STAFF);
             }
         }
     }

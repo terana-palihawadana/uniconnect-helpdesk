@@ -1,5 +1,6 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.config.LoginAttempts;
 import com.uniconnect.helpdesk.config.SecurityConfig;
 import com.uniconnect.helpdesk.entity.Feedback;
 import com.uniconnect.helpdesk.entity.Ticket;
@@ -24,7 +25,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @WebMvcTest(AdminFeedbackController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, LoginAttempts.class})
 class AdminFeedbackTest {
 
     @Autowired private MockMvc mvc;

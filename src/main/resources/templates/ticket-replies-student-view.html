@@ -75,7 +75,7 @@
                 </th:block>
             </ol>
 
-            <form class="uc-panel uc-composer" th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
+            <form class="uc-panel uc-composer" th:unless="${ticket.closed}" th:action="@{/replies/ticket/{id}/add(id=${ticket.id})}" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="subject" th:value="|Re: ${ticket.title}|">
                 <label class="uc-field">
                     <span class="uc-field-label">Reply</span>
@@ -91,6 +91,9 @@
                     <button type="submit" class="btn btn-primary">Send reply</button>
                 </div>
             </form>
+            <p class="uc-panel uc-composer-note uc-locked" th:if="${ticket.closed}">
+                This ticket is closed. <a th:href="@{/tickets/submit}">Submit a new ticket</a> if you still need help.
+            </p>
         </div>
 
         <aside class="uc-side">

@@ -14,6 +14,8 @@ import com.uniconnect.helpdesk.storage.FileStorage;
 import com.uniconnect.helpdesk.storage.StorageException;
 import com.uniconnect.helpdesk.strategy.AssignmentContext;
 import com.uniconnect.helpdesk.strategy.RoundRobinAssignment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,6 +28,8 @@ import java.util.UUID;
 
 @Service
 public class TicketService {
+
+    private static final Logger logger = LoggerFactory.getLogger(TicketService.class);
 
     @Autowired
     private TicketRepository ticketRepository;
@@ -56,9 +60,8 @@ public class TicketService {
         Ticket ticket = new Ticket();
         copyForm(submitted, ticket);
 
-        String ticketId = "TKT-" + System.currentTimeMillis() + "-" +
-                UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        ticket.setTicketId(ticketId);
+        // The readable number comes from the database id, so it is only known after the first save
+        ticket.setTicketId("UC-NEW-" + UUID.randomUUID());
 
         ticket.setSubmittedBy(user);
         ticket.setCreatedAt(LocalDateTime.now());
@@ -68,7 +71,9 @@ public class TicketService {
             ticket.setAttachmentPath(FileUploads.store(file, fileStorage, "attachment_"));
         }
 
-        return ticketRepository.save(ticket);
+        Ticket saved = ticketRepository.save(ticket);
+        saved.setTicketId(Ticket.readableId(saved.getCreatedAt().getYear(), saved.getId()));
+        return ticketRepository.save(saved);
     }
 
     public Ticket updateTicket(Long ticketId, Ticket updatedTicket, MultipartFile file, User user) {
@@ -79,14 +84,11 @@ public class TicketService {
             throw new RuntimeException("Unauthorized to update this ticket");
         }
 
-        boolean categoryChanged = existingTicket.getCategory() != updatedTicket.getCategory();
-        copyForm(updatedTicket, existingTicket);
-        // A ticket moved to another team goes back to the queue, so the right people pick it up
-        if (categoryChanged && existingTicket.getStatus() == Ticket.TicketStatus.IN_PROGRESS
-                && !existingTicket.isHandledBy(existingTicket.getAssignedTo())) {
-            existingTicket.setAssignedTo(null);
-            existingTicket.setStatus(Ticket.TicketStatus.OPEN);
+        if (!existingTicket.isEditable()) {
+            throw new IllegalStateException(Ticket.NOT_EDITABLE);
         }
+
+        copyForm(updatedTicket, existingTicket);
         existingTicket.setUpdatedAt(LocalDateTime.now());
 
         String replacedFile = null;
@@ -161,7 +163,7 @@ public class TicketService {
         try {
             fileStorage.delete(name);
         } catch (StorageException e) {
-            System.err.println("Failed to delete file " + name + ": " + e.getCause().getMessage());
+            logger.warn("Could not delete file {}", name, e);
         }
     }
 

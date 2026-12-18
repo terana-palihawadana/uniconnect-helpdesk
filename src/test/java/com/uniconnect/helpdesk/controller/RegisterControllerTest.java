@@ -53,4 +53,27 @@ class RegisterControllerTest {
         assertEquals("redirect:/login?registered", view);
         verify(userRepository).save(argThat(user -> "STUDENT".equals(user.getRole())));
     }
+
+    @Test
+    void shortPasswordIsRefused() {
+        Model model = new ExtendedModelMap();
+
+        String view = controller.register("alice", "short1", "STUDENT", "alice@example.com", model);
+
+        assertEquals("register", view);
+        assertEquals("Password must be at least 8 characters long.", model.getAttribute("error"));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void databaseErrorIsNotShownToTheVisitor() {
+        when(passwordEncoder.encode("secret123")).thenReturn("hashed");
+        when(userRepository.save(any())).thenThrow(new IllegalStateException("could not execute statement on table users"));
+        Model model = new ExtendedModelMap();
+
+        String view = controller.register("alice", "secret123", "STUDENT", "alice@example.com", model);
+
+        assertEquals("register", view);
+        assertEquals("Registration failed. Please try again.", model.getAttribute("error"));
+    }
 }

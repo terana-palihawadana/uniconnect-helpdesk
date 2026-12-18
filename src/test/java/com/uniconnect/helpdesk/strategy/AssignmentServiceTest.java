@@ -77,7 +77,8 @@ class AssignmentServiceTest {
     void automaticAssignmentPicksFromTheRightTeam() {
         User support = staff(7, "SUPPORT");
         Ticket ticket = ticket(Ticket.TicketCategory.ADMINISTRATION);
-        when(ticketRepository.findAll()).thenReturn(List.of(ticket));
+        when(ticketRepository.findByStatusAndAssignedToIsNullAndCreatedAtBefore(eq(Ticket.TicketStatus.OPEN), any()))
+                .thenReturn(List.of(ticket));
         when(userRepository.findByRole("SUPPORT")).thenReturn(List.of(support));
         when(userRepository.findById(7L)).thenReturn(Optional.of(support));
         when(assignmentContext.assign(List.of(7), ticket)).thenReturn(7);
@@ -86,6 +87,42 @@ class AssignmentServiceTest {
 
         assertSame(support, ticket.getAssignedTo());
         assertEquals(Ticket.TicketStatus.IN_PROGRESS, ticket.getStatus());
+    }
+
+    @Test
+    void eachTeamHandlesItsOwnCategories() {
+        assertEquals(List.of(Ticket.TicketCategory.ACADEMIC), Ticket.TicketCategory.handledBy(staff(1, "ACADEMIC")));
+        assertEquals(List.of(Ticket.TicketCategory.IT_SERVICES, Ticket.TicketCategory.ADMINISTRATION),
+                Ticket.TicketCategory.handledBy(staff(2, "SUPPORT")));
+        assertEquals(List.of(), Ticket.TicketCategory.handledBy(staff(3, "STUDENT")));
+    }
+
+    @Test
+    void resolvingRecordsWhenAndCannotBeDoneTwice() {
+        User support = staff(7, "SUPPORT");
+        Ticket ticket = ticket(Ticket.TicketCategory.IT_SERVICES);
+        ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
+
+        assignmentService.resolveTicket(ticket, support);
+
+        assertEquals(Ticket.TicketStatus.RESOLVED, ticket.getStatus());
+        assertNotNull(ticket.getResolvedAt());
+        verify(ticketHistoryService).logHistory(ticket, "Ticket Resolved", support, "Marked as resolved by support7");
+        assertThrows(IllegalStateException.class, () -> assignmentService.resolveTicket(ticket, support));
+    }
+
+    @Test
+    void resolvedTicketsCloseAfterAWeek() {
+        Ticket old = ticket(Ticket.TicketCategory.IT_SERVICES);
+        old.setStatus(Ticket.TicketStatus.RESOLVED);
+        when(ticketRepository.findByStatusAndResolvedAtBefore(eq(Ticket.TicketStatus.RESOLVED), any()))
+                .thenReturn(List.of(old));
+
+        assignmentService.closeResolvedTickets();
+
+        assertEquals(Ticket.TicketStatus.CLOSED, old.getStatus());
+        verify(ticketRepository).save(old);
+        verify(ticketHistoryService).logHistory(eq(old), eq("Ticket Closed"), isNull(), anyString());
     }
 
     @Test
