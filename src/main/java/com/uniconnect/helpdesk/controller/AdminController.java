@@ -203,7 +203,7 @@ public class AdminController {
         } catch (Exception e) {
             System.err.println("Error creating user: " + e.getMessage());
             e.printStackTrace();
-            redirectAttributes.addFlashAttribute("error", "Failed to create user: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "The user could not be created. Please try again.");
         }
 
         return "redirect:/admin/users";
