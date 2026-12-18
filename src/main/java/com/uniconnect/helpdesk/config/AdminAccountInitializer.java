@@ -2,6 +2,7 @@ package com.uniconnect.helpdesk.config;
 
 import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.UserRepository;
+import com.uniconnect.helpdesk.service.PasswordRules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,8 +50,9 @@ public class AdminAccountInitializer implements ApplicationRunner {
             return;
         }
 
-        if (password.length() < 6) {
-            logger.warn("app.admin.password must be at least 6 characters; admin account not created.");
+        String passwordProblem = PasswordRules.problem(password, username);
+        if (passwordProblem != null) {
+            logger.warn("app.admin.password is not accepted ({}); admin account not created.", passwordProblem);
             return;
         }
 

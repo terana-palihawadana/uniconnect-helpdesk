@@ -6,6 +6,7 @@ import com.uniconnect.helpdesk.repository.TicketHistoryRepository;
 import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.AccountService;
+import com.uniconnect.helpdesk.service.PasswordRules;
 import com.uniconnect.helpdesk.service.TicketService;
 import com.uniconnect.helpdesk.strategy.AssignmentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -162,8 +163,9 @@ public class AdminController {
                 return "redirect:/admin/users";
             }
 
-            if (password.length() < 6) {
-                redirectAttributes.addFlashAttribute("error", "Password must be at least 6 characters long");
+            String passwordProblem = PasswordRules.problem(password, username);
+            if (passwordProblem != null) {
+                redirectAttributes.addFlashAttribute("error", passwordProblem);
                 return "redirect:/admin/users";
             }
 
