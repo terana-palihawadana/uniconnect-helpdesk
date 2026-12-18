@@ -135,15 +135,9 @@ public class AssignmentService {
     // Background Auto Assignment Job
     @Scheduled(fixedRate = 300000) // every 5 minutes
     public void autoAssignUnassignedTickets() {
-        List<Ticket> unassignedTickets = ticketRepository.findAll().stream()
-                .filter(t -> t.getAssignedTo() == null && t.getStatus() == Ticket.TicketStatus.OPEN)
-                .toList();
-
-        for (Ticket t : unassignedTickets) {
-            Duration age = Duration.between(t.getCreatedAt(), LocalDateTime.now());
-            if (age.toHours() >= 24) {
-                assignTicket(t, null, false);
-            }
+        LocalDateTime dayAgo = LocalDateTime.now().minusHours(24);
+        for (Ticket t : ticketRepository.findByStatusAndAssignedToIsNullAndCreatedAtBefore(Ticket.TicketStatus.OPEN, dayAgo)) {
+            assignTicket(t, null, false);
         }
     }
 }

@@ -77,7 +77,8 @@ class AssignmentServiceTest {
     void automaticAssignmentPicksFromTheRightTeam() {
         User support = staff(7, "SUPPORT");
         Ticket ticket = ticket(Ticket.TicketCategory.ADMINISTRATION);
-        when(ticketRepository.findAll()).thenReturn(List.of(ticket));
+        when(ticketRepository.findByStatusAndAssignedToIsNullAndCreatedAtBefore(eq(Ticket.TicketStatus.OPEN), any()))
+                .thenReturn(List.of(ticket));
         when(userRepository.findByRole("SUPPORT")).thenReturn(List.of(support));
         when(userRepository.findById(7L)).thenReturn(Optional.of(support));
         when(assignmentContext.assign(List.of(7), ticket)).thenReturn(7);
@@ -86,6 +87,14 @@ class AssignmentServiceTest {
 
         assertSame(support, ticket.getAssignedTo());
         assertEquals(Ticket.TicketStatus.IN_PROGRESS, ticket.getStatus());
+    }
+
+    @Test
+    void eachTeamHandlesItsOwnCategories() {
+        assertEquals(List.of(Ticket.TicketCategory.ACADEMIC), Ticket.TicketCategory.handledBy(staff(1, "ACADEMIC")));
+        assertEquals(List.of(Ticket.TicketCategory.IT_SERVICES, Ticket.TicketCategory.ADMINISTRATION),
+                Ticket.TicketCategory.handledBy(staff(2, "SUPPORT")));
+        assertEquals(List.of(), Ticket.TicketCategory.handledBy(staff(3, "STUDENT")));
     }
 
     @Test

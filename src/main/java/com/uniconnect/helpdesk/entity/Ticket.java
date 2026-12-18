@@ -149,6 +149,11 @@ public class Ticket {
         TicketCategory(String label, String staffRole) { this.label = label; this.staffRole = staffRole; }
         public String getLabel() { return label; }
         public String getStaffRole() { return staffRole; }
+
+        // The types of ticket a staff member's team answers
+        public static java.util.List<TicketCategory> handledBy(User staff) {
+            return java.util.Arrays.stream(values()).filter(c -> staff != null && staff.hasRole(c.staffRole)).toList();
+        }
     }
 
     public enum TicketPriority {

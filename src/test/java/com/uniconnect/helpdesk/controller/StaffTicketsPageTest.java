@@ -59,18 +59,15 @@ class StaffTicketsPageTest {
         staff.setRole("SUPPORT");
         Ticket open = ticket(1, Ticket.TicketStatus.OPEN, staff);
         open.setCreatedAt(LocalDateTime.now());
-        Ticket academic = ticket(2, Ticket.TicketStatus.OPEN, staff);
-        academic.setCreatedAt(LocalDateTime.now());
-        academic.setCategory(Ticket.TicketCategory.ACADEMIC);
-        academic.setAssignedTo(null);
         when(userRepository.findByUsername("support")).thenReturn(staff);
-        when(ticketRepository.findAll()).thenReturn(List.of(open, academic));
+        // The database returns only the categories support staff handle
+        when(ticketRepository.findQueue(List.of(Ticket.TicketCategory.IT_SERVICES, Ticket.TicketCategory.ADMINISTRATION), staff))
+                .thenReturn(List.of(open));
 
         // The tabs and dropdowns are drawn by tables.js, which keeps them for the session (data-remember)
         mvc.perform(get("/academic/dashboard").with(user("support").roles("SUPPORT")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("TKT-1")))
-                .andExpect(content().string(not(containsString("TKT-2"))))
                 .andExpect(content().string(containsString("data-remember")));
     }
 
