@@ -303,6 +303,8 @@
     box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
 .uc-pager .uc-pager-edge { border-color: var(--uc-line); background: #fff; }
 .uc-pager .uc-pager-edge:disabled { color: #c0c4cc; border-color: #f0f1f3; }
+/* Holds the place of a button that is not offered, so the buttons in other rows line up */
+.uc-keep-space { visibility: hidden; }
 .uc-pager-gap { min-width: 20px; text-align: center; color: var(--uc-muted); }
 a.uc-ticket { display: block; text-decoration: none; }
 a.uc-ticket:hover > :first-child { text-decoration: underline; }
@@ -553,6 +555,11 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 /* Unread replies */
 .uc-count-chip { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--uc-hover); color: var(--uc-heading); font-size: .74rem; font-weight: 600; }
 .uc-unread { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #2563eb; color: #fff; font-size: .74rem; font-weight: 600; }
+/* On a button the count sits on its corner, so every button keeps the same width */
+.uc-app .btn:has(> .uc-unread) { position: relative; }
+.uc-app .btn > .uc-unread { position: absolute; top: -9px; right: -9px; margin: 0; min-width: 16px; height: 16px; padding: 0 4px;
+    display: inline-flex; align-items: center; justify-content: center; box-sizing: content-box;
+    border: 2px solid #fff; border-radius: 999px; background: #1a66e0; color: #fff; font-size: .68rem; font-weight: 700; line-height: 1; }
 .uc-card .uc-unread { margin: 0; background: var(--uc-hover); color: var(--uc-ink); font-weight: 500; }
 
 /* Feedback stars */

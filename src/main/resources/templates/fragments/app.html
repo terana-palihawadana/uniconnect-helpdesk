@@ -152,7 +152,8 @@
 </div>
 
 <!-- Number of replies the signed-in person has not opened yet -->
-<span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread" th:text="${count} + ' new'">1 new</span>
+<span th:fragment="unread(count)" th:if="${count != null and count > 0}" class="uc-unread"
+      th:title="${count} + (${count == 1} ? ' new reply' : ' new replies')"><span th:text="${count}">1</span><span class="visually-hidden"> new</span></span>
 
 <!-- Ticket title with its ID underneath -->
 <div th:fragment="ticketName(ticket)" class="uc-ticket">

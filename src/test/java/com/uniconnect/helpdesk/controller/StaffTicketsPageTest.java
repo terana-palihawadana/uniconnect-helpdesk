@@ -84,7 +84,7 @@ class StaffTicketsPageTest {
 
         mvc.perform(get("/academic/my-assigned-tickets").with(user("support").roles("SUPPORT")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("2 new")))
+                .andExpect(content().string(containsString("title=\"2 new replies\"")))
                 .andExpect(content().string(containsString("/academic/tickets/resolve/1")))
                 .andExpect(content().string(not(containsString("/academic/tickets/resolve/2"))));
     }
