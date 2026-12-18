@@ -19,6 +19,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
             <span>The username or password is incorrect. Check them and try again.</span>
         </div>
+        <div th:if="${param.locked}" class="alert alert-danger" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span>Too many attempts with this username. Wait 15 minutes, then try again.</span>
+        </div>
         <div th:if="${param.registered}" class="alert alert-success" role="status">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
             <span>Your account is ready. Sign in to continue.</span>

@@ -42,7 +42,8 @@ public class StudentFeedbackController {
             return "redirect:/login";
         }
 
-        List<Ticket> resolvedTickets = ticketRepository.findBySubmittedByAndStatus(student, Ticket.TicketStatus.RESOLVED);
+        List<Ticket> resolvedTickets = ticketRepository.findBySubmittedByAndStatusIn(student,
+                List.of(Ticket.TicketStatus.RESOLVED, Ticket.TicketStatus.CLOSED));
 
         // Associate feedback with each ticket
         for (Ticket ticket : resolvedTickets) {
@@ -65,7 +66,7 @@ public class StudentFeedbackController {
             User student = userRepository.findByUsername(userDetails.getUsername());
             Ticket ticket = ticketRepository.findById(ticketId).orElseThrow();
 
-            if (!ticket.getSubmittedBy().getId().equals(student.getId()) || ticket.getStatus() != Ticket.TicketStatus.RESOLVED) {
+            if (!ticket.getSubmittedBy().getId().equals(student.getId()) || !ticket.isFinished()) {
                 redirectAttributes.addFlashAttribute("error", "Invalid ticket");
                 return "redirect:/student/feedback";
             }

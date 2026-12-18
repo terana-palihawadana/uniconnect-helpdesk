@@ -127,6 +127,20 @@ class DeletedAccountTest {
     }
 
     @Test
+    void theHistoryKeepsTheirStepsWithoutTheirName() throws Exception {
+        Ticket ticket = answeredTicket();
+        mvc.perform(get("/admin/history/ticket/" + ticket.getId()).with(user("admin").roles("ADMIN")))
+                .andExpect(content().string(containsString("By lecturer")));
+
+        deleteLecturer();
+
+        mvc.perform(get("/admin/history/ticket/" + ticket.getId()).with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(containsString("Ticket Assigned"),
+                        containsString("By Former staff member"), not(containsString("By lecturer")))));
+    }
+
+    @Test
     void theirRepliesStayInTheConversation() throws Exception {
         Ticket ticket = answeredTicket();
         User colleague = account("colleague", "ACADEMIC");

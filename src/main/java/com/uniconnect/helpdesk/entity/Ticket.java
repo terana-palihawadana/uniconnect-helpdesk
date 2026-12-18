@@ -14,6 +14,11 @@ public class Ticket {
     // Conversation pages mix tickets, replies and system notes in one list; templates cannot check classes
     public String getTimelineType() { return "ticket"; }
 
+    // The number people see and quote, such as UC-2026-0042
+    public static String readableId(int year, long id) {
+        return String.format("UC-%d-%04d", year, id);
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -45,6 +50,11 @@ public class Ticket {
     private LocalDateTime updatedAt;
 
     private String attachmentPath;
+
+    // When it was last marked as resolved; it closes CLOSE_AFTER_DAYS later unless the student replies
+    private LocalDateTime resolvedAt;
+
+    public static final int CLOSE_AFTER_DAYS = 7;
 
     // -----------------------------
     // Relationships
@@ -92,6 +102,23 @@ public class Ticket {
         this.updatedAt = LocalDateTime.now();
     }
 
+    // Resolved or closed: the work on it is done
+    public boolean isFinished() {
+        return status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED;
+    }
+
+    public boolean isClosed() {
+        return status == TicketStatus.CLOSED;
+    }
+
+    // The student can change the ticket until staff pick it up; after that they add details in the conversation
+    public boolean isEditable() {
+        return status == TicketStatus.OPEN && assignedTo == null;
+    }
+
+    public static final String NOT_EDITABLE =
+            "Staff are already working on this ticket, so it can no longer be edited. Add any details in the conversation.";
+
     // Permission Helpers
 
     // Conversation, history and attachments: the submitter, the staff who handle this type of ticket and admins
@@ -130,6 +157,11 @@ public class Ticket {
         TicketCategory(String label, String staffRole) { this.label = label; this.staffRole = staffRole; }
         public String getLabel() { return label; }
         public String getStaffRole() { return staffRole; }
+
+        // The types of ticket a staff member's team answers
+        public static java.util.List<TicketCategory> handledBy(User staff) {
+            return java.util.Arrays.stream(values()).filter(c -> staff != null && staff.hasRole(c.staffRole)).toList();
+        }
     }
 
     public enum TicketPriority {

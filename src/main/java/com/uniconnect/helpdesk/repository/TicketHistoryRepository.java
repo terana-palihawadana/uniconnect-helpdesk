@@ -15,4 +15,7 @@ public interface TicketHistoryRepository extends JpaRepository<TicketHistory, Lo
 
     // Latest activity across all tickets
     List<TicketHistory> findTop10ByOrderByCreatedAtDesc();
+
+    // Entries that only name the person, from before history was linked to accounts
+    List<TicketHistory> findByUserIsNullAndPerformedByNotIn(List<String> names);
 }

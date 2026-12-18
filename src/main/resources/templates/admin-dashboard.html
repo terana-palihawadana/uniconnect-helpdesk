@@ -60,10 +60,10 @@
             <p th:if="${activity.isEmpty()}" class="uc-muted-text">Nothing has happened yet.</p>
             <ol class="uc-activity" th:unless="${activity.isEmpty()}">
                 <li th:each="entry : ${activity}">
-                    <span th:replace="~{fragments/app :: avatar(${entry.performedBy != null ? entry.performedBy : '?'})}"></span>
+                    <span th:replace="~{fragments/app :: avatar(${entry.performerName})}"></span>
                     <div>
                         <p>
-                            <b th:text="${entry.performedBy}">n.perera</b>
+                            <b th:text="${entry.automatic} ? 'Automatic' : ${entry.performerName}">n.perera</b>
                             <span th:text="${#strings.toLowerCase(entry.action)}">ticket created</span>
                             <a th:if="${entry.ticket != null}" th:href="@{/admin/tickets/details/{id}(id=${entry.ticket.id})}"
                                th:text="${entry.ticket.title}">Wi-Fi drops in the library</a>

@@ -2,6 +2,7 @@ package com.uniconnect.helpdesk.service;
 
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.TicketHistory;
+import com.uniconnect.helpdesk.entity.User;
 import com.uniconnect.helpdesk.repository.TicketHistoryRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -17,13 +18,14 @@ public class TicketHistoryService {
         this.historyRepository = historyRepository;
     }
 
-    // Log history entry
+    // Log history entry; no actor means the system did it
     @Transactional
-    public TicketHistory logHistory(Ticket ticket, String action, String performedBy, String details) {
+    public TicketHistory logHistory(Ticket ticket, String action, User actor, String details) {
         TicketHistory history = new TicketHistory();
         history.setTicket(ticket);
         history.setAction(action);
-        history.setPerformedBy(performedBy);
+        history.setUser(actor);
+        history.setPerformedBy(actor == null ? TicketHistory.SYSTEM : actor.getUsername());
         history.setDetails(details);
         // createdAt is automatically handled by entity's @PrePersist
         return historyRepository.save(history);

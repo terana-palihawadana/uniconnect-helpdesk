@@ -72,7 +72,7 @@ public class StudentDashboardController {
         model.addAttribute("totalTickets", tickets.size());
         model.addAttribute("openTickets", countStatus(tickets, TicketStatus.OPEN));
         model.addAttribute("inProgressTickets", countStatus(tickets, TicketStatus.IN_PROGRESS));
-        model.addAttribute("resolvedTickets", countStatus(tickets, TicketStatus.RESOLVED));
+        model.addAttribute("resolvedTickets", tickets.stream().filter(Ticket::isFinished).count());
         model.addAttribute("upcomingSessions", accepted.size() + pendingSessions);
         model.addAttribute("pendingSessions", pendingSessions);
         model.addAttribute("nextSession", nextSession);

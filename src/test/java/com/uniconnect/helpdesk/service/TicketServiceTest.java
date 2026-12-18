@@ -76,8 +76,36 @@ class TicketServiceTest {
     }
 
     @Test
+    void aTicketCanOnlyBeEditedUntilStaffPickItUp() {
+        User student = new User();
+        student.setId(1L);
+        Ticket ticket = new Ticket();
+        ticket.setSubmittedBy(student);
+        ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
+        ticket.setAssignedTo(new User());
+        when(ticketRepository.findById(5L)).thenReturn(Optional.of(ticket));
+        Ticket form = new Ticket();
+        form.setTitle("Changed");
+        form.setDescription("Changed");
+        form.setCategory(Ticket.TicketCategory.ACADEMIC);
+
+        assertThrows(IllegalStateException.class, () -> ticketService.updateTicket(5L, form, null, student));
+        assertNull(ticket.getTitle());
+
+        ticket.setStatus(Ticket.TicketStatus.OPEN);
+        ticket.setAssignedTo(null);
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        ticketService.updateTicket(5L, form, null, student);
+        assertEquals("Changed", ticket.getTitle());
+    }
+
+    @Test
     void newTicketIgnoresFieldsThatAreNotOnTheForm() throws Exception {
-        when(ticketRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(ticketRepository.save(any())).thenAnswer(call -> {
+            Ticket ticket = call.getArgument(0);
+            if (ticket.getId() == null) ticket.setId(42L);
+            return ticket;
+        });
         Ticket submitted = new Ticket();
         submitted.setId(99L);
         submitted.setAttachmentPath("attachment_of_someone_else.pdf");
@@ -90,7 +118,8 @@ class TicketServiceTest {
 
         Ticket saved = ticketService.createTicket(submitted, student, null);
 
-        assertNull(saved.getId());
+        assertEquals(42L, saved.getId());
+        assertEquals("UC-" + saved.getCreatedAt().getYear() + "-0042", saved.getTicketId());
         assertNull(saved.getAttachmentPath());
         assertNull(saved.getAssignedTo());
         assertSame(student, saved.getSubmittedBy());
