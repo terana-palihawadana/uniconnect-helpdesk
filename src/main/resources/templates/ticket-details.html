@@ -27,7 +27,7 @@
                     </div>
                 </div>
                 <div class="uc-band-actions" sec:authorize="!hasRole('ADMIN')">
-                    <a th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-light btn-lg">Edit</a>
+                    <a th:if="${ticket.editable}" th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-light btn-lg">Edit</a>
                     <a th:href="@{/student/replies/ticket/{id}(id=${ticket.id})}" class="btn btn-primary btn-lg">Open conversation<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></a>
                 </div>
                 <div class="uc-band-actions" sec:authorize="hasRole('ADMIN')">

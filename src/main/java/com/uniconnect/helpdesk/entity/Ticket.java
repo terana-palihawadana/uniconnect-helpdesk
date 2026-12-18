@@ -111,6 +111,14 @@ public class Ticket {
         return status == TicketStatus.CLOSED;
     }
 
+    // The student can change the ticket until staff pick it up; after that they add details in the conversation
+    public boolean isEditable() {
+        return status == TicketStatus.OPEN && assignedTo == null;
+    }
+
+    public static final String NOT_EDITABLE =
+            "Staff are already working on this ticket, so it can no longer be edited. Add any details in the conversation.";
+
     // Permission Helpers
 
     // Conversation, history and attachments: the submitter, the staff who handle this type of ticket and admins

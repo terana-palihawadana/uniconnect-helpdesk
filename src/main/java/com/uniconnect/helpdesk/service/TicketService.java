@@ -84,14 +84,11 @@ public class TicketService {
             throw new RuntimeException("Unauthorized to update this ticket");
         }
 
-        boolean categoryChanged = existingTicket.getCategory() != updatedTicket.getCategory();
-        copyForm(updatedTicket, existingTicket);
-        // A ticket moved to another team goes back to the queue, so the right people pick it up
-        if (categoryChanged && existingTicket.getStatus() == Ticket.TicketStatus.IN_PROGRESS
-                && !existingTicket.isHandledBy(existingTicket.getAssignedTo())) {
-            existingTicket.setAssignedTo(null);
-            existingTicket.setStatus(Ticket.TicketStatus.OPEN);
+        if (!existingTicket.isEditable()) {
+            throw new IllegalStateException(Ticket.NOT_EDITABLE);
         }
+
+        copyForm(updatedTicket, existingTicket);
         existingTicket.setUpdatedAt(LocalDateTime.now());
 
         String replacedFile = null;

@@ -76,6 +76,30 @@ class TicketServiceTest {
     }
 
     @Test
+    void aTicketCanOnlyBeEditedUntilStaffPickItUp() {
+        User student = new User();
+        student.setId(1L);
+        Ticket ticket = new Ticket();
+        ticket.setSubmittedBy(student);
+        ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
+        ticket.setAssignedTo(new User());
+        when(ticketRepository.findById(5L)).thenReturn(Optional.of(ticket));
+        Ticket form = new Ticket();
+        form.setTitle("Changed");
+        form.setDescription("Changed");
+        form.setCategory(Ticket.TicketCategory.ACADEMIC);
+
+        assertThrows(IllegalStateException.class, () -> ticketService.updateTicket(5L, form, null, student));
+        assertNull(ticket.getTitle());
+
+        ticket.setStatus(Ticket.TicketStatus.OPEN);
+        ticket.setAssignedTo(null);
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        ticketService.updateTicket(5L, form, null, student);
+        assertEquals("Changed", ticket.getTitle());
+    }
+
+    @Test
     void newTicketIgnoresFieldsThatAreNotOnTheForm() throws Exception {
         when(ticketRepository.save(any())).thenAnswer(call -> {
             Ticket ticket = call.getArgument(0);

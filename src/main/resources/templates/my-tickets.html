@@ -67,7 +67,8 @@
                     <td th:data-sort="${ticket.createdAt}"><div th:replace="~{fragments/app :: when(${ticket.createdAt})}"></div></td>
                     <td><div class="uc-actions">
                         <a th:href="@{/student/replies/ticket/{id}(id=${ticket.id})}" class="btn btn-sm btn-light">Conversation<span th:replace="~{fragments/app :: unread(${unread[ticket.id]})}"></span></a>
-                        <a th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-sm uc-btn-quiet">Edit</a>
+                        <a th:if="${ticket.editable}" th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-sm uc-btn-quiet">Edit</a>
+                        <span th:unless="${ticket.editable}" class="btn btn-sm uc-btn-quiet uc-keep-space" aria-hidden="true">Edit</span>
                     </div></td>
                 </tr>
                 </tbody>

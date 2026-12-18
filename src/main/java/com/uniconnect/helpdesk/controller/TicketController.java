@@ -120,10 +120,16 @@ public class TicketController {
     @GetMapping("/edit/{id}")
     public String editTicket(@PathVariable Long id,
                              @AuthenticationPrincipal UserDetails userDetails,
-                             Model model) {
+                             Model model,
+                             RedirectAttributes redirectAttributes) {
         if (userDetails == null) return "redirect:/login";
         User user = userRepository.findByUsername(userDetails.getUsername());
-        model.addAttribute("ticket", ticketService.getTicketById(id, user));
+        Ticket ticket = ticketService.getTicketById(id, user);
+        if (!ticket.isEditable()) {
+            redirectAttributes.addFlashAttribute("error", Ticket.NOT_EDITABLE);
+            return "redirect:/tickets/my-tickets";
+        }
+        model.addAttribute("ticket", ticket);
         return "ticket-edit";
     }
 
@@ -138,6 +144,9 @@ public class TicketController {
             Ticket updated = ticketService.updateTicket(id, ticket, file, user);
             ticketHistoryService.logHistory(updated, "Ticket Updated", user, "Ticket details modified");
             redirectAttributes.addFlashAttribute("success", "Ticket updated successfully!");
+            return "redirect:/tickets/my-tickets";
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/tickets/my-tickets";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Ticket update failed: " + e.getMessage());
