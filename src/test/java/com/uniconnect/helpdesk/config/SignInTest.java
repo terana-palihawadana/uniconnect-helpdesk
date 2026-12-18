@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AuthController.class)
-@Import({SecurityConfig.class, UserService.class})
+@Import({SecurityConfig.class, UserService.class, LoginAttempts.class})
 class SignInTest {
 
     @Autowired private MockMvc mvc;
@@ -81,5 +81,35 @@ class SignInTest {
     void someoneAlreadySignedInSkipsTheSignInPage() throws Exception {
         mvc.perform(get("/login").with(user("staff").roles("ACADEMIC")))
                 .andExpect(redirectedUrl("/academic/dashboard"));
+    }
+
+    @Test
+    void fiveWrongPasswordsBlockTheUsernameEvenWithTheRightPassword() throws Exception {
+        User user = new User();
+        user.setUsername("guessed");
+        user.setPassword(passwordEncoder.encode("secret123"));
+        user.setRole("STUDENT");
+        when(userRepository.findByUsername("guessed")).thenReturn(user);
+
+        for (int i = 1; i < LoginAttempts.MAX_FAILURES; i++) {
+            mvc.perform(post("/login").with(csrf()).param("username", "guessed").param("password", "wrong" + i))
+                    .andExpect(redirectedUrl("/login?error"));
+        }
+        mvc.perform(post("/login").with(csrf()).param("username", "guessed").param("password", "wrong5"))
+                .andExpect(redirectedUrl("/login?locked"));
+        mvc.perform(post("/login").with(csrf()).param("username", "Guessed").param("password", "secret123"))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?locked"));
+        mvc.perform(get("/login").param("locked", ""))
+                .andExpect(content().string(containsString("Too many attempts with this username")));
+    }
+
+    @Test
+    void unknownUsernamesAreBlockedTheSameWay() throws Exception {
+        for (int i = 1; i < LoginAttempts.MAX_FAILURES; i++) {
+            mvc.perform(post("/login").with(csrf()).param("username", "nobody").param("password", "x"))
+                    .andExpect(redirectedUrl("/login?error"));
+        }
+        mvc.perform(post("/login").with(csrf()).param("username", "nobody").param("password", "x"))
+                .andExpect(redirectedUrl("/login?locked"));
     }
 }

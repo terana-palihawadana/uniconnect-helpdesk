@@ -1,5 +1,6 @@
 package com.uniconnect.helpdesk.controller;
 
+import com.uniconnect.helpdesk.config.LoginAttempts;
 import com.uniconnect.helpdesk.config.SecurityConfig;
 import com.uniconnect.helpdesk.entity.Ticket;
 import com.uniconnect.helpdesk.entity.User;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AcademicDashboardController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, LoginAttempts.class})
 class StaffTicketsPageTest {
 
     @Autowired private MockMvc mvc;
