@@ -1,6 +1,6 @@
 # Builds the app and runs it with the prod profile. Used by Render (or any Docker host).
 
-FROM maven:3.9-eclipse-temurin-24 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
