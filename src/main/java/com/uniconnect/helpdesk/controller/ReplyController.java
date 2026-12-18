@@ -61,6 +61,7 @@ public class ReplyController {
             model.addAttribute("ticket", ticket);
             model.addAttribute("timeline", timeline);
             model.addAttribute("newReply", new Reply());
+            model.addAttribute("currentUser", currentUser);
 
             return "ticket-replies"; // staff template
         } catch (AccessDeniedException e) {

@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Controller
@@ -77,8 +78,10 @@ public class TicketController {
     public String myTickets(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         if (userDetails == null) return "redirect:/login";
         User user = userRepository.findByUsername(userDetails.getUsername());
+        Map<Long, Long> unread = replyService.countUnreadByTicket(user);
         model.addAttribute("tickets", ticketService.getUserTickets(user));
-        model.addAttribute("unread", replyService.countUnreadByTicket(user));
+        model.addAttribute("unread", unread);
+        model.addAttribute("unreadTotal", unread.values().stream().mapToLong(Long::longValue).sum());
         return "my-tickets";
     }
 

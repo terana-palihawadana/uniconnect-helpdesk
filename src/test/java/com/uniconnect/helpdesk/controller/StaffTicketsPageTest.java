@@ -51,7 +51,7 @@ class StaffTicketsPageTest {
     }
 
     @Test
-    void queueShowsOnlyTheTeamsTicketsAndKeepsTheChosenFilter() throws Exception {
+    void queueShowsOnlyTheTeamsTicketsAndRemembersTheFilters() throws Exception {
         User staff = new User();
         staff.setId(1L);
         staff.setUsername("support");
@@ -65,11 +65,12 @@ class StaffTicketsPageTest {
         when(userRepository.findByUsername("support")).thenReturn(staff);
         when(ticketRepository.findAll()).thenReturn(List.of(open, academic));
 
-        mvc.perform(get("/academic/dashboard").param("status", "OPEN").with(user("support").roles("SUPPORT")))
+        // The tabs and dropdowns are drawn by tables.js, which keeps them for the session (data-remember)
+        mvc.perform(get("/academic/dashboard").with(user("support").roles("SUPPORT")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("TKT-1")))
                 .andExpect(content().string(not(containsString("TKT-2"))))
-                .andExpect(content().string(containsString("value=\"OPEN\" selected")));
+                .andExpect(content().string(containsString("data-remember")));
     }
 
     @Test

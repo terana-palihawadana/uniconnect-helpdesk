@@ -93,7 +93,7 @@ public class RegisterController {
             user.setEmail(email);
             userRepository.save(user);
 
-            return "redirect:/student/login?registered";
+            return "redirect:/login?registered";
 
         } catch (Exception e) {
             model.addAttribute("error", "Registration failed. Please try again. Error: " + e.getMessage());

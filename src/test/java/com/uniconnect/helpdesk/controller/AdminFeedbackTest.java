@@ -43,8 +43,8 @@ class AdminFeedbackTest {
         String page = mvc.perform(get("/admin/feedback").with(user("admin").roles("ADMIN")))
                 .andReturn().getResponse().getContentAsString();
 
-        assertEquals(rating, count(page, "fas fa-star text-warning\"></span>"));
-        assertEquals(5 - rating, count(page, "far fa-star text-muted\"></span>"));
+        assertEquals(rating, count(page, "aria-hidden=\"true\" class=\"on\"><path d=\"M12 3"));
+        assertEquals(5 - rating, count(page, "aria-hidden=\"true\"><path d=\"M12 3"));
     }
 
     private static int count(String page, String text) {

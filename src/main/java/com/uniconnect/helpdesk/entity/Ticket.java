@@ -11,6 +11,9 @@ import java.util.List;
 @Data
 public class Ticket {
 
+    // Conversation pages mix tickets, replies and system notes in one list; templates cannot check classes
+    public String getTimelineType() { return "ticket"; }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

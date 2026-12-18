@@ -5,6 +5,7 @@ import com.uniconnect.helpdesk.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -29,17 +30,25 @@ class LandingPageTest {
     void visitorsSeeTheLandingPageWithoutSigningIn() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Create a student account")))
-                .andExpect(content().string(not(containsString("My dashboard"))));
+                .andExpect(content().string(containsString("Create account")))
+                .andExpect(content().string(containsString("Submit a request")))
+                .andExpect(content().string(not(containsString("Go to your dashboard"))));
         mvc.perform(get("/home")).andExpect(redirectedUrl("/"));
         mvc.perform(get("/login")).andExpect(status().isOk());
     }
 
     @ParameterizedTest
-    @CsvSource({"STUDENT,My dashboard", "ACADEMIC,Staff dashboard", "SUPPORT,Staff dashboard", "ADMIN,Admin dashboard"})
-    void signedInUsersGetALinkToTheirDashboard(String role, String link) throws Exception {
+    @ValueSource(strings = {"STUDENT", "ACADEMIC", "SUPPORT", "ADMIN"})
+    void signedInUsersGetALinkToTheirDashboard(String role) throws Exception {
         mvc.perform(get("/").with(user("someone").roles(role)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString(link)));
+                .andExpect(content().string(containsString("Go to your dashboard")))
+                .andExpect(content().string(not(containsString("Create account"))));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"STUDENT,/student/dashboard", "ACADEMIC,/academic/dashboard", "SUPPORT,/academic/dashboard", "ADMIN,/admin/home"})
+    void theDashboardLinkOpensTheRolesStartPage(String role, String page) throws Exception {
+        mvc.perform(get("/dashboard").with(user("someone").roles(role))).andExpect(redirectedUrl(page));
     }
 }
