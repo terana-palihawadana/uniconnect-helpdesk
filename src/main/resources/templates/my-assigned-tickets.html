@@ -71,8 +71,10 @@
                         <form th:unless="${ticket.finished}" th:action="@{/academic/tickets/resolve/{id}(id=${ticket.id})}" method="post">
                             <button type="submit" class="btn btn-sm btn-primary">Resolve</button>
                         </form>
+                        <span th:if="${ticket.finished}" class="btn btn-sm btn-primary uc-keep-space" aria-hidden="true">Resolve</span>
                         <a th:href="@{/replies/ticket/{id}(id=${ticket.id})}" class="btn btn-sm btn-light">Conversation<span th:replace="~{fragments/app :: unread(${unread[ticket.id]})}"></span></a>
-                        <a th:href="@{/internal-notes/ticket/{id}(id=${ticket.id})}" class="btn btn-sm uc-btn-quiet">Notes<span class="uc-count-chip" th:if="${notes != null and notes > 0}" th:text="${notes}">2</span></a>
+                        <a th:href="@{/internal-notes/ticket/{id}(id=${ticket.id})}" class="btn btn-sm uc-btn-quiet">Notes<span class="uc-count-chip" th:if="${notes != null and notes > 0}" th:text="${notes}"
+                              th:title="${notes} + (${notes == 1} ? ' note' : ' notes')">2</span></a>
                         <a th:href="@{/tickets/history/{id}(id=${ticket.id})}" class="btn btn-sm uc-btn-quiet">History</a>
                     </div></td>
                 </tr>
