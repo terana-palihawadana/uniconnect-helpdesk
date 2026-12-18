@@ -113,7 +113,7 @@ public class AssignmentService {
     // Show the change in the conversation and in the history (no actor means the system did it)
     private void record(Ticket ticket, String action, String message, User actor) {
         systemNoteService.createSystemNote(ticket, null, message, actor, SystemNote.NoteType.TICKET_STATUS);
-        ticketHistoryService.logHistory(ticket, action, actor == null ? "System" : actor.getUsername(), message);
+        ticketHistoryService.logHistory(ticket, action, actor, message);
     }
 
     // Background Auto Assignment Job

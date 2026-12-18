@@ -64,7 +64,7 @@ public class TicketController {
         try {
             User user = userRepository.findByUsername(userDetails.getUsername());
             Ticket savedTicket = ticketService.createTicket(ticket, user, file);
-            ticketHistoryService.logHistory(savedTicket, "Ticket Created", user.getUsername(), "New ticket submitted");
+            ticketHistoryService.logHistory(savedTicket, "Ticket Created", user, "New ticket submitted");
             redirectAttributes.addFlashAttribute("success", "Ticket submitted successfully!");
             return "redirect:/tickets/my-tickets";
         } catch (Exception e) {
@@ -136,7 +136,7 @@ public class TicketController {
         try {
             User user = userRepository.findByUsername(userDetails.getUsername());
             Ticket updated = ticketService.updateTicket(id, ticket, file, user);
-            ticketHistoryService.logHistory(updated, "Ticket Updated", user.getUsername(), "Ticket details modified");
+            ticketHistoryService.logHistory(updated, "Ticket Updated", user, "Ticket details modified");
             redirectAttributes.addFlashAttribute("success", "Ticket updated successfully!");
             return "redirect:/tickets/my-tickets";
         } catch (Exception e) {

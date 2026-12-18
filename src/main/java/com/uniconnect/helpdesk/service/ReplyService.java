@@ -68,7 +68,7 @@ public class ReplyService {
         // Ticket history (general log only)
         ticketHistoryService.logHistory(ticket,
                 "Reply Created",
-                user.getUsername(),
+                user,
                 "A reply was created");
 
         if (ticket.getStatus() == Ticket.TicketStatus.RESOLVED && ticket.isSubmittedBy(user)) {
@@ -86,7 +86,7 @@ public class ReplyService {
         ticketRepository.save(ticket);
         systemNoteService.createSystemNote(ticket, null, "Ticket reopened by " + student.getUsername(),
                 student, SystemNote.NoteType.TICKET_STATUS);
-        ticketHistoryService.logHistory(ticket, "Ticket Reopened", student.getUsername(),
+        ticketHistoryService.logHistory(ticket, "Ticket Reopened", student,
                 "The student replied after the ticket was resolved");
     }
 
@@ -133,7 +133,7 @@ public class ReplyService {
         // Ticket history (general log only)
         ticketHistoryService.logHistory(reply.getTicket(),
                 "Reply Edited",
-                actor.getUsername(),
+                actor,
                 "A reply was edited");
 
         return updated;
@@ -175,7 +175,7 @@ public class ReplyService {
         // Ticket history (general log only)
         ticketHistoryService.logHistory(ticket,
                 "Reply Deleted",
-                actor.getUsername(),
+                actor,
                 "A reply was deleted");
     }
 
