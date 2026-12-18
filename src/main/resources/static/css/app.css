@@ -556,7 +556,10 @@ a.uc-ticket:hover > :first-child { text-decoration: underline; }
 .uc-count-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--uc-hover); color: var(--uc-heading); font-size: .74rem; font-weight: 600; }
 .uc-unread { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #2563eb; color: #fff; font-size: .74rem; font-weight: 600; }
 /* On a button the count sits on its corner, so every button keeps the same width */
-.uc-app .btn:has(> .uc-unread) { position: relative; }
+.uc-app .btn:has(> .uc-unread), .uc-app .btn:has(> .uc-count-chip) { position: relative; }
+/* A plain count (not new activity) in the same place, in grey */
+.uc-app .btn > .uc-count-chip { position: absolute; top: -9px; right: -9px; margin: 0; min-width: 18px; height: 18px; padding: 0;
+    box-sizing: content-box; border: 2px solid #fff; background: #e5e7eb; color: var(--uc-heading); font-size: .68rem; font-weight: 700; line-height: 1; }
 .uc-app .btn > .uc-unread { position: absolute; top: -9px; right: -9px; margin: 0; min-width: 18px; height: 18px; padding: 0;
     display: inline-flex; align-items: center; justify-content: center; box-sizing: content-box;
     border: 2px solid #fff; border-radius: 999px; background: #1a66e0; color: #fff; font-size: .68rem; font-weight: 700; line-height: 1; }
