@@ -14,6 +14,8 @@ import com.uniconnect.helpdesk.storage.FileStorage;
 import com.uniconnect.helpdesk.storage.StorageException;
 import com.uniconnect.helpdesk.strategy.AssignmentContext;
 import com.uniconnect.helpdesk.strategy.RoundRobinAssignment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,6 +28,8 @@ import java.util.UUID;
 
 @Service
 public class TicketService {
+
+    private static final Logger logger = LoggerFactory.getLogger(TicketService.class);
 
     @Autowired
     private TicketRepository ticketRepository;
@@ -161,7 +165,7 @@ public class TicketService {
         try {
             fileStorage.delete(name);
         } catch (StorageException e) {
-            System.err.println("Failed to delete file " + name + ": " + e.getCause().getMessage());
+            logger.warn("Could not delete file {}", name, e);
         }
     }
 

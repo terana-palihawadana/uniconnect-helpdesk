@@ -9,6 +9,8 @@ import com.uniconnect.helpdesk.service.AccountService;
 import com.uniconnect.helpdesk.service.PasswordRules;
 import com.uniconnect.helpdesk.service.TicketService;
 import com.uniconnect.helpdesk.strategy.AssignmentService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +27,8 @@ import java.util.stream.Collectors;
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+
+    private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
 
     private static final Set<String> ROLES = Set.of("STUDENT", "SUPPORT", "ACADEMIC", "ADMIN");
 
@@ -90,8 +94,7 @@ public class AdminController {
             return "admin-users";
 
         } catch (Exception e) {
-            System.err.println("Error in manageUsers: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error in manageUsers", e);
             model.addAttribute("error", "Failed to load users: " + e.getMessage());
             return "admin-users";
         }
@@ -126,8 +129,7 @@ public class AdminController {
             model.addAttribute("currentUserId", getCurrentUserId(authentication));
             return "admin-users";
         } catch (Exception e) {
-            System.err.println("Error in searchUsers: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error in searchUsers", e);
             model.addAttribute("error", "Failed to search users: " + e.getMessage());
             return "admin-users";
         }
@@ -200,11 +202,10 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("success",
                     "User '" + username + "' created successfully with role '" + role + "'!");
 
-            System.out.println("Admin " + authentication.getName() + " created user: " + username + " (" + role + ")");
+            logger.info("Admin {} created user {} ({})", authentication.getName(), username, role);
 
         } catch (Exception e) {
-            System.err.println("Error creating user: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error creating user", e);
             redirectAttributes.addFlashAttribute("error", "The user could not be created. Please try again.");
         }
 
@@ -237,8 +238,7 @@ public class AdminController {
             return "admin-tickets";
 
         } catch (Exception e) {
-            System.err.println("Error in manageTickets: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error in manageTickets", e);
             model.addAttribute("error", "Failed to load tickets: " + e.getMessage());
             return "admin-tickets";
         }
@@ -264,11 +264,10 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("success",
                     "Ticket '" + ticket.getTicketId() + "' deleted successfully!");
 
-            System.out.println("Admin " + authentication.getName() + " deleted ticket: " + ticket.getTicketId());
+            logger.info("Admin {} deleted ticket {}", authentication.getName(), ticket.getTicketId());
 
         } catch (Exception e) {
-            System.err.println("Error deleting ticket: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error deleting ticket", e);
             redirectAttributes.addFlashAttribute("error", "Failed to delete ticket: " + e.getMessage());
         }
 
@@ -357,12 +356,11 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("success",
                     "User '" + targetUser.getUsername() + "' role changed from " + oldRole + " to " + newRole + "!");
 
-            System.out.println("Admin " + currentAdmin.getUsername() + " changed user " +
-                    targetUser.getUsername() + " role from " + oldRole + " to " + newRole);
+            logger.info("Admin {} changed the role of {} from {} to {}",
+                    currentAdmin.getUsername(), targetUser.getUsername(), oldRole, newRole);
 
         } catch (Exception e) {
-            System.err.println("Error updating user role: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error updating user role", e);
             redirectAttributes.addFlashAttribute("error", "Failed to update user role: " + e.getMessage());
         }
 
@@ -419,11 +417,10 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("success",
                     "User '" + username + "' (" + role + ") deleted successfully!");
 
-            System.out.println("Admin " + currentAdmin.getUsername() + " deleted user: " + username + " (" + role + ")");
+            logger.info("Admin {} deleted user {} ({})", currentAdmin.getUsername(), username, role);
 
         } catch (Exception e) {
-            System.err.println("Error deleting user: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error deleting user", e);
             redirectAttributes.addFlashAttribute("error", "Failed to delete user: " + e.getMessage());
         }
 

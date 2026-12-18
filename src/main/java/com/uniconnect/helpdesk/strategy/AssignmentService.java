@@ -7,6 +7,8 @@ import com.uniconnect.helpdesk.repository.TicketRepository;
 import com.uniconnect.helpdesk.repository.UserRepository;
 import com.uniconnect.helpdesk.service.SystemNoteService;
 import com.uniconnect.helpdesk.service.TicketHistoryService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -21,6 +23,8 @@ import java.util.stream.Collectors;
 @Lazy(false)
 @Service
 public class AssignmentService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AssignmentService.class);
 
     @Autowired
     private TicketRepository ticketRepository;
@@ -62,8 +66,7 @@ public class AssignmentService {
             ticket.setStatus(Ticket.TicketStatus.IN_PROGRESS);
             ticketRepository.save(ticket);
             record(ticket, "Ticket Assigned", staff.getUsername() + " is now handling this ticket", staff);
-            System.out.println("[ManualAssign] Ticket " + ticket.getTicketId() +
-                    " assigned to " + staff.getUsername());
+            logger.info("Ticket {} claimed by {}", ticket.getTicketId(), staff.getUsername());
         }
 
         // Automatic Round-Robin (after 24h)
@@ -82,10 +85,9 @@ public class AssignmentService {
                 ticketRepository.save(ticket);
                 record(ticket, "Ticket Assigned",
                         "Automatically assigned to " + assignedStaff.getUsername() + " after 24 hours", null);
-                System.out.println("[AutoAssign] Ticket " + ticket.getTicketId() +
-                        " auto-assigned to " + assignedStaff.getUsername());
+                logger.info("Ticket {} assigned automatically to {}", ticket.getTicketId(), assignedStaff.getUsername());
             } else {
-                System.out.println("[AutoAssign] No eligible staff found for " + ticket.getTicketId());
+                logger.warn("No staff available to take ticket {}", ticket.getTicketId());
             }
         }
     }
