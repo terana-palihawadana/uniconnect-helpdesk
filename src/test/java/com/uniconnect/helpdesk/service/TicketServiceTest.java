@@ -77,7 +77,11 @@ class TicketServiceTest {
 
     @Test
     void newTicketIgnoresFieldsThatAreNotOnTheForm() throws Exception {
-        when(ticketRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(ticketRepository.save(any())).thenAnswer(call -> {
+            Ticket ticket = call.getArgument(0);
+            if (ticket.getId() == null) ticket.setId(42L);
+            return ticket;
+        });
         Ticket submitted = new Ticket();
         submitted.setId(99L);
         submitted.setAttachmentPath("attachment_of_someone_else.pdf");
@@ -90,7 +94,8 @@ class TicketServiceTest {
 
         Ticket saved = ticketService.createTicket(submitted, student, null);
 
-        assertNull(saved.getId());
+        assertEquals(42L, saved.getId());
+        assertEquals("UC-" + saved.getCreatedAt().getYear() + "-0042", saved.getTicketId());
         assertNull(saved.getAttachmentPath());
         assertNull(saved.getAssignedTo());
         assertSame(student, saved.getSubmittedBy());

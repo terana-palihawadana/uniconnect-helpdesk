@@ -60,9 +60,8 @@ public class TicketService {
         Ticket ticket = new Ticket();
         copyForm(submitted, ticket);
 
-        String ticketId = "TKT-" + System.currentTimeMillis() + "-" +
-                UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        ticket.setTicketId(ticketId);
+        // The readable number comes from the database id, so it is only known after the first save
+        ticket.setTicketId("UC-NEW-" + UUID.randomUUID());
 
         ticket.setSubmittedBy(user);
         ticket.setCreatedAt(LocalDateTime.now());
@@ -72,7 +71,9 @@ public class TicketService {
             ticket.setAttachmentPath(FileUploads.store(file, fileStorage, "attachment_"));
         }
 
-        return ticketRepository.save(ticket);
+        Ticket saved = ticketRepository.save(ticket);
+        saved.setTicketId(Ticket.readableId(saved.getCreatedAt().getYear(), saved.getId()));
+        return ticketRepository.save(saved);
     }
 
     public Ticket updateTicket(Long ticketId, Ticket updatedTicket, MultipartFile file, User user) {

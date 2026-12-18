@@ -13,6 +13,9 @@ import java.util.List;
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Ticket findByTicketId(String ticketId);
 
+    // Tickets still using an older number format
+    List<Ticket> findByTicketIdStartingWith(String prefix);
+
     // Tickets that own an uploaded file
     List<Ticket> findByAttachmentPath(String attachmentPath);
 
@@ -39,4 +42,5 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     // Find tickets by user and status
     List<Ticket> findBySubmittedByAndStatus(User submittedBy, Ticket.TicketStatus status);
+
 }

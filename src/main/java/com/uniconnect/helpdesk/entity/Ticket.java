@@ -14,6 +14,11 @@ public class Ticket {
     // Conversation pages mix tickets, replies and system notes in one list; templates cannot check classes
     public String getTimelineType() { return "ticket"; }
 
+    // The number people see and quote, such as UC-2026-0042
+    public static String readableId(int year, long id) {
+        return String.format("UC-%d-%04d", year, id);
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
