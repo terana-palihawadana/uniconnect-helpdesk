@@ -19,19 +19,19 @@ jobs:
         image: mcr.microsoft.com/mssql/server:2022-latest
         env:
           ACCEPT_EULA: "Y"
-          # Only for this short-lived test database, which is deleted after the run
-          MSSQL_SA_PASSWORD: Ci_Only_Test_Passw0rd
+          # Different for every run; the database only exists while the tests run
+          MSSQL_SA_PASSWORD: Run-${{ github.run_id }}-${{ github.run_attempt }}-Db
         ports:
           - 1433:1433
         options: >-
-          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci_Only_Test_Passw0rd -Q 'SELECT 1' -b"
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Run-${{ github.run_id }}-${{ github.run_attempt }}-Db -Q 'SELECT 1' -b"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 12
 
     env:
       DB_USERNAME: sa
-      DB_PASSWORD: Ci_Only_Test_Passw0rd
+      DB_PASSWORD: Run-${{ github.run_id }}-${{ github.run_attempt }}-Db
 
     steps:
       - uses: actions/checkout@v4
